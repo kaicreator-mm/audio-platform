@@ -9,14 +9,32 @@ Final "VALIDATED" baseline label: **withheld pending LOCAL-15 human sign-off** (
 | --- | --- |
 | Run id | `20260912-2340` (opened 2026-09-12 23:40 UTC+8; closed 2026-09-13 UTC+8) |
 | Branch | `v1.6-local-validation` |
-| Hidden Validation frozen HEAD | `776e689372c88ec4ff6251893c74a0d9f354c3cf` (pack executed against this exact tree) |
+| Pre-fix frozen validation HEAD | `776e689372c88ec4ff6251893c74a0d9f354c3cf` (Hidden Validation run 2 pack executed against this exact tree) |
 | Pre-closeout HEAD (final regression) | `a303048c8a9753b8915031643b50956dbe461294` |
-| Final HEAD | the commit that introduces this report (self-reference prevents embedding its own SHA; parent is `a303048`; confirm with `git log -1 --oneline`) |
+| Report closeout commit | `008fde3` (docs-only; the initial baseline packages were built from this tree) |
+| Post-freeze fix commit | `40730c7` — truncation fail-closed (LOCAL-07 finding); Hidden Validation run 3 **PASS** at this commit |
+| Packaged baseline commit | `95a5492534805afbd6ecbc227db7957dff5ffab2` (`95a5492`, docs-only follow-up; the validated-baseline archives below are built from this exact tree) |
 | Machine | Windows 11 Pro (10.0.26200, x64), AMD Ryzen 7 7840HS 8C/16T, 55.19 GB RAM, no NVIDIA/ROCm/MPS GPU |
 | Evidence root | `runtime/v1.6-local-evidence/20260912-2340/` (untracked; hashes in `docs/implementation/v1.6/local-validation/EVIDENCE-INDEX.md`) |
 | Evidence archives | `audio-platform-v1.6.0-local-evidence-20260912-2340.tar.xz`, `audio-platform-v1.6-hidden-validation-20260913-052704.tar.gz` |
 
-## 2. Per-task verdicts (LOCAL-00 .. LOCAL-16)
+## 2. Packaged deliverables (refreshed post-freeze)
+
+Location: `C:\Dev\vCode\validation_runs\audio-platform\20260912-2340\`; checksums in
+`SHA256SUMS.txt` (mirrored to `runtime/v1.6-local-evidence/20260912-2340/DELIVERABLES-SHA256SUMS.txt`).
+The two baseline archives were regenerated from the packaged commit `95a5492` after the
+post-freeze fix `40730c7` (they supersede the archives originally built at `008fde3`);
+the two evidence archives are immutable closeout records and are byte-identical to their
+first publication.
+
+| File | Bytes | sha256 |
+| --- | --- | --- |
+| `audio-platform-v1.6.0-validated-baseline.tar.xz` | 794360 | `d88abbf845c99aef932c1a267323a0ec4afe92f15c7722e42558d82b57498396` |
+| `audio-platform-v1.6.0-validated-baseline.zip` | 1504962 | `2046b7c2e2cc43ddbc54fd15ca818bfb78783f846814004a4cd5aa50de64ad6b` |
+| `audio-platform-v1.6.0-local-evidence-20260912-2340.tar.xz` (evidence, unchanged) | 1079428 | `e9bc0a15beb233a25cc81d233ff541932c6ee27162c57a573e13338cd8cfc6f3` |
+| `audio-platform-v1.6-hidden-validation-20260913-052704.tar.gz` (evidence, unchanged) | 624 | `174a1ea8884d9742e985c8b141da7cd8408c48eb29caf00db261c82ae4cb47ff` |
+
+## 3. Per-task verdicts (LOCAL-00 .. LOCAL-16)
 
 | Task | Verdict | One-line outcome | Evidence |
 | --- | --- | --- | --- |
@@ -38,7 +56,7 @@ Final "VALIDATED" baseline label: **withheld pending LOCAL-15 human sign-off** (
 | LOCAL-15 | BLOCKED_ON_HUMAN_EVAL | Automated calibration complete (11 real licensed recordings + 5 labelled derived, 13 runs, 0 invalid / 0 unnecessary actions, fail-closed probes all rejected); human listening scorecard PENDING. | `LOCAL-15.json`, `LOCAL-15/SCORECARD.md` |
 | LOCAL-16 | PASS | 11 closeout gates exit 0 (lock, sync, ruff x2, pyright, pytest, pnpm install, vitest, build, api:check, fresh-SQLite alembic). | `LOCAL-16.json` |
 
-## 3. Final regression touch-up (post-Hidden Validation)
+## 4. Final regression touch-up (post-Hidden Validation)
 
 Frontend quartet had not been re-executed since LOCAL-16; re-run at HEAD `a303048`
 (evidence: `20260912-2340/FINAL-REGRESSION/`):
@@ -59,7 +77,7 @@ re-verification numbers exactly. Toolchain-class flake; no product change made o
 **Final gate numbers: Python — ruff check clean, ruff format clean (650 files), pyright 0 errors
 (LOCAL-16), pytest 973 passed / 0 failed / 23 skipped. Frontend — install/vitest 63/63/build/api:check all exit 0.**
 
-## 4. Hidden Validation (Phase 3)
+## 5. Hidden Validation (Phase 3)
 
 | Field | Value |
 | --- | --- |
@@ -73,7 +91,7 @@ re-verification numbers exactly. Toolchain-class flake; no product change made o
 Evidence: `20260912-2340/HIDDEN-VALIDATION/` (`summary.json`, `pytest.log`, `migration.log`,
 `environment.txt`, pack's own result tarball `audio-platform-v1.6-hidden-validation-20260913-052704.tar.gz`).
 
-## 5. Provider adoption state
+## 6. Provider adoption state
 
 | Class | Items |
 | --- | --- |
@@ -82,7 +100,7 @@ Evidence: `20260912-2340/HIDDEN-VALIDATION/` (`summary.json`, `pytest.log`, `mig
 | NOT-ADOPTED (license-gated fail-closed) | Pedalboard (GPL-3.0-only); Essentia (AGPL-3.0-only) — registries never register them by default; execution without explicit license acceptance fails closed |
 | REQUIRES_MODEL / unpromoted | demucs, torchcrepe, basic-pitch — benchmarked with pinned weights/checkpoints on CPU, capabilities stay `requires_model` (no promotion on synthetic fixtures); allin1 — blocked on Windows (madmom/natten chain), capability stays `missing_dependency` |
 
-## 6. Unresolved risks
+## 7. Unresolved risks
 
 | Risk | State |
 | --- | --- |
@@ -91,17 +109,18 @@ Evidence: `20260912-2340/HIDDEN-VALIDATION/` (`summary.json`, `pytest.log`, `mig
 | GPU axes unmeasured | CUDA / ROCm / MPS never benchmarked — no such hardware on the validation machine; CPU axis only. |
 | LOCAL-07 fail-open findings | Truncated-WAV partial reads: **closed post-freeze** by the provider-layer truncation guard (see "Post-freeze change — truncation fail-closed" below). noisereduce NaN-on-silence and huge 2D allocations remain recorded upstream-library behaviors, unfixed. |
 
-## 7. Overall state
+## 8. Overall state
 
 Engineering validation (LOCAL-00..16) **PASS**; Hidden Validation **PASS** (run 2, frozen HEAD `776e689`).
 The v1.6.0 foundation baseline is release-ready as a *local-development validated baseline*.
 The final **"VALIDATED"** label remains explicitly withheld pending LOCAL-15 human listening
 sign-off, per that task's own semantics (automated tests do not replace listening evaluation).
 
-## 8. Post-freeze change — truncation fail-closed (LOCAL-07 finding)
+## 9. Post-freeze change — truncation fail-closed (LOCAL-07 finding)
 
-Applied after the freeze because the finding recorded a product-side fail-open, not just an
-upstream observation. Hidden Validation was re-run at the post-freeze HEAD (run 3).
+Applied after the freeze in commit `40730c7` ("fix(providers): fail closed on truncated audio")
+because the finding recorded a product-side fail-open, not just an
+upstream observation. Hidden Validation was re-run at the post-freeze fix commit `40730c7` (run 3).
 
 **Root cause.** Third-party readers accept truncated containers and return partial data:
 soundfile/librosa/pyloudnorm/soxr (libsndfile), noisereduce (scipy.io.wavfile), and — measured
@@ -152,5 +171,5 @@ reject, all valid fixtures load), gate logs (ruff clean, pyright 0 errors, pytes
 0 failed / 29 skipped — baseline 973/0/23 plus 18 new running + 6 new gated-skip tests),
 `pip-freeze-after.txt` (no dependency drift; uv.lock untouched).
 
-**Hidden Validation run 3 (post-freeze HEAD):** `{"pytest_exit":0,"migration_exit":0,"result":"PASS"}`
+**Hidden Validation run 3 (post-freeze fix commit `40730c7`):** `{"pytest_exit":0,"migration_exit":0,"result":"PASS"}`
 — log at `C:\Dev\vCode\hidden_validation\audio-platform\v1.6.0\runs\run3-postfreeze.log`.

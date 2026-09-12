@@ -9,7 +9,7 @@ Date: 2026-09-12
 | P2 Benchmark & Governed Evolution | DONE (foundation) | benchmark contracts/runner, Cairn/dx ports + deterministic fakes, shadow comparison |
 | P3 Creative Harness Foundation | DONE (foundation) | creative semantics/alternatives/diversity/replayable plan contracts |
 | External/local validation | CLOSED (run 20260912-2340) | LOCAL-00..16 executed; outcomes below |
-| Hidden validation (Phase 3) | PASS (run 20260912-2340) | Pack runner verdict verbatim: `"result": "PASS"` — pytest 22 passed / 0 skipped, `HV-MIG-001 PASS`; HEAD at close a77abee830e26a9928566e1e3a7e13fdbf7c0b8a |
+| Hidden validation (Phase 3) | PASS (run 20260912-2340) | Pack runner verdict verbatim: `"result": "PASS"` — pytest 22 passed / 0 skipped, `HV-MIG-001 PASS`; run 2 executed against the frozen pre-fix HEAD `776e689372c88ec4ff6251893c74a0d9f354c3cf`; post-freeze re-run (run 3) PASS at fix commit `40730c7` |
 
 `DONE (foundation)` 表示 PRD v1.6 明确的 foundation exit scope 已实现；不表示专业模型 benchmark、
 专家 calibration、完整 creative generation 或所有外部 provider 已 production-certified。
@@ -36,7 +36,7 @@ Known gaps, honestly recorded: GPU (CUDA/ROCm/MPS) axes unmeasured — no hardwa
 
 LOCAL-16 closeout gates (all exit 0): `uv lock --check`; `uv sync --locked --group dev`; `ruff check .`; `ruff format --check .`; `pyright packages verticals tools apps` (0 errors); full pytest 969 passed / 0 failed / 27 skipped; `pnpm install --frozen-lockfile`; vitest 63/63; `build`; `api:check`; fresh-SQLite `alembic upgrade head` to `0021_standalone_job_runtime`. Evidence archive: `runtime/v1.6-local-evidence/audio-platform-v1.6.0-local-evidence-20260912-2340.tar.xz` (sha256 in EVIDENCE-INDEX.md). Final closeout HEAD: recorded post-commit below.
 
-Closeout content commit: `1bd7a08a822a2cb0fc07c02c5a383e086a7c88a0` (LOCAL-16 verdict, docs sync, evidence-index hashes). The final branch HEAD is the immediate follow-up commit recording this line (self-reference prevents embedding its own SHA); verify with `git log -2 --oneline`.
+Closeout content commit: `1bd7a08a822a2cb0fc07c02c5a383e086a7c88a0` (LOCAL-16 verdict, docs sync, evidence-index hashes). Packaged baseline commit (the validated-baseline archives in the run's deliverables dir are built from this tree): `95a5492534805afbd6ecbc227db7957dff5ffab2` — post-freeze fix `40730c7` plus docs-only commits; the branch HEAD is the follow-up docs commit recording this line (self-reference prevents embedding its own SHA); verify with `git log -1 --oneline`.
 
 Final validation report for this run: `docs/implementation/v1.6/VALIDATION_REPORT-20260912-2340.md`
 (run identity, LOCAL-00..16 verdicts, Hidden Validation PASS run 2, final gate numbers — post-hidden
@@ -50,4 +50,4 @@ Post-freeze fix (LOCAL-07 truncation fail-open): provider read paths now fail cl
 WAV/FLAC/MP3/OGG loading preserved (measured anti-false-positive guard). See "Post-freeze change —
 truncation fail-closed (LOCAL-07 finding)" in `VALIDATION_REPORT-20260912-2340.md`; evidence in
 `runtime/v1.6-local-evidence/20260912-2340/POSTFREEZE-TRUNCATION/` (pytest 991/0/29, Hidden
-Validation run 3 PASS at the post-freeze HEAD).
+Validation run 3 PASS at fix commit `40730c7`).
