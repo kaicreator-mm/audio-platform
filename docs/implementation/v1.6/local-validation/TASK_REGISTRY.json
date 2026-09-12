@@ -43,7 +43,18 @@
       "depends_on": [
         "LOCAL-01"
       ],
-      "status": "TODO"
+      "status": "DONE",
+      "run_id": "20260912-2340",
+      "verdict": "PASS",
+      "evidence": "runtime/v1.6-local-evidence/20260912-2340/LOCAL-02.json",
+      "evidence_index": "docs/implementation/v1.6/local-validation/EVIDENCE-INDEX.md",
+      "gate_exit_codes": {
+        "pnpm --dir apps/ops-web install --frozen-lockfile": 0,
+        "rtk pnpm --dir apps/ops-web test:run": 0,
+        "pnpm --dir apps/ops-web build": 0,
+        "pnpm --dir apps/ops-web api:check": 0
+      },
+      "fix_record": "First test:run run FAIL (1/63: HarnessWorkbench timing flake — testing-library 1000ms default waitFor exceeded under full-suite parallel load; file passes 10/10 in isolation and the pre-fix full suite passed 63/63 on re-run). Mechanical fix: configure({ asyncUtilTimeout: 5000 }) in apps/ops-web/src/test/setup.ts. Also added the missing `api:check` gate script (scripts/check-api-client.mjs + package.json script) required by the task file/master prompt; drift check passes byte-identical (77 operations, 107 schemas). No backend or API-contract changes."
     },
     {
       "id": "LOCAL-03",

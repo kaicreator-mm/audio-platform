@@ -1,6 +1,13 @@
-import { cleanup } from "@testing-library/react";
+import { cleanup, configure } from "@testing-library/react";
 import { afterEach, vi } from "vitest";
 import "@testing-library/jest-dom/vitest";
+
+// Testing Library's async utils default to a 1000ms waitFor timeout. Under the
+// full parallel suite (heavy 250-item render tests on neighboring workers) the
+// event loop can be starved long enough for findBy* queries to time out even
+// though the mocked fetch resolves immediately. Raise the default to 5s so the
+// suite is load-tolerant; no assertion or product code changes.
+configure({ asyncUtilTimeout: 5000 });
 
 // vitest runs without `globals: true`, so RTL's auto-cleanup never registers;
 // without this, rendered DOM leaks across tests. Unstub globals so fetch/mock

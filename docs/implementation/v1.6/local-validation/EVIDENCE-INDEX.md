@@ -43,6 +43,27 @@ recorded in LOCAL-01-FIX.json. Final: all 6 gates exit 0.
 | LOCAL-01/evidence/fix-pyright.txt | 6cbe350c2c812ce09fcec9440a7bbc084d8de80237c6c67d9e5498087d0bf18a | PASS (0 errors) |
 | LOCAL-01/evidence/fix-pytest.txt | 37e7e0b6f15400d50e5bad66566513fc67fb717428f5335e2f83bf54dc70d618 | PASS (968 passed / 0 failed) |
 
+## LOCAL-02 — Frontend toolchain (DONE / PASS)
+
+All 4 gates exit 0. Gate 2 first run failed 1/63 (HarnessWorkbench timing
+flake under parallel load, toolchain-class, fixed via
+`configure({ asyncUtilTimeout: 5000 })` in `apps/ops-web/src/test/setup.ts`);
+`api:check` script was missing from `apps/ops-web/package.json` and was added
+(`scripts/check-api-client.mjs`) — drift check passes byte-identical
+(77 operations, 107 schemas). No backend/API-contract changes.
+
+| Artifact | sha256 | Verdict |
+| --- | --- | --- |
+| LOCAL-02.json | e9e0c4d94026101f48e37db88d5a27daaf15cfd878ca5ff048178b5279cf2a7d | PASS |
+| LOCAL-02.log | 8a79c3e3851c2816e6ad97826e8653ec84b33b0a8d96129a43f5731bc641282a | transcript |
+| LOCAL-02/evidence/gate1-install.log | df78a9185d48a73e439ffe8d6adc56b56261c0b127dc8365c9b9cf4b7510c2c5 | PASS (146 packages) |
+| LOCAL-02/evidence/gate2-test.log | 42bbc2f7f31546371083ef25171aa5a52fae47b2c87b69057df0ba3a2ee3eeb2 | FAIL first run (1 failed / 62 passed) |
+| LOCAL-02/evidence/gate2-test-isolation.txt | 1ce6a47fc73f9288c1b99bfe345f9720c7a73d705dacc1a78963c9c147c2de48 | 10/10 pass (flake proof) |
+| LOCAL-02/evidence/gate2-test-rerun.log | 7ca96022a6cd4436e63709cd5831f9cead1b297a254cb4692b81a91ecf8409b5 | PASS (63/63 after fix) |
+| LOCAL-02/evidence/gate2-test-repeat.log | 97c6cc3fc0c687eae8b1837a8c22fa806aabf1d30a630bf5c3b8ea4816aee4fb | PASS (63/63 margin run) |
+| LOCAL-02/evidence/gate3-build.log | 73d68c148ce6a4807dcd1452b0f68f71f49e191b36fa60dcb26ec307f69ade59 | PASS (34 assets, 722ms) |
+| LOCAL-02/evidence/gate4-apicheck.log | c03b55489ef8d5026bf205af9a61e1651eb9f460bdf4a90a1f60001840e5a125 | PASS (no drift) |
+
 ## LOCAL-07 — Scientific audio provider clean-room (DONE / PASS with fail-open findings)
 
 | Artifact | sha256 |

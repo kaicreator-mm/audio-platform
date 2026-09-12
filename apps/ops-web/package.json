@@ -10,6 +10,7 @@
     "test": "vitest",
     "test:run": "vitest run",
     "api:regenerate": "node scripts/generate-api-client.mjs",
+    "api:check": "node scripts/check-api-client.mjs",
     "verify:toolchain": "node scripts/verify-toolchain.mjs"
   },
   "dependencies": {
