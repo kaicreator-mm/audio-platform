@@ -313,3 +313,40 @@ The audit-baseline history rebuild (see LOCAL-01-FIX.json) rewrote commit SHAs.
 Old chain preserved on branch `pre-rebuild-backup` (old HEAD 8ad2cf2).
 Baseline HEAD recorded for LOCAL-00 (`794b3c0...`) corresponds to `878eb068...`
 in the rebuilt chain.
+
+## LOCAL-10 — Singing F0 benchmark (DONE / PASS; torchcrepe/basic-pitch capabilities stay REQUIRES_MODEL)
+
+CPU-only cleanenv (py3.11.16 — basic-pitch 0.4.0 needs tensorflow 2.15.0, no cp312
+wheels; librosa==0.11.0, torchcrepe==0.0.24 with weights bundled inside the MIT
+wheel, basic-pitch==0.4.0 with icassp_2022 SavedModel bundled; OMP/MKL/torch/TF
+threads=8). 5 synthetic fixtures with analytic GT F0: vibrato, breathy,
+polyphonic bleed, octave trap, Burmese tonal stand-in. pYIN: median cents
+2.5-6.0 / octave-err 0 / RPA >=99.9 / RTF 1.5-2.0. TorchCREPE full: median cents
+10.6-36.0 / RPA 62.7-99.1 / RTF ~3.1 (tiny ~15x faster, similar accuracy);
+NOT bit-deterministic on CPU (max ~7.3 Hz, matches adapter deterministic=false).
+Basic Pitch: note-level only (all GT notes matched, over-segments, systematic
+2400-cent octave error on the weakened-fundamental trap), RTF 0.06-0.09,
+deterministic x3; pYIN deterministic x3. Unknown capability -> KeyError;
+blocked deps -> missing_dependency (no auto-promotion).
+
+| Artifact | sha256 | Verdict |
+| --- | --- | --- |
+| LOCAL-10.json | 7f391c8ea3a002177fbfc75759a0f725a8bb95792d50d1d0d35780e2eeb308c4 | PASS |
+| LOCAL-10.log | d0cd4afa92d51d7d8eb932695003f18fbde3564e5fd495266117711d8949b970 | PASS (exit 0) |
+| LOCAL-10/run_local10.py | 4477ff46264fe239f1999030a4638644519307b3946bda968ccb2400743058dc | PASS |
+| LOCAL-10/evidence/results.json | 7905af0ab2366bb28434f9e0376b8a90856d7d579b82e35e82e2cbb962061417 | PASS |
+| LOCAL-10/evidence/adapter_probe.py | fd557b7597d226157c357604db541f82cc9e8c70f4ac259d9075171e30d063e7 | PASS |
+| LOCAL-10/evidence/adapter_probe.json | cb9442edfa2618403ae3403ed8c9d12813c356e52c5924a73fa7283edfc93e22 | PASS (fail_closed_check=true) |
+| LOCAL-10/evidence/fixtures.json | 45b82188cb431d466d0097a7d5a747203e500862b72463e347c13f9c5c8ce08e | PASS |
+| LOCAL-10/evidence/pip-freeze.txt | b0f21d2c05080ad2ec286fde7baa3b2fa8c0dd8f2064d858eca48af7754ef885 | env identity |
+| LOCAL-10/fixtures/vibrato.wav | 3891b08a6814709ac795d28a62f24ab09eb5c2ebae798408f7f694d55af83fdb | fixture |
+| LOCAL-10/fixtures/breathy.wav | 152952679905460ed96e3e71342459a7a672b6e927da8a19bf4f7d14672e28ff | fixture |
+| LOCAL-10/fixtures/polyphonic_bleed.wav | 6fd77944e88aafc0159f14c9dc8202cb7c1da1f6265388cb0d4a8b384e6b50bd | fixture |
+| LOCAL-10/fixtures/octave_trap.wav | 896334e0cd8800c8f5d1dce80e81bd3619da275bab4b697c43cc8167236671b6 | fixture |
+| LOCAL-10/fixtures/burmese_standin.wav | 702b52471494a02cddf29e7414e1c32c46a1198548508ba43d2458d7533d26bb | fixture (SYNTHETIC stand-in) |
+| LOCAL-10/checkpoints/full.pth | 133225604dedd2e4005f8bbd1bd0a2ec073ba8b7a6cd31ff6d5edbbfa3539986 | uncommitted (torchcrepe full, 89 MB) |
+| LOCAL-10/checkpoints/tiny.pth | d4993eea36ed1a0ad9ac549c740dae5265b049ce72004f00c2f59e01c0be8432 | uncommitted (torchcrepe tiny) |
+| LOCAL-10/checkpoints/basic_pitch_nmp/saved_model.pb | eaa25c91c431c91100c416a2c018663f4c635f28fa19529c4ff5e14c18aa29c9 | uncommitted (basic-pitch nmp) |
+
+Note: `LOCAL-10/cleanenv/` is an isolated throwaway virtualenv, intentionally not
+itemized; identity captured by `pip-freeze.txt` above.
