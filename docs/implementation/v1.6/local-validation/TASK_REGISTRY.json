@@ -184,7 +184,12 @@
       "depends_on": [
         "LOCAL-07"
       ],
-      "status": "TODO"
+      "status": "DONE",
+      "run_id": "20260912-2340",
+      "verdict": "PASS_WITH_BLOCKED_PROVIDER",
+      "evidence": "runtime/v1.6-local-evidence/20260912-2340/LOCAL-11/LOCAL-11.json",
+      "evidence_index": "docs/implementation/v1.6/local-validation/EVIDENCE-INDEX.md",
+      "summary": "all-in-one (allin1 1.1.0, MIT code) BLOCKED on Windows (natten has no working Windows build: 0.21.7 removed the API allin1 imports; 0.14.6 fails to compile under MSVC; upstream declares natten only for Darwin; madmom additionally needs py<=3.9 + numpy<1.24). Verbatim failure chain in LOCAL-11/logs. Task-file-allowed maintained alternative validated instead: librosa 0.11.0 (ISC) model-free reference segmentation on 4 synthetic fixtures with known GT boundaries: HitRate@0.5s 1.0/0.4/1.0/0.0, recall@3s 1.0 on all, RTF ~0.01, bit-deterministic x3. Capability music.structure.allin1 stays MISSING_DEPENDENCY, no auto-promotion, no production binding."
     },
     {
       "id": "LOCAL-12",

@@ -422,3 +422,50 @@ Note: `LOCAL-13/cleanenv/` and `LOCAL-13/cleanenv-notorch/` are isolated
 throwaway virtualenvs, intentionally not itemized; identity captured by the
 freeze files and wheel hashes above. `LOCAL-13/out/` holds run outputs
 (redundant with recorded sha256 values; uncommitted).
+
+## LOCAL-11 — Music structure provider benchmark (DONE / PASS_WITH_BLOCKED_PROVIDER; music.structure.allin1 stays MISSING_DEPENDENCY)
+
+Named provider all-in-one (allin1==1.1.0, MIT code, checkpoints never downloaded
+so no model hashes exist) is BLOCKED on Windows with the verbatim failure chain
+in LOCAL-11/logs/: madmom 0.16.1 is an undeclared dep (no Windows wheel; sdist
+needs undeclared Cython; runtime needs py<=3.9 + numpy<1.24; models are CC
+BY-NC-SA), and natten has no working Windows build (0.21.7 compiles under MSVC
+but removed the natten2dqkrpb API allin1 imports; 0.14.6 with the old API fails
+to compile under MSVC — gcc-only '-O3' passed to cl.exe, exit 2; upstream
+metadata declares natten only for platform_system == 'Darwin').  No silent
+substitution by a different neural model.  Task-file-allowed maintained
+alternative validated instead: librosa==0.11.0 (ISC) model-free reference
+segmentation (MFCC+chroma cosine-distance novelty + rule peak-picking) on 4
+synthetic fixtures with known GT boundaries (seed 20260913): blocks_chords
+HitRate@0.5s 1.0 MAD 0.05 s; subtle_timbre 1.0 / 0.08 s; repeating_abac 0.4@0.5s
+but recall 1.0@3s (extra in-A boundary); gradual_drift (intentionally diffuse
+3 s crossfades) 0.0@0.5s, recall 1.0@3s.  RTF ~0.01, bit-deterministic x3
+(boundaries + novelty arrays).  Unknown structure capability -> KeyError; blocked
+allin1 -> missing_dependency; models.execute -> RuntimeError; no auto-promotion,
+no production binding.  Env: cleanenv39 py3.9.25 (madmom legacy requirement),
+numpy 1.23.5, OMP/MKL threads=8, CPU-only; adapter probe ran on cleanenv
+py3.11.16 (repo packages need dataclass slots, py>=3.10).
+
+| Artifact | sha256 | Verdict |
+| --- | --- | --- |
+| LOCAL-11.json | afb6f8b6862a316daa512b8d9b12a1b6bcb80c90aa1a685a867f15831d20066c | PASS_WITH_BLOCKED_PROVIDER |
+| LOCAL-11.log | 5468c82e7c965b0daa1a341cea022af092a3909d22487c88fc948c9676b2fc0a | PASS (run exit 0; verbatim blocked-provider chain) |
+| LOCAL-11/run_local11.py | ad33fba22b13e867c3febaf6564b07e0e2eebc11b6d29a0d24fa5a47d209f720 | PASS |
+| LOCAL-11/evidence/results.json | 9c209ee1c1d743509cb29b78188a917a302b627693f3b4754b14469eb5a3aa69 | PASS |
+| LOCAL-11/evidence/adapter_probe.py | d07a9894784525f92dba5f71052edac54292fd7071a8650bf58f26b998400b79 | PASS |
+| LOCAL-11/evidence/adapter_probe.json | 4a6540430344b94457434e9c61b389c6ce66704f5f66f69a9fa1fdeee10a6bda | PASS (fail_closed_check=true) |
+| LOCAL-11/evidence/fixtures.json | b5fad6284ac2169a8aa2f3894f4ddc932265efa2f1569f5f010c6de3d9148b61 | PASS |
+| LOCAL-11/evidence/pip-freeze.txt | 51134f968f3463029e1863504fcb472ac5574a0de6d75da8b4b04bbbfbb19387 | env identity (cleanenv39) |
+| LOCAL-11/evidence/pip-freeze-cleanenv311.txt | cfd1a36a7eda7b5163f09b57a6af3e19f66185bb968869d52406a9f43024a8b3 | env identity (probe env) |
+| LOCAL-11/fixtures/blocks_chords.wav | e5d4be2c3c09411c0a012f318aa7b6a25d59ea1d49dddc6a7557a288a5dc0690 | fixture |
+| LOCAL-11/fixtures/repeating_abac.wav | ee1df00863bade01ea608437263cf43e61b2ca8cd06060c6fb450bf7f932b836 | fixture |
+| LOCAL-11/fixtures/subtle_timbre.wav | 6d4ccce7eb5c799b962282fad360f848673b1ddfa844264b5228de5eb388c821 | fixture |
+| LOCAL-11/fixtures/gradual_drift.wav | 6bc5780076c90388cd4f462fa1acd0ea2d195d5aa069dfd645afde9a136985dd | fixture (intentionally diffuse boundaries) |
+| LOCAL-11/logs/allin1_install.txt | 69bdadaafa05b8fa7665d784dc66f4f654c9d942ad91759cf9b1bcfc1e00a26b | allin1 blocked-provider evidence |
+| LOCAL-11/logs/madmom_install.txt | ecc92203e44e7cfd6b85586668af40ca6a585019b0004dbd5058bd9d9f88b7db | allin1 blocked-provider evidence |
+| LOCAL-11/logs/natten014.txt | 9d214daf082df8c09f6b441aa3c45d82a5b3455342148384c6f19083b5e31278 | allin1 blocked-provider evidence (MSVC exit 2) |
+| LOCAL-11/logs/natten_import.txt | 5d353f8c1d0e20db49745cbfac0faed5cd271cc17576a59ffff47624de466199 | allin1 blocked-provider evidence (API mismatch) |
+
+Note: `LOCAL-11/cleanenv/` and `LOCAL-11/cleanenv39/` are isolated throwaway
+virtualenvs, intentionally not itemized; identity captured by the freeze files
+above.  Remaining logs/*.txt hashes listed in LOCAL-11.json artifacts.
