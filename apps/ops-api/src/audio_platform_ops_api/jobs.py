@@ -4,6 +4,7 @@ The database row is the durable queue. The API may execute jobs in a bounded
 thread pool, while an optional separate worker may poll the same rows. Handler
 claim CAS makes overlapping observation safe without Redis/RQ.
 """
+
 from __future__ import annotations
 
 from collections.abc import Mapping

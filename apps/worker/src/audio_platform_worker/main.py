@@ -99,7 +99,7 @@ class DatabaseWorker:
 
     def cycle(self) -> int:
         reconcile_jobs(self.repository, lease_seconds=1200)
-        finder = getattr(self.repository, "list_dispatchable_jobs")
+        finder = self.repository.list_dispatchable_jobs
         jobs = finder(limit=self.settings.batch_size)
         processed = 0
         for job in jobs:

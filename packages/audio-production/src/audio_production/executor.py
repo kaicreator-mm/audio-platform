@@ -34,7 +34,9 @@ class CapabilityExecutor:
                         error="human approval is required",
                     )
                 )
-                return ExecutionRecord(operation.operation_id, plan.plan_id, tuple(outcomes), "blocked")
+                return ExecutionRecord(
+                    operation.operation_id, plan.plan_id, tuple(outcomes), "blocked"
+                )
             source = artifact_map.get(step.source_artifact_id)
             if source is None:
                 raise ValueError(f"missing source artifact: {step.source_artifact_id}")
@@ -53,7 +55,9 @@ class CapabilityExecutor:
                         error=f"{type(exc).__name__}: {exc}",
                     )
                 )
-                return ExecutionRecord(operation.operation_id, plan.plan_id, tuple(outcomes), "failed")
+                return ExecutionRecord(
+                    operation.operation_id, plan.plan_id, tuple(outcomes), "failed"
+                )
             outcomes.append(
                 StepOutcome(
                     step.step_id,

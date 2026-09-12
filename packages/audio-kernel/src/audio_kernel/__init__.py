@@ -5,6 +5,7 @@ structure are MUSIC capabilities and live in the vertical -- named honestly,
 not disguised as fake generic algorithms.
 """
 
+from .canonical import PREPROCESSING_VERSION, CanonicalResult, CanonicalSpec
 from .capabilities import (
     AudioCapability,
     AudioCapabilityProvider,
@@ -15,7 +16,6 @@ from .capabilities import (
     CapabilityResult,
     CapabilityUnavailable,
 )
-from .canonical import PREPROCESSING_VERSION, CanonicalResult, CanonicalSpec
 from .estimators import (
     AlignedUnit,
     AlignmentProvider,

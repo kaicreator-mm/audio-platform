@@ -28,7 +28,9 @@ class PedalboardProvider:
 
     def capabilities(self) -> tuple[AudioCapability, ...]:
         ok, version = module_status("pedalboard")
-        state = Availability.AVAILABLE if ok and self.license_accepted else Availability.LICENSE_GATED
+        state = (
+            Availability.AVAILABLE if ok and self.license_accepted else Availability.LICENSE_GATED
+        )
         detail = (
             "explicit GPLv3 opt-in accepted"
             if state == Availability.AVAILABLE

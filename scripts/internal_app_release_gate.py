@@ -24,7 +24,6 @@ import socket
 import struct
 import subprocess
 import sys
-import sys
 import tempfile
 import time
 import urllib.error

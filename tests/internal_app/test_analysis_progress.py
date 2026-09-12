@@ -11,7 +11,9 @@ class RecordingSink:
         self.events: list[tuple[str, str, int, str | None]] = []
         self.fail_progress = fail_progress
 
-    def set(self, job_id: str, *, state: str, progress: int, heartbeat_at: str | None = None) -> None:
+    def set(
+        self, job_id: str, *, state: str, progress: int, heartbeat_at: str | None = None
+    ) -> None:
         self.events.append((job_id, state, progress, heartbeat_at))
         if progress == self.fail_progress:
             raise ConnectionError("simulated optional projection loss")
@@ -20,7 +22,9 @@ class RecordingSink:
         return None
 
 
-def _service(tmp_path: Path, sink: RecordingSink) -> tuple[LibraryService, InMemoryLibraryRepository]:
+def _service(
+    tmp_path: Path, sink: RecordingSink
+) -> tuple[LibraryService, InMemoryLibraryRepository]:
     repository = InMemoryLibraryRepository()
     service = LibraryService(
         repository,
@@ -43,7 +47,9 @@ def test_optional_progress_sink_receives_durable_state(tmp_path: Path) -> None:
         correlation_id="corr-progress",
         max_attempts=2,
     )
-    repository.update_job(job["id"], state="running", attempt_count=1, progress=5, heartbeat_at="before")
+    repository.update_job(
+        job["id"], state="running", attempt_count=1, progress=5, heartbeat_at="before"
+    )
 
     updated = service.heartbeat_job(job["id"], progress=42)
     assert updated["progress"] == 42
@@ -62,7 +68,9 @@ def test_optional_progress_sink_failure_never_changes_database_truth(tmp_path: P
         correlation_id="corr-progress",
         max_attempts=2,
     )
-    repository.update_job(job["id"], state="running", attempt_count=1, progress=5, heartbeat_at="before")
+    repository.update_job(
+        job["id"], state="running", attempt_count=1, progress=5, heartbeat_at="before"
+    )
 
     updated = service.heartbeat_job(job["id"], progress=42)
     assert updated["state"] == "running"

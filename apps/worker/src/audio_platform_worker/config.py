@@ -35,7 +35,7 @@ class WorkerSettings:
     harness_replay_report_dir: Path = Path(_DEFAULT_HARNESS_REPLAY_REPORT_DIR)
 
     @classmethod
-    def from_env(cls, env: Mapping[str, str] | None = None) -> "WorkerSettings":
+    def from_env(cls, env: Mapping[str, str] | None = None) -> WorkerSettings:
         values = env if env is not None else os.environ
         runtime = RuntimeSettings.from_env(values)
 
@@ -45,7 +45,9 @@ class WorkerSettings:
 
         settings = cls(
             database_url=runtime.database_url,
-            music_root=Path(get("AUDIO_PLATFORM_MUSIC_ROOT", _DEFAULT_MUSIC_ROOT)).expanduser().resolve(),
+            music_root=Path(get("AUDIO_PLATFORM_MUSIC_ROOT", _DEFAULT_MUSIC_ROOT))
+            .expanduser()
+            .resolve(),
             data_dir=Path(get("AUDIO_PLATFORM_DATA_DIR", _DEFAULT_DATA_DIR)).expanduser().resolve(),
             environment=runtime.environment,
             poll_interval_seconds=float(get("AUDIO_PLATFORM_WORKER_POLL_SECONDS", "0.5")),
@@ -61,7 +63,9 @@ class WorkerSettings:
             s3_training_bucket=runtime.s3_training_bucket,
             harness_replay_report_dir=Path(
                 get("AUDIO_PLATFORM_HARNESS_REPLAY_REPORT_DIR", _DEFAULT_HARNESS_REPLAY_REPORT_DIR)
-            ).expanduser().resolve(),
+            )
+            .expanduser()
+            .resolve(),
         )
         if settings.poll_interval_seconds <= 0 or settings.batch_size <= 0:
             raise ValueError("worker poll interval and batch size must be positive")

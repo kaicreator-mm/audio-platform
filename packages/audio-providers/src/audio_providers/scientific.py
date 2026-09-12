@@ -41,7 +41,10 @@ class ScientificAudioProvider:
                 librosa_version,
                 "ISC",
                 availability=_state(librosa_ok and sf_ok, "librosa + soundfile"),
-                parameter_schema={"type": "object", "properties": {"hop_length": {"type": "integer"}}},
+                parameter_schema={
+                    "type": "object",
+                    "properties": {"hop_length": {"type": "integer"}},
+                },
             ),
             AudioCapability(
                 "audio.analysis.rhythm",
@@ -83,7 +86,9 @@ class ScientificAudioProvider:
                         "fmax_hz": {"type": "number", "exclusiveMinimum": 0},
                     },
                 },
-                detail="model-free pYIN F0 baseline; benchmark before binding singing-vocal profile",
+                detail=(
+                    "model-free pYIN F0 baseline; benchmark before binding singing-vocal profile"
+                ),
             ),
             AudioCapability(
                 "audio.resample.soxr",
@@ -265,7 +270,9 @@ class ScientificAudioProvider:
                 "voiced_ratio": float(np.mean(voiced)) if len(voiced) else 0.0,
                 "f0_hz_median": float(np.median(voiced_values)) if voiced_values.size else None,
                 "f0_hz_mean": float(np.mean(voiced_values)) if voiced_values.size else None,
-                "voicing_probability_mean": float(np.nanmean(probability)) if len(probability) else 0.0,
+                "voicing_probability_mean": float(np.nanmean(probability))
+                if len(probability)
+                else 0.0,
             }
             return CapabilityResult(capability_id, payload, measurements=payload)
         if capability_id == "audio.resample.soxr":

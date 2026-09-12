@@ -15,7 +15,9 @@ def decision_packet(
         f"{step.step_id}:{step.risk.value}" for step in plan.steps if step.risk.value != "low"
     )
     validation = tuple(
-        f"validate:{step.capability_id}" for step in plan.steps if step.capability_id.startswith("audio.")
+        f"validate:{step.capability_id}"
+        for step in plan.steps
+        if step.capability_id.startswith("audio.")
     )
     selected = tuple(step.capability_id for step in plan.steps)
     if execution and execution.status != "succeeded":

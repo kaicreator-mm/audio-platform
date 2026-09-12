@@ -35,7 +35,9 @@ class ModelCompatibilityProvider:
                 "demucs",
                 demucs_version,
                 "MIT (code); model terms must be checked",
-                availability=Availability.REQUIRES_MODEL if demucs_ok else Availability.MISSING_DEPENDENCY,
+                availability=Availability.REQUIRES_MODEL
+                if demucs_ok
+                else Availability.MISSING_DEPENDENCY,
                 deterministic=False,
                 detail="upstream Meta repository archived; checkpoint/download benchmark required",
             ),
@@ -45,7 +47,9 @@ class ModelCompatibilityProvider:
                 "torchcrepe",
                 crepe_version,
                 "MIT",
-                availability=Availability.REQUIRES_MODEL if crepe_ok else Availability.MISSING_DEPENDENCY,
+                availability=Availability.REQUIRES_MODEL
+                if crepe_ok
+                else Availability.MISSING_DEPENDENCY,
                 deterministic=False,
                 detail="F0 benchmark required before production profile binding",
             ),
@@ -55,7 +59,9 @@ class ModelCompatibilityProvider:
                 "basic-pitch",
                 basic_version,
                 "Apache-2.0 (code); validate model/runtime dependencies",
-                availability=Availability.REQUIRES_MODEL if basic_ok else Availability.MISSING_DEPENDENCY,
+                availability=Availability.REQUIRES_MODEL
+                if basic_ok
+                else Availability.MISSING_DEPENDENCY,
                 deterministic=False,
             ),
             AudioCapability(
@@ -64,7 +70,9 @@ class ModelCompatibilityProvider:
                 "all-in-one",
                 allin1_version,
                 "MIT (code); validate transitive models",
-                availability=Availability.REQUIRES_MODEL if allin1_ok else Availability.MISSING_DEPENDENCY,
+                availability=Availability.REQUIRES_MODEL
+                if allin1_ok
+                else Availability.MISSING_DEPENDENCY,
                 deterministic=False,
             ),
             AudioCapability(
@@ -82,7 +90,9 @@ class ModelCompatibilityProvider:
                 "torch",
                 torch_version,
                 "BSD-style",
-                availability=Availability.AVAILABLE if torch_ok else Availability.MISSING_DEPENDENCY,
+                availability=Availability.AVAILABLE
+                if torch_ok
+                else Availability.MISSING_DEPENDENCY,
             ),
             AudioCapability(
                 "audio.io.torchaudio",
@@ -90,7 +100,9 @@ class ModelCompatibilityProvider:
                 "torchaudio",
                 torchaudio_version,
                 "BSD-style; pretrained models may carry separate terms",
-                availability=Availability.AVAILABLE if torchaudio_ok else Availability.MISSING_DEPENDENCY,
+                availability=Availability.AVAILABLE
+                if torchaudio_ok
+                else Availability.MISSING_DEPENDENCY,
             ),
         )
 
@@ -105,7 +117,8 @@ class ModelCompatibilityProvider:
         # checkpoints. Local validation tasks promote a validated concrete
         # provider later.
         raise RuntimeError(
-            f"{capability_id} is a compatibility descriptor only; run the local model-validation task"
+            f"{capability_id} is a compatibility descriptor only; run the local "
+            "model-validation task"
         )
 
 

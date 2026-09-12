@@ -29,7 +29,9 @@ def test_p2_ports_and_shadow_evaluation_are_deterministic() -> None:
         provenance_refs=("evidence.1",),
     )
     reasoning = InMemoryReasoningProposalPort(proposal)
-    assert reasoning.propose(package_id="mixing", base_version_id="harness.v1", context={}) == proposal
+    assert (
+        reasoning.propose(package_id="mixing", base_version_id="harness.v1", context={}) == proposal
+    )
 
     result = shadow_compare(
         proposal.proposal_id,

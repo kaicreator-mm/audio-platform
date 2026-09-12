@@ -22,9 +22,13 @@ def repository(request, tmp_path):
 
 def _job(repository, *, max_attempts=2, suffix=""):
     return repository.create_job(
-        kind="analysis.version", queue="analysis", payload={"input_version_id": "version_missing"},
-        requested_by="operator_local", idempotency_key=f"recovery-{max_attempts}-{suffix}",
-        correlation_id="corr", max_attempts=max_attempts,
+        kind="analysis.version",
+        queue="analysis",
+        payload={"input_version_id": "version_missing"},
+        requested_by="operator_local",
+        idempotency_key=f"recovery-{max_attempts}-{suffix}",
+        correlation_id="corr",
+        max_attempts=max_attempts,
     )
 
 
@@ -51,9 +55,18 @@ def test_old_dispatchable_job_survives_newer_terminal_page(repository):
     old_job = _job(repository, suffix="old")
     for index in range(120):
         newer = _job(repository, suffix=f"new-{index}")
-        repository.transition_job(newer["id"], expected_state="created", next_state="queued", patch={})
-        repository.transition_job(newer["id"], expected_state="queued", next_state="running", patch={"attempt_count": 1})
-        repository.transition_job(newer["id"], expected_state="running", next_state="succeeded", patch={"finished_at": datetime.now(UTC).isoformat()})
+        repository.transition_job(
+            newer["id"], expected_state="created", next_state="queued", patch={}
+        )
+        repository.transition_job(
+            newer["id"], expected_state="queued", next_state="running", patch={"attempt_count": 1}
+        )
+        repository.transition_job(
+            newer["id"],
+            expected_state="running",
+            next_state="succeeded",
+            patch={"finished_at": datetime.now(UTC).isoformat()},
+        )
     rows = repository.list_dispatchable_jobs(limit=100)
     assert [item["id"] for item in rows] == [old_job["id"]]
 
@@ -62,8 +75,18 @@ def test_only_stale_running_jobs_are_reconciled(repository):
     fresh = _job(repository, suffix="fresh")
     stale = _job(repository, suffix="stale")
     now = datetime.now(UTC)
-    repository.update_job(fresh["id"], state="running", attempt_count=1, heartbeat_at=(now - timedelta(seconds=10)).isoformat())
-    repository.update_job(stale["id"], state="running", attempt_count=1, heartbeat_at=(now - timedelta(hours=1)).isoformat())
+    repository.update_job(
+        fresh["id"],
+        state="running",
+        attempt_count=1,
+        heartbeat_at=(now - timedelta(seconds=10)).isoformat(),
+    )
+    repository.update_job(
+        stale["id"],
+        state="running",
+        attempt_count=1,
+        heartbeat_at=(now - timedelta(hours=1)).isoformat(),
+    )
     repaired = reconcile_jobs(repository, now=now, lease_seconds=60)
     assert [item["id"] for item in repaired] == [stale["id"]]
     assert repository.get_job(fresh["id"])["state"] == "running"

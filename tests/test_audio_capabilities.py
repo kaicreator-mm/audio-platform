@@ -7,7 +7,6 @@ import wave
 from pathlib import Path
 
 import pytest
-
 from audio_kernel.capabilities import Availability, CapabilityUnavailable
 from audio_providers import PedalboardProvider, default_registry
 

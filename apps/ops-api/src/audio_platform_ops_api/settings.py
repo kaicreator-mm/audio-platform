@@ -102,8 +102,14 @@ class Settings(BaseSettings):
                 database_url=self.database_url,
                 s3_endpoint_url=self.s3_endpoint_url,
                 s3_region=self.s3_region,
-                s3_access_key_id=(self.s3_access_key_id.get_secret_value() if self.s3_access_key_id else None),
-                s3_secret_access_key=(self.s3_secret_access_key.get_secret_value() if self.s3_secret_access_key else None),
+                s3_access_key_id=(
+                    self.s3_access_key_id.get_secret_value() if self.s3_access_key_id else None
+                ),
+                s3_secret_access_key=(
+                    self.s3_secret_access_key.get_secret_value()
+                    if self.s3_secret_access_key
+                    else None
+                ),
                 s3_addressing_style=self.s3_addressing_style,
                 s3_ingestion_bucket=self.s3_ingestion_bucket,
                 s3_asset_bucket=self.s3_asset_bucket,
@@ -117,7 +123,9 @@ class Settings(BaseSettings):
         if self.dev_token is not None:
             raise ValueError("AUDIO_PLATFORM_DEV_TOKEN is not allowed in internal")
         if self.operator_token_hashes_file is None or not self.operator_token_hashes_file.is_file():
-            raise ValueError("AUDIO_PLATFORM_OPERATOR_TOKEN_HASHES_FILE must name an existing file for internal")
+            raise ValueError(
+                "AUDIO_PLATFORM_OPERATOR_TOKEN_HASHES_FILE must name an existing file for internal"
+            )
 
     @property
     def is_sqlite(self) -> bool:

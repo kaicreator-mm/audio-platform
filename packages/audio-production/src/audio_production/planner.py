@@ -57,7 +57,10 @@ class AIRuntimePlanner:
             if not isinstance(capability_id, str):
                 raise ValueError("capability_id is required")
             registry.describe(capability_id)
-            if operation.requested_capabilities and capability_id not in operation.requested_capabilities:
+            if (
+                operation.requested_capabilities
+                and capability_id not in operation.requested_capabilities
+            ):
                 raise ValueError(f"AI Runtime selected disallowed capability: {capability_id}")
             source_id = raw.get("source_artifact_id", operation.input_artifacts[0].artifact_id)
             if source_id not in input_ids:

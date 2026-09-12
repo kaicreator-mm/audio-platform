@@ -328,7 +328,6 @@ def test_worker_reconciliation_requeues_stale_running(repository) -> None:
     assert repository.get_job(job_id)["state"] == "queued"
 
 
-
 def test_worker_restart_preserves_durable_pending_job() -> None:
     """A fresh worker process view must discover the durable pending job."""
     first = SqlAlchemyLibraryRepository(str(TEST_URL))

@@ -6,7 +6,7 @@ import wave
 from pathlib import Path
 
 import pytest
-
+from adapters.ai_runtime import FakeAIExecution
 from audio_kernel.capabilities import Availability
 from audio_production import (
     AIRuntimePlanner,
@@ -19,7 +19,6 @@ from audio_production import (
     decision_packet,
 )
 from audio_providers import default_registry
-from adapters.ai_runtime import FakeAIExecution
 
 
 def _tone(path: Path, *, rate: int = 48000, seconds: float = 0.5) -> Path:
@@ -85,12 +84,10 @@ def test_ai_runtime_planner_rejects_invented_capability(tmp_path: Path) -> None:
     operation = _operation(source, ("media.probe",))
     fake = FakeAIExecution(
         responses={
-            "audio.production.plan": {
-                "steps": [{"capability_id": "audio.magic.nonexistent"}]
-            }
+            "audio.production.plan": {"steps": [{"capability_id": "audio.magic.nonexistent"}]}
         }
     )
-    with pytest.raises(Exception):
+    with pytest.raises(KeyError, match="audio.magic.nonexistent"):
         AIRuntimePlanner(fake).plan(operation, default_registry())
 
 

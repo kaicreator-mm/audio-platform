@@ -25,7 +25,10 @@ from typing import Any, cast
 from audio_harness.aliasing import AliasResolutionError
 from audio_harness.replay import ReplayRunReport, run_replay
 from audio_harness.replay_job import (
-    REPLAY_JOB_KIND, ReplayJobError, parse_replay_job, write_replay_report
+    REPLAY_JOB_KIND,
+    ReplayJobError,
+    parse_replay_job,
+    write_replay_report,
 )
 
 

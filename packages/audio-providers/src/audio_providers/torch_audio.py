@@ -5,7 +5,12 @@ from __future__ import annotations
 from collections.abc import Mapping
 from pathlib import Path
 
-from audio_kernel.capabilities import AudioCapability, Availability, CapabilityCategory, CapabilityResult
+from audio_kernel.capabilities import (
+    AudioCapability,
+    Availability,
+    CapabilityCategory,
+    CapabilityResult,
+)
 
 from ._util import module_status, require_source
 
@@ -15,7 +20,11 @@ class TorchAudioProvider:
         torch_ok, torch_version = module_status("torch")
         ta_ok, ta_version = module_status("torchaudio")
         sf_ok, _ = module_status("soundfile")
-        state = Availability.AVAILABLE if torch_ok and ta_ok and sf_ok else Availability.MISSING_DEPENDENCY
+        state = (
+            Availability.AVAILABLE
+            if torch_ok and ta_ok and sf_ok
+            else Availability.MISSING_DEPENDENCY
+        )
         version = f"torch={torch_version or '?'};torchaudio={ta_version or '?'}"
         return (
             AudioCapability(

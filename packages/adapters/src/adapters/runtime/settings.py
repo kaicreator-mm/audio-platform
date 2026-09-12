@@ -60,7 +60,7 @@ class RuntimeSettings:
                 raise SettingsError("only path-style S3 addressing is supported")
 
     @classmethod
-    def from_env(cls, env: Mapping[str, str] | None = None) -> "RuntimeSettings":
+    def from_env(cls, env: Mapping[str, str] | None = None) -> RuntimeSettings:
         values = env if env is not None else os.environ
 
         def opt(name: str, default: str | None = None) -> str | None:
@@ -68,16 +68,22 @@ class RuntimeSettings:
             return raw.strip() if isinstance(raw, str) and raw.strip() else default
 
         return cls(
-            database_url=opt("AUDIO_PLATFORM_DATABASE_URL", "sqlite:///./runtime/internal-app.sqlite3") or "",
+            database_url=opt(
+                "AUDIO_PLATFORM_DATABASE_URL", "sqlite:///./runtime/internal-app.sqlite3"
+            )
+            or "",
             s3_endpoint_url=opt("AUDIO_PLATFORM_S3_ENDPOINT_URL"),
             s3_region=opt("AUDIO_PLATFORM_S3_REGION", "us-east-1") or "us-east-1",
             s3_access_key_id=opt("AUDIO_PLATFORM_S3_ACCESS_KEY_ID"),
             s3_secret_access_key=opt("AUDIO_PLATFORM_S3_SECRET_ACCESS_KEY"),
             s3_addressing_style=opt("AUDIO_PLATFORM_S3_ADDRESSING_STYLE", "path") or "path",
-            s3_ingestion_bucket=opt("AUDIO_PLATFORM_S3_INGESTION_BUCKET", "reference-ingestion") or "reference-ingestion",
+            s3_ingestion_bucket=opt("AUDIO_PLATFORM_S3_INGESTION_BUCKET", "reference-ingestion")
+            or "reference-ingestion",
             s3_asset_bucket=opt("AUDIO_PLATFORM_S3_ASSET_BUCKET", "audio-assets") or "audio-assets",
-            s3_artifact_bucket=opt("AUDIO_PLATFORM_S3_ARTIFACT_BUCKET", "audio-artifacts") or "audio-artifacts",
-            s3_training_bucket=opt("AUDIO_PLATFORM_S3_TRAINING_BUCKET", "training-pool") or "training-pool",
+            s3_artifact_bucket=opt("AUDIO_PLATFORM_S3_ARTIFACT_BUCKET", "audio-artifacts")
+            or "audio-artifacts",
+            s3_training_bucket=opt("AUDIO_PLATFORM_S3_TRAINING_BUCKET", "training-pool")
+            or "training-pool",
             log_level=opt("AUDIO_PLATFORM_LOG_LEVEL", "INFO") or "INFO",
             environment=opt("AUDIO_PLATFORM_ENVIRONMENT", "development") or "development",
         )

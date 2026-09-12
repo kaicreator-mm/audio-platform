@@ -54,7 +54,10 @@ class InMemoryReasoningProposalPort:
     def propose(
         self, *, package_id: str, base_version_id: str, context: Mapping[str, object]
     ) -> HarnessProposal:
-        if package_id != self.proposal.package_id or base_version_id != self.proposal.base_version_id:
+        if (
+            package_id != self.proposal.package_id
+            or base_version_id != self.proposal.base_version_id
+        ):
             raise ValueError("proposal fake called with unexpected package/version")
         return self.proposal
 
@@ -74,7 +77,9 @@ def shadow_compare(
     candidate: Mapping[str, bool],
 ) -> ShadowEvaluation:
     keys = sorted(set(baseline) | set(candidate))
-    regressions = tuple(key for key in keys if baseline.get(key) is True and candidate.get(key) is not True)
+    regressions = tuple(
+        key for key in keys if baseline.get(key) is True and candidate.get(key) is not True
+    )
     return ShadowEvaluation(
         proposal_id=proposal_id,
         baseline_passes=sum(value is True for value in baseline.values()),

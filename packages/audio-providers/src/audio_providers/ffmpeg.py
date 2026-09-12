@@ -307,7 +307,9 @@ class FFmpegProvider:
             cutoff = _bounded_float(params.get("cutoff_hz"), "cutoff_hz", 20.0, 48000.0)
             return f"lowpass=f={cutoff:.6f}"
         if capability_id == "audio.effect.compressor.ffmpeg":
-            threshold_db = _bounded_float(params.get("threshold_db", -18.0), "threshold_db", -80.0, 0.0)
+            threshold_db = _bounded_float(
+                params.get("threshold_db", -18.0), "threshold_db", -80.0, 0.0
+            )
             ratio = _bounded_float(params.get("ratio", 4.0), "ratio", 1.0, 20.0)
             attack = _bounded_float(params.get("attack_ms", 20.0), "attack_ms", 0.01, 2000.0)
             release = _bounded_float(params.get("release_ms", 250.0), "release_ms", 0.01, 9000.0)

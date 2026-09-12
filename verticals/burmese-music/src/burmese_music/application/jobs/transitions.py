@@ -2,7 +2,8 @@
 
 The durable state transitions (claim -> running -> succeeded/failed/cancelled)
 were previously LibraryService internals; they now live here as module
-functions operating on the service object.  The database remains authoritative; any optional progress projection is best-effort only.
+functions operating on the service object.  The database remains
+authoritative; any optional progress projection is best-effort only.
 """
 
 from __future__ import annotations

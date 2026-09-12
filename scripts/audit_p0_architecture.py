@@ -102,8 +102,6 @@ def _git(*args: str) -> str:
     return completed.stdout
 
 
-
-
 def _git_ok(*args: str) -> bool:
     completed = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True)
     return completed.returncode == 0
@@ -125,7 +123,10 @@ def resolve_baseline_rev() -> str:
         paths = set(_git("ls-tree", "-r", "--name-only", rev).splitlines())
         if all(path in paths for path in FACADE_MODULES):
             return rev
-    raise RuntimeError("no usable architecture-audit baseline contains the protected facade modules")
+    raise RuntimeError(
+        "no usable architecture-audit baseline contains the protected facade modules"
+    )
+
 
 def baseline_paths(baseline_rev: str) -> set[str]:
     return set(_git("ls-tree", "-r", "--name-only", baseline_rev).splitlines())
@@ -246,9 +247,10 @@ def run_audit() -> AuditReport:
 
 
 def render(report: AuditReport) -> str:
+    baseline_rev = report.details.get("facade_surface", {}).get("baseline_rev", BASELINE_REV)
     lines = [
         "P0 architecture audit -- no compatibility repository expansion",
-        f"baseline commit: {report.details.get('facade_surface', {}).get('baseline_rev', BASELINE_REV)}",
+        f"baseline commit: {baseline_rev}",
         "",
     ]
     facade = report.details.get("facade_surface", {})

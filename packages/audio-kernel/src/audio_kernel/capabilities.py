@@ -11,7 +11,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from enum import StrEnum
-from typing import Any, Protocol, runtime_checkable
+from typing import Protocol, runtime_checkable
 
 
 class CapabilityCategory(StrEnum):
@@ -170,7 +170,9 @@ def validate_parameters(
             raise ValueError(f"{name} must be a boolean")
         if expected == "integer" and (isinstance(value, bool) or not isinstance(value, int)):
             raise ValueError(f"{name} must be an integer")
-        if expected == "number" and (isinstance(value, bool) or not isinstance(value, (int, float))):
+        if expected == "number" and (
+            isinstance(value, bool) or not isinstance(value, (int, float))
+        ):
             raise ValueError(f"{name} must be numeric")
         if isinstance(value, (int, float)) and not isinstance(value, bool):
             minimum = spec.get("minimum")

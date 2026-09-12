@@ -5,6 +5,7 @@ report-file serialization. Application/worker packages own job claiming and
 state transitions; this keeps the replay contract reusable without creating
 cross-app imports.
 """
+
 from __future__ import annotations
 
 import os
@@ -15,13 +16,27 @@ from typing import Any
 
 from .aliasing import HarnessPin
 from .contracts import ContractValidationError
-from .replay import REPLAY_CASES_SCHEMA, ReplayCase, ReplayRunReport, ReplayRunSpec, canonical_report_bytes, load_case_set
+from .replay import (
+    REPLAY_CASES_SCHEMA,
+    ReplayCase,
+    ReplayRunReport,
+    ReplayRunSpec,
+    canonical_report_bytes,
+    load_case_set,
+)
 
 REPLAY_JOB_KIND = "harness.replay"
 
 _PIN_FIELDS: tuple[str, ...] = (
-    "package_id", "alias", "alias_revision", "version_id", "snapshot_id",
-    "content_hash", "execution_mode", "risk_level", "resolved_at",
+    "package_id",
+    "alias",
+    "alias_revision",
+    "version_id",
+    "snapshot_id",
+    "content_hash",
+    "execution_mode",
+    "risk_level",
+    "resolved_at",
 )
 _ALLOWED_KEYS: frozenset[str] = frozenset(
     {"package_id", "replay_id", "baseline_pin", "candidate_pin", "cases"}
@@ -111,5 +126,9 @@ def write_replay_report(report_root: Path, report: ReplayRunReport) -> Path:
 
 
 __all__ = [
-    "REPLAY_JOB_KIND", "ReplayJobError", "ReplayJobRequest", "parse_replay_job", "write_replay_report"
+    "REPLAY_JOB_KIND",
+    "ReplayJobError",
+    "ReplayJobRequest",
+    "parse_replay_job",
+    "write_replay_report",
 ]

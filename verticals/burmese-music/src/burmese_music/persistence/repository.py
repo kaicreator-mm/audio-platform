@@ -553,8 +553,12 @@ class SqlAlchemyLibraryRepository:
             self.jobs.c.heartbeat_at,
             self.jobs.c.created_at,
             self.jobs.c.id,
-            sqlite_where=and_(self.jobs.c.state == "running", self.jobs.c.heartbeat_at.is_not(None)),
-            postgresql_where=and_(self.jobs.c.state == "running", self.jobs.c.heartbeat_at.is_not(None)),
+            sqlite_where=and_(
+                self.jobs.c.state == "running", self.jobs.c.heartbeat_at.is_not(None)
+            ),
+            postgresql_where=and_(
+                self.jobs.c.state == "running", self.jobs.c.heartbeat_at.is_not(None)
+            ),
         )
         Index("ix_jobs_created", self.jobs.c.created_at)
         Index(

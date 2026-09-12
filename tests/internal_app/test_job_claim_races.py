@@ -62,17 +62,23 @@ def test_terminal_job_never_regresses_from_late_worker(repository) -> None:
     job = _create_job(repository, suffix="terminal")
     repository.transition_job(job["id"], expected_state="created", next_state="queued", patch={})
     repository.transition_job(
-        job["id"], expected_state="queued", next_state="running",
+        job["id"],
+        expected_state="queued",
+        next_state="running",
         patch={"attempt_count": 1, "heartbeat_at": datetime.now(UTC).isoformat()},
     )
     repository.transition_job(
-        job["id"], expected_state="running", next_state="succeeded",
+        job["id"],
+        expected_state="running",
+        next_state="succeeded",
         patch={"finished_at": datetime.now(UTC).isoformat()},
     )
     assert repository.claim_job(job["id"]) is None
     assert repository.get_job(job["id"])["state"] == "succeeded"
     with pytest.raises(RuntimeError, match="invalid_transition"):
-        repository.transition_job(job["id"], expected_state="succeeded", next_state="running", patch={})
+        repository.transition_job(
+            job["id"], expected_state="succeeded", next_state="running", patch={}
+        )
 
 
 def test_dispatchable_selection_is_oldest_first(repository) -> None:

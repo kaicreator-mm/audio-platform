@@ -41,8 +41,8 @@ def evaluate_case(case: BenchmarkCase, planner: PlannerLike, registry: object) -
     first = planner.plan(case.operation, registry)
     second = planner.plan(case.operation, registry)
     elapsed = (time.perf_counter() - started) * 1000.0
-    first_ids = tuple(getattr(step, "capability_id") for step in first.steps)
-    second_ids = tuple(getattr(step, "capability_id") for step in second.steps)
+    first_ids = tuple(step.capability_id for step in first.steps)
+    second_ids = tuple(step.capability_id for step in second.steps)
     invalid = sum(1 for item in first_ids if item in case.forbidden_capabilities)
     missing = [item for item in case.expected_capabilities if item not in first_ids]
     unnecessary = sum(1 for item in first_ids if item not in case.expected_capabilities)
