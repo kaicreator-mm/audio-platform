@@ -89,6 +89,19 @@ class CapabilityUnavailable(RuntimeError):
     pass
 
 
+class AudioTruncationError(ValueError):
+    """Input audio declares more content than the file actually contains.
+
+    Third-party readers (libsndfile, scipy.io.wavfile, ffmpeg) accept truncated
+    containers and silently return partial data (LOCAL-07 fail-open finding).
+    Providers raise this instead of processing a partial read; the message
+    names the failed check and carries the observed and expected values.
+    Subclasses ValueError because a truncated file is invalid input.
+    """
+
+    pass
+
+
 class CapabilityRegistry:
     """Provider-neutral registry with fail-loud duplicate handling."""
 
@@ -193,6 +206,7 @@ def validate_parameters(
 __all__ = [
     "AudioCapability",
     "AudioCapabilityProvider",
+    "AudioTruncationError",
     "Availability",
     "CapabilityCategory",
     "CapabilityNotRegistered",

@@ -13,7 +13,7 @@ from audio_kernel.capabilities import (
     CapabilityResult,
 )
 
-from ._util import module_status, require_source
+from ._util import module_status, read_audio, require_source
 
 
 class NoiseReduceProvider:
@@ -64,7 +64,7 @@ class NoiseReduceProvider:
         import noisereduce as nr
         import soundfile as sf
 
-        audio, rate = sf.read(str(path), dtype="float32", always_2d=True)
+        audio, rate = read_audio(path, dtype="float32", always_2d=True)
         # noisereduce expects (channels, frames) for multichannel input while
         # SoundFile returns (frames, channels). Transpose in and back out.
         reduced = nr.reduce_noise(

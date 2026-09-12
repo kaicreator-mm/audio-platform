@@ -89,7 +89,7 @@ Evidence: `20260912-2340/HIDDEN-VALIDATION/` (`summary.json`, `pytest.log`, `mig
 | LOCAL-15 human listening evaluation | Scorecard human columns (A/B preference, listening notes, engineer sign-off) PENDING — `runtime/v1.6-local-evidence/20260912-2340/LOCAL-15/SCORECARD.md`. Automated columns complete; no listening judgment is claimed. Final "VALIDATED" label is withheld until this human sign-off. |
 | F-LOCAL-04-1 (medium, product divergence) | PG idempotent re-create of performer task / performance order raises `InternalError(InFailedSqlTransaction)` (failed-INSERT fallback re-SELECTs on the aborted transaction); idempotent on SQLite. Open for product fix. |
 | GPU axes unmeasured | CUDA / ROCm / MPS never benchmarked — no such hardware on the validation machine; CPU axis only. |
-| LOCAL-07 fail-open findings | truncated-WAV partial reads across 5 readers return partial data without error; noisereduce NaN-on-silence and huge 2D allocations. Recorded, unfixed (upstream-library behavior). |
+| LOCAL-07 fail-open findings | Truncated-WAV partial reads: **closed post-freeze** by the provider-layer truncation guard (see "Post-freeze change — truncation fail-closed" below). noisereduce NaN-on-silence and huge 2D allocations remain recorded upstream-library behaviors, unfixed. |
 
 ## 7. Overall state
 
@@ -97,3 +97,60 @@ Engineering validation (LOCAL-00..16) **PASS**; Hidden Validation **PASS** (run 
 The v1.6.0 foundation baseline is release-ready as a *local-development validated baseline*.
 The final **"VALIDATED"** label remains explicitly withheld pending LOCAL-15 human listening
 sign-off, per that task's own semantics (automated tests do not replace listening evaluation).
+
+## 8. Post-freeze change — truncation fail-closed (LOCAL-07 finding)
+
+Applied after the freeze because the finding recorded a product-side fail-open, not just an
+upstream observation. Hidden Validation was re-run at the post-freeze HEAD (run 3).
+
+**Root cause.** Third-party readers accept truncated containers and return partial data:
+soundfile/librosa/pyloudnorm/soxr (libsndfile), noisereduce (scipy.io.wavfile), and — measured
+during this fix — ffmpeg (exits 0 with empty stderr at `-loglevel error` and writes only the
+decodable prefix). libsndfile additionally clamps WAV/AIFF `info.frames` to whatever bytes are
+physically present, so header-vs-decoded comparisons cannot detect WAV truncation at all
+(measured: half-truncated PCM WAV reports 22039 declared and 22039 decoded frames; AIFF 22036/22036).
+
+**Design.** Two layers behind the existing typed-error taxonomy, public signatures unchanged:
+
+1. Container byte-level integrity probe in `require_source()` (`audio_providers/_util.py`) —
+   the single choke point every provider path already passes through (scientific, repair,
+   torchaudio, pedalboard, ffmpeg incl. `FFmpegLoudnessMeter`). RIFF/WAVEX: data-chunk declared
+   bytes vs file size; RF64 via `ds64`; AIFF/AIFC via FORM/SSND; Ogg via a structural page walk
+   requiring a complete end-of-stream (EOS-flagged) final page — a flag scan alone is insufficient
+   because cutting inside the final page leaves the EOS flag readable. Unknown-size sentinels
+   (0 / 0xFFFFFFFF) are skipped, never mislabeled. New typed error: `AudioTruncationError(ValueError)`
+   in `audio_kernel.capabilities`; message names the failed check with declared vs present values.
+2. Validated decode `read_audio()` (same module) — every `sf.read` site now compares decoded
+   frames against the declared count. Shortfall raises `AudioTruncationError` (also catches FLAC
+   short decodes should libsndfile ever stop raising natively). MP3 is estimate-based, so it gets
+   a one-sided tolerance: decode shortfall within `max(2% of declared, 0.25 s)` is accepted,
+   anything larger rejected. ffmpeg `transcode`/`filter_audio` additionally verify the rendered
+   duration against the declared source duration (one-sided, same tolerance class) because ffmpeg
+   itself exits 0 on truncated input.
+
+**False-positive guard (measured, drove the design).** Valid files must keep loading: WAV
+44100/44100, FLAC 44100/44100, MP3 (Xing) 44100/44100, OGG/Vorbis 44100/44100, Opus 48000/48000.
+A valid Xing-less CBR MP3 decodes 46080 against a 46306 estimate (+0.49% error) — hence a 2%
+one-sided tolerance instead of equality; a 50%-truncated sibling decodes 21888 against 23153
+(−5.5%) and is rejected. Truncation at an exact compressed frame/page boundary with no Xing tag is
+physically undetectable (no container-declared length) and is out of scope for any reader.
+Residual: `audio.pcm.info` is a metadata probe and reports the container-declared count for
+FLAC/MP3 (not byte-verifiable without full decode); every decode path rejects.
+
+**Coverage.** Truncated WAV now fails typed on: audio.pcm.info, audio.array.numpy,
+audio.analysis.signal/spectral/rhythm, audio.loudness.pyloudnorm, audio.pitch.pyin,
+audio.resample.soxr, audio.resample.torchaudio, audio.repair.spectral_gate, and the ffmpeg
+effect/transform paths. Regression tests: `tests/test_audio_truncation_failclosed.py`
+(24 tests: 18 run + 6 availability-gated skips in the dev-locked venv; full-stack behavior
+proven via the LOCAL-07 cleanenv matrix below). All valid-format loads keep passing.
+
+**Evidence** (`runtime/v1.6-local-evidence/20260912-2340/POSTFREEZE-TRUNCATION/`, hashes in
+EVIDENCE-INDEX.md): pre-fix behavior matrices (`behavior-matrix.json`,
+`behavior-matrix-extended.json`), full-stack provider-layer closure matrix
+(`postfreeze-matrix.json` — verdict CLOSED: 8 decode capabilities × 4 truncated fixtures all
+reject, all valid fixtures load), gate logs (ruff clean, pyright 0 errors, pytest 991 passed /
+0 failed / 29 skipped — baseline 973/0/23 plus 18 new running + 6 new gated-skip tests),
+`pip-freeze-after.txt` (no dependency drift; uv.lock untouched).
+
+**Hidden Validation run 3 (post-freeze HEAD):** `{"pytest_exit":0,"migration_exit":0,"result":"PASS"}`
+— log at `C:\Dev\vCode\hidden_validation\audio-platform\v1.6.0\runs\run3-postfreeze.log`.

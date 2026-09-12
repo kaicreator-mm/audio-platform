@@ -14,7 +14,7 @@ from audio_kernel.capabilities import (
     CapabilityResult,
 )
 
-from ._util import json_scalar, module_status, require_source
+from ._util import json_scalar, module_status, read_audio, require_source
 
 
 class ScientificAudioProvider:
@@ -147,9 +147,8 @@ class ScientificAudioProvider:
             )
         if capability_id == "audio.array.numpy":
             path = require_source(source_uri)
-            import soundfile as sf
 
-            audio, sample_rate = sf.read(str(path), dtype="float32", always_2d=True)
+            audio, sample_rate = read_audio(path, dtype="float32", always_2d=True)
             return CapabilityResult(
                 capability_id,
                 {
@@ -162,9 +161,8 @@ class ScientificAudioProvider:
         if capability_id == "audio.loudness.pyloudnorm":
             path = require_source(source_uri)
             import pyloudnorm as pyln
-            import soundfile as sf
 
-            audio, rate = sf.read(str(path), dtype="float64", always_2d=False)
+            audio, rate = read_audio(path, dtype="float64", always_2d=False)
             meter = pyln.Meter(rate)
             try:
                 integrated: float | None = float(meter.integrated_loudness(audio))
@@ -184,9 +182,8 @@ class ScientificAudioProvider:
             path = require_source(source_uri)
             import librosa
             import numpy as np
-            import soundfile as sf
 
-            audio, rate = sf.read(str(path), dtype="float32", always_2d=False)
+            audio, rate = read_audio(path, dtype="float32", always_2d=False)
             if getattr(audio, "ndim", 1) > 1:
                 audio = np.mean(audio, axis=1)
             hop = int(params.get("hop_length", 512))
@@ -210,9 +207,8 @@ class ScientificAudioProvider:
             path = require_source(source_uri)
             import librosa
             import numpy as np
-            import soundfile as sf
 
-            audio, rate = sf.read(str(path), dtype="float32", always_2d=False)
+            audio, rate = read_audio(path, dtype="float32", always_2d=False)
             if getattr(audio, "ndim", 1) > 1:
                 audio = np.mean(audio, axis=1)
             onset = librosa.onset.onset_strength(y=audio, sr=rate)
@@ -226,9 +222,8 @@ class ScientificAudioProvider:
         if capability_id == "audio.analysis.signal":
             path = require_source(source_uri)
             import numpy as np
-            import soundfile as sf
 
-            audio, rate = sf.read(str(path), dtype="float64", always_2d=True)
+            audio, rate = read_audio(path, dtype="float64", always_2d=True)
             peak = float(np.max(np.abs(audio), initial=0.0))
             rms = float(np.sqrt(np.mean(np.square(audio)))) if audio.size else 0.0
             dc = [float(value) for value in np.mean(audio, axis=0)] if audio.size else []
@@ -254,9 +249,8 @@ class ScientificAudioProvider:
             path = require_source(source_uri)
             import librosa
             import numpy as np
-            import soundfile as sf
 
-            audio, rate = sf.read(str(path), dtype="float32", always_2d=False)
+            audio, rate = read_audio(path, dtype="float32", always_2d=False)
             if getattr(audio, "ndim", 1) > 1:
                 audio = np.mean(audio, axis=1)
             fmin = float(params.get("fmin_hz", librosa.note_to_hz("C2")))
@@ -289,7 +283,7 @@ class ScientificAudioProvider:
             import soundfile as sf
             import soxr
 
-            audio, input_rate = sf.read(str(path), dtype="float32", always_2d=False)
+            audio, input_rate = read_audio(path, dtype="float32", always_2d=False)
             quality = str(params.get("quality", "HQ"))
             resampled = soxr.resample(audio, float(input_rate), float(output_rate), quality=quality)
             output = Path(output_uri.removeprefix("file://"))

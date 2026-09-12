@@ -20,7 +20,7 @@ from audio_kernel.capabilities import (
     CapabilityResult,
 )
 
-from ._util import module_status, require_source
+from ._util import module_status, read_audio, require_source
 
 
 class PedalboardProvider:
@@ -78,7 +78,7 @@ class PedalboardProvider:
         import soundfile as sf
         from pedalboard import Compressor, Gain, HighpassFilter, Limiter, LowpassFilter, Pedalboard
 
-        audio, rate = sf.read(str(path), dtype="float32", always_2d=True)
+        audio, rate = read_audio(path, dtype="float32", always_2d=True)
         # Pedalboard expects channels x samples.
         audio = audio.T
         if capability_id == "audio.effect.gain":

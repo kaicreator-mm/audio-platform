@@ -15,6 +15,7 @@ from pathlib import Path
 
 from audio_kernel.capabilities import (
     AudioCapability,
+    AudioTruncationError,
     Availability,
     CapabilityCategory,
     CapabilityResult,
@@ -274,6 +275,7 @@ class FFmpegProvider:
             cmd += ["-c:a", codec]
         cmd.append(str(output))
         subprocess.run(cmd, check=True, capture_output=True, text=True)
+        self._verify_rendered_duration(source, output)
 
     def filter_audio(self, source: Path, output: Path, filter_expr: str) -> None:
         output.parent.mkdir(parents=True, exist_ok=True)
@@ -294,6 +296,55 @@ class FFmpegProvider:
             capture_output=True,
             text=True,
         )
+        self._verify_rendered_duration(source, output)
+
+    def _probe_duration(self, path: Path) -> float | None:
+        proc = subprocess.run(
+            [
+                self.ffprobe,
+                "-v",
+                "error",
+                "-show_entries",
+                "format=duration",
+                "-of",
+                "json",
+                str(path),
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        try:
+            value = json.loads(proc.stdout).get("format", {}).get("duration")
+        except json.JSONDecodeError:
+            return None
+        try:
+            return float(value)
+        except (TypeError, ValueError):
+            return None
+
+    def _verify_rendered_duration(self, source: Path, output: Path) -> None:
+        """Fail closed when ffmpeg rendered less programme than declared.
+
+        Measured fail-open: ffmpeg exits 0 with empty stderr at -loglevel error
+        on a truncated WAV/MP3 and writes only the decodable prefix. RIFF,
+        AIFF and Ogg inputs are already rejected by the container probe in
+        require_source(); estimate-based containers (MP3) are caught here by
+        comparing the rendered extent against the declared source duration.
+        All transforms in this provider preserve programme duration, and valid
+        lossy encodes render slightly LONGER (encoder delay), so the check is
+        one-sided with a small tolerance.
+        """
+        declared = self._probe_duration(source)
+        rendered = self._probe_duration(output)
+        if declared is None or rendered is None:
+            return
+        tolerance = max(declared * 0.02, 0.25)
+        if rendered < declared - tolerance:
+            raise AudioTruncationError(
+                f"truncated audio rejected: ffmpeg rendered {rendered:.3f}s from a "
+                f"source declaring {declared:.3f}s ({output})"
+            )
 
     @staticmethod
     def _effect_filter(capability_id: str, params: Mapping[str, object]) -> str:

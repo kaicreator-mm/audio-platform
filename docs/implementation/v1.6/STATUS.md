@@ -44,3 +44,10 @@ pytest 973 passed / 0 failed / 23 skipped, frontend quartet re-verified exit 0 â
 unresolved risks; "VALIDATED" label withheld pending LOCAL-15 human sign-off). Final regression
 touch-up evidence: `runtime/v1.6-local-evidence/20260912-2340/FINAL-REGRESSION/` (indexed in
 EVIDENCE-INDEX.md).
+
+Post-freeze fix (LOCAL-07 truncation fail-open): provider read paths now fail closed with
+`AudioTruncationError` on truncated WAV/AIFF/Ogg containers and short MP3/FLAC decodes; valid
+WAV/FLAC/MP3/OGG loading preserved (measured anti-false-positive guard). See "Post-freeze change â€”
+truncation fail-closed (LOCAL-07 finding)" in `VALIDATION_REPORT-20260912-2340.md`; evidence in
+`runtime/v1.6-local-evidence/20260912-2340/POSTFREEZE-TRUNCATION/` (pytest 991/0/29, Hidden
+Validation run 3 PASS at the post-freeze HEAD).

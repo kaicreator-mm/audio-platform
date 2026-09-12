@@ -12,7 +12,7 @@ from audio_kernel.capabilities import (
     CapabilityResult,
 )
 
-from ._util import module_status, require_source
+from ._util import module_status, read_audio, require_source
 
 
 class TorchAudioProvider:
@@ -68,7 +68,7 @@ class TorchAudioProvider:
         import torch
         import torchaudio.functional as F
 
-        audio, input_rate = sf.read(str(path), dtype="float32", always_2d=True)
+        audio, input_rate = read_audio(path, dtype="float32", always_2d=True)
         tensor = torch.from_numpy(audio.T.copy())
         rendered = F.resample(tensor, int(input_rate), output_rate)
         output = Path(output_uri.removeprefix("file://"))

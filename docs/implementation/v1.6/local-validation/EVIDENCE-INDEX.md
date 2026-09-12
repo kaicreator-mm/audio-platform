@@ -662,3 +662,33 @@ product change made or needed. Summary: `FINAL-REGRESSION.json` (`"result": "PAS
 | FINAL-REGRESSION/evidence/gate6-pytest.txt | 5c3145256eaedb0eb2d10ee907913ed9a9c1983f668b4ea168fb962269809dcc | 972/1/23 — flake-classified |
 | FINAL-REGRESSION/evidence/gate6b-pytest-isolated-rerun.txt | 32c96487ddb738e4e188072975f99f9a81ce36c5902059704cd2e86061b12f7f | PASS (flake proof, 0.11 s) |
 | FINAL-REGRESSION/evidence/gate6c-pytest-rerun.txt | 0b4768a284c9e11597aa2640dd5f0ae223bfc072cd707489eaf903a8e2e548b6 | PASS (973/0/23) |
+
+## POSTFREEZE-TRUNCATION — LOCAL-07 fail-open closure (post-freeze change, base HEAD `008fde3`)
+
+Provider read paths fail closed on truncated audio (`AudioTruncationError`); valid
+WAV/FLAC/MP3/OGG loading preserved. Design + gate numbers: "Post-freeze change — truncation
+fail-closed (LOCAL-07 finding)" in `VALIDATION_REPORT-20260912-2340.md`. Gates: ruff clean,
+pyright 0 errors, pytest 991 passed / 0 failed / 29 skipped (dev venv carries the optional
+numpy/scipy/soundfile/soxr extra stack, not in uv.lock — recorded via pip-freeze-after.txt).
+Hidden Validation run 3 at the post-freeze source state: `{"pytest_exit":0,"migration_exit":0,"result":"PASS"}`.
+
+Base path: `runtime/v1.6-local-evidence/20260912-2340/POSTFREEZE-TRUNCATION/evidence/`
+
+| Artifact | sha256 | Verdict |
+| --- | --- | --- |
+| behavior-matrix.json | 82d524157083bce0423ff17baa2d557d082e6db44a7ed7f0de6145a61f05a5d4 | pre-fix fail-open measurements (WAV/AIFF clamped counts, MP3 mismatch, ffmpeg exit 0) |
+| behavior-matrix-extended.json | 13bdcfec76cbed46b90f11ac85fbb6c1f60a9c36896765e9a3c71f834c9f3964 | tolerance design measurements (valid no-Xing MP3 +0.49% vs truncated −5.5%) |
+| postfreeze-matrix.json | b9ef33cc58cf324e865de32469e3a58ec219d21936dd1d3b30e93ecdc3e45680 | full-stack provider-layer closure matrix — verdict CLOSED |
+| postfreeze-matrix-run.log | dc8e1069a142537a839cccf9bcf823fe9b77d618de633b58b3eba68cde1b8dfe | cleanenv run transcript (9 capabilities x truncated/valid WAV/FLAC/MP3/OGG) |
+| gate-ruff.txt | 8600656eab2f584aef8128d6a4ecc79de91eaa7cc226597de39e103badb1f926 | PASS (check + format clean) |
+| gate-pyright.txt | 409bc8d9797bc7e7def87688b2db69573b00762f489cbd34c52af51c1a293815 | PASS (0 errors) |
+| gate-pytest.txt | 0b799d2b34aa6bafb8bb276b4d94736859c5cc061d4464f9e925a30cc9b26ce6 | PASS (991/0/29) |
+| pip-freeze-after.txt | 979148dae27c4d482de3e68ccd534d3918780ef25a6feb720269fc197c8cfa8f | no dependency drift (uv.lock untouched) |
+| measure_behavior.py | 93b6bfcefbd0b9104b81d43b470a47a8f6c7961757e4f2192538c0e70bfcad32 | harness (deterministic fixtures) |
+| measure_extended.py | 7167185cc493232f5c1108ec0748af2a1de8028fae71c1b1d1574e796e6f1ac5 | harness (near-end/estimator/AIFF/ffprobe) |
+| run_postfreeze_matrix.py | afe7093d5dc744ed92892edd9514c28794c082c4c91e8c2c7d244a9275d90dbd | harness (LOCAL-07 cleanenv, provider layer) |
+| hidden-run3/summary.json | 9f5fbd4b041c25d61e6d91c0a2c46ba8e7656952196b2c9c53c22d03a7ad0d55 | result: PASS |
+| hidden-run3/pytest.log | fa1211d6041863fc90bb9badc1ec12beb98ef85673ddbd7bad78fb4d68b875ec | 22 passed, 0 skipped |
+| hidden-run3/migration.log | 37ef513fd2bc52d816219161eabdf063a14249e16aaf77948e42b6d71fa2b15b | HV-MIG-001 PASS |
+| hidden-run3/environment.txt | e84f98ff45454b31e40c36ec938a0b94400e7057fb706ce974d7b83b4da59bfd | runner environment record (HEAD 008fde3) |
+| hidden-run3/run3-postfreeze.log | 4608d6997da08ecad80ca1a254a866b1e1d7591625b7dd3a62f44cde1d3be584 | full runner transcript (copy; original at C:\Dev\vCode\hidden_validation\audio-platform\v1.6.0\runs\run3-postfreeze.log) |
