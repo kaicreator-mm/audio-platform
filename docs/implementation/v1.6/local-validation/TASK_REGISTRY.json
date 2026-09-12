@@ -207,7 +207,16 @@
       "depends_on": [
         "LOCAL-07"
       ],
-      "status": "TODO"
+      "status": "DONE",
+      "run_id": "20260912-2340",
+      "verdict": "PASS",
+      "evidence": "runtime/v1.6-local-evidence/20260912-2340/LOCAL-13.json",
+      "evidence_index": "docs/implementation/v1.6/local-validation/EVIDENCE-INDEX.md",
+      "gate_exit_codes": {
+        "OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 cleanenv/Scripts/python.exe run_local13.py": 0,
+        "cleanenv-notorch/Scripts/python.exe evidence/boot_notorch.py": 0
+      },
+      "verdict_note": "CPU axis MEASURED (torch 2.4.1+cpu / torchaudio 2.4.1+cpu on py3.12.14, bit-deterministic x3, RTF 0.001-0.004); CUDA/ROCm/MPS axes honestly BLOCKED-absent-hardware; gate (no silent algorithm substitution on GPU absence) PASS with fail-closed + torch-free catalog-boot proofs"
     },
     {
       "id": "LOCAL-14",

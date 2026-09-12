@@ -387,3 +387,38 @@ contract suites 57 passed, exit 0.
 | LOCAL-14/transcripts/valid-attempt1.json | 50ed48b2fc4cd7db11122dda446505aa181260bea7d1f9e8e171c0fbac189d23 | PASS (HTTP 200, redacted) |
 | LOCAL-14/transcripts/invented-attempt1.json | 93e7e762091feaf84874e3c77a2ce2770e09a8595db451e5a8308af70e17eb5c | PASS (HTTP 200, redacted) |
 | LOCAL-14/transcripts/disallowed-attempt1.json | 1eba61e9211310e10fcc7875254d44f837908c22d0382d34974fabb9b4dcd24b | PASS (HTTP 200, redacted) |
+
+## LOCAL-13 — GPU/Torch matrix (DONE / PASS with recorded hardware gap)
+
+CPU axis measured in an isolated cleanenv (py3.12.14, torch 2.4.1+cpu wheel
+sha256 3a570e5c...19e97, torchaudio 2.4.1+cpu 0aacd20a...6896, 8 threads):
+`audio.resample.torchaudio` executes on declared CPU device — RTF 0.001-0.004
+(5s mono 0.020s, 60s mono 0.040-0.057s), peak_wset ~196 MB, bit-deterministic
+x3 for all 6 scenario/rate combinations; seeded torch.Generator reproducible.
+CUDA / ROCm / MPS axes honestly BLOCKED-absent-hardware (torch.cuda false,
+nvidia-smi & rocm-smi absent from PATH, mps false on Windows). Gate "GPU
+absence never causes silent algorithm substitution" PASS: blocked torch ->
+missing_dependency + ImportError with zero output written; unknown id ->
+KeyError; and in a real torch-free venv (cleanenv-notorch) the default catalog
+boots (25 rows, torch never enters sys.modules) with all torch rows
+missing_dependency — torch is not a default startup prerequisite.
+
+| Artifact | sha256 | Verdict |
+| --- | --- | --- |
+| LOCAL-13.json | 8c093cb51f1a2617b779292727ce85938fdfc685708989c57239f74a74df766b | PASS |
+| LOCAL-13.log | 8da65d700541a7eec3ec1a94b152ec59af225fac0613c4debb780f88edefe871 | transcript (exit 0 both commands) |
+| LOCAL-13/run_local13.py | 0dcb98d1dd2538bec13171fd84a261ebe6c4973c1708ba4d7be40c97322f631c | validation harness |
+| LOCAL-13/evidence/results.json | 4a2786bf919fdc0ecf0dcd499ece11203fc729171fc27e41c4c4771ade60b6a1 | PASS (gate_pass=true) |
+| LOCAL-13/evidence/boot_notorch.py | 7d80367b2c2b8e5dcdedd826117f967665b8300f30ba9fd47bca6464ffd0b853 | PASS |
+| LOCAL-13/evidence/boot_notorch.json | 72bfc87999287a81241b9e65498abd26ef04a5db76ba6223d1d8115d461846f5 | PASS (non_default_startup_proof=true) |
+| LOCAL-13/evidence/wheel-hashes.txt | 4133393992d0adecbe0907f2a84101e5c0411b2b5009901dacdfd5ff0bdb5ef2 | env identity |
+| LOCAL-13/evidence/pip-freeze-torch.txt | 16b938884e28383aa4d8dbbd851674334fa5c170392de67fd9c659593ef14870 | env identity |
+| LOCAL-13/evidence/pip-freeze-notorch.txt | d9f927c8819c9790aed3b896a7b7d66f6b25b38a9fd48de4e92542ac54432872 | env identity |
+| LOCAL-13/fixtures/mono5.wav | eec7077e09a0014deb83ae1506880322fd3f66915bd62ed918122964032f13d0 | synthetic fixture |
+| LOCAL-13/fixtures/stereo5.wav | 8ecb79e8dc299009a881f1110dfe151976cb10d96cad98e2ee8007888944f59c | synthetic fixture |
+| LOCAL-13/fixtures/mono60.wav | 482601cc487133deae0330c1af398be67658e2ea488bdfb840cd67881fd36371 | synthetic fixture |
+
+Note: `LOCAL-13/cleanenv/` and `LOCAL-13/cleanenv-notorch/` are isolated
+throwaway virtualenvs, intentionally not itemized; identity captured by the
+freeze files and wheel hashes above. `LOCAL-13/out/` holds run outputs
+(redundant with recorded sha256 values; uncommitted).
