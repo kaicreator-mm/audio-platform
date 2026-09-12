@@ -1,0 +1,12 @@
+[project]
+name = "audio-platform-cli"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["media-core", "burmese-music", "eval-harness", ]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project.scripts]
+apx = "audio_platform_cli.main:main"

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Audio Platform · Phase 2/3 readiness</title>
+    <style>
+      :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+      body { max-width: 48rem; margin: 4rem auto; padding: 0 1.5rem; background: #111827; color: #e5e7eb; }
+      h1 { font-size: 2rem; margin-bottom: .5rem; }
+      p { color: #9ca3af; line-height: 1.5; }
+      code { color: #a7f3d0; }
+      li { margin: .7rem 0; }
+      .ready { color: #86efac; }
+      .blocked { color: #fcd34d; }
+    </style>
+  </head>
+  <body>
+    <h1>Audio Platform</h1>
+    <p>Provider-neutral Phase 2/3 foundation. This page reports readiness; it does not create accounts or claim model quality.</p>
+    <ul>
+      <li class="ready">Persistence and object lifecycle contracts: ready</li>
+      <li class="ready">Short-stage outbox and idempotency: ready</li>
+      <li class="blocked">Identity provider, quotas and managed rollout: deployment configuration required</li>
+    </ul>
+    <p>Machine status: <a href="/healthz"><code>/healthz</code></a></p>
+  </body>
+</html>

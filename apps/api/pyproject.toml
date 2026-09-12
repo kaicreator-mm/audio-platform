@@ -1,0 +1,9 @@
+[project]
+name = "audio-platform-api"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["adapters"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

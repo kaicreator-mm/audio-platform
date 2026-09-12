@@ -1,0 +1,79 @@
+/* P0-10 deterministic harness form renderer.
+   Scoped `harness-` classes so the ops-web design system stays untouched;
+   reuses the global custom properties (--saffron, --jade, --line, --ink,
+   --muted) plus the existing .primary-button/.secondary-button classes. */
+
+.harness-form { display: grid; gap: 20px; }
+.harness-form-head { display: grid; gap: 10px; }
+.harness-kicker { color: var(--saffron); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; font-weight: 700; }
+.harness-form-head h2 { margin: 0; font-family: Georgia, serif; font-size: 26px; letter-spacing: -.02em; }
+.harness-form-description { color: var(--muted); margin: 0; max-width: 560px; line-height: 1.6; font-size: 14px; }
+.harness-form-meta { display: flex; align-items: center; gap: 10px; margin: 0; }
+.harness-form-id { color: var(--muted); font-family: ui-monospace, monospace; font-size: 11px; }
+.harness-reason { margin: 0; font-size: 13px; max-width: 640px; }
+.harness-fallback-reason { margin: 0; color: #947c4c; font-size: 12px; }
+.harness-meta h3 { margin: 0 0 4px; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.harness-meta ul { margin: 0; padding-left: 16px; font-size: 12px; color: var(--ink); }
+
+.harness-badge { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 30px; padding: 2px 9px; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.harness-badge-required { color: #b25c55; }
+.harness-badge-recommended { color: var(--jade); border-color: #b9d4c9; background: #f1faf5; }
+.harness-badge-modified { color: #947c4c; border-color: #e8ddc5; background: #fffbef; }
+.harness-badge-risk { color: #b25c55; border-color: #e5c4bf; background: #fdf3f1; }
+.harness-badge-source { color: var(--saffron); border-color: #e8ddc5; background: #fffbef; }
+
+.harness-fields { display: grid; gap: 16px; }
+.harness-field { border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.77); padding: 16px 18px; display: grid; gap: 8px; }
+.harness-field-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.harness-field-label { font-size: 13px; font-weight: 700; color: var(--ink); }
+.harness-badges { display: inline-flex; gap: 6px; }
+.harness-restore { border: 0; background: none; color: var(--saffron); font-size: 11px; padding: 0; cursor: pointer; text-decoration: underline; }
+.harness-field-help { color: var(--muted); font-size: 12px; margin: 0; }
+.harness-control-area { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.harness-control { display: inline-flex; align-items: center; gap: 8px; }
+.harness-unit { color: var(--muted); font-size: 11px; }
+.harness-text { border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; font-size: 13px; min-width: 220px; }
+
+.harness-choices { border: 0; padding: 0; margin: 0; display: grid; gap: 6px; min-width: 0; }
+.harness-choices legend { font-size: 13px; font-weight: 700; color: var(--ink); padding: 0; margin-bottom: 6px; }
+.harness-choice { display: flex; align-items: baseline; gap: 8px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: #fff; font-size: 13px; cursor: pointer; }
+.harness-choice-hint { color: var(--muted); font-size: 11px; }
+
+.harness-range-value { font-family: ui-monospace, monospace; font-size: 12px; color: var(--ink); min-width: 40px; }
+
+.harness-tags-wrap { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.harness-tags { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.harness-tags li { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line); border-radius: 30px; background: #fff; padding: 3px 8px; font-size: 12px; }
+.harness-tags button { border: 0; background: none; cursor: pointer; color: #b25c55; font-size: 13px; line-height: 1; padding: 0 2px; }
+
+.harness-region { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.harness-points { display: flex; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.harness-points li { display: inline-flex; align-items: center; gap: 4px; }
+.harness-points input { width: 90px; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font-size: 13px; }
+.harness-points button { border: 0; background: none; cursor: pointer; color: #b25c55; font-size: 13px; }
+
+.harness-alternatives { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.harness-alt-label { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.harness-alternatives button { border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 5px 10px; font-size: 11px; cursor: pointer; color: var(--ink); }
+.harness-alternatives button:hover:not(:disabled) { border-color: #c9a68f; }
+.harness-alternatives button:disabled { opacity: .45; cursor: default; }
+
+.harness-note { border-left: 3px solid var(--line); padding: 4px 12px; display: grid; gap: 4px; }
+.harness-note-title { font-size: 12px; font-weight: 700; color: var(--ink); }
+.harness-note p, .harness-risk p { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.5; }
+.harness-risk { border: 1px solid #e5c4bf; background: #fdf3f1; border-radius: 8px; padding: 10px 12px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+
+.harness-issues { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; color: #b25c55; font-size: 12px; }
+.harness-issues code { font-family: ui-monospace, monospace; background: #fdf3f1; border-radius: 4px; padding: 1px 5px; }
+
+.harness-presentation { font-size: 11px; color: var(--muted); }
+.harness-presentation summary { cursor: pointer; }
+.harness-presentation dl { margin: 6px 0 0; display: grid; gap: 2px; }
+.harness-presentation div { display: flex; gap: 8px; }
+.harness-presentation dt { font-family: ui-monospace, monospace; }
+.harness-presentation dd { margin: 0; word-break: break-all; }
+
+.harness-form-invalid { border: 1px solid #e5c4bf; background: #fdf3f1; border-radius: 12px; padding: 18px; color: #b25c55; font-size: 13px; }
+.harness-field-unsupported { border-style: dashed; }
+.harness-field-unsupported p { margin: 0; color: #b25c55; font-size: 12px; }
+.harness-form-actions { display: flex; justify-content: flex-end; }
