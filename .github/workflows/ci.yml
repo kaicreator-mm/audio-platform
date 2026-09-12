@@ -1,0 +1,28 @@
+name: ci
+on: [push, pull_request]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # The project declares >=3.11, so 3.11 must actually be exercised --
+        # otherwise an agent writes 3.12-only syntax and every local run is green.
+        python-version: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: sync (locked)
+        run: uv sync --locked
+      - name: lint
+        run: uv run ruff check .
+      - name: format
+        run: uv run ruff format --check .
+      - name: types
+        run: uv run pyright packages verticals tools apps
+      - name: architecture
+        run: uv run pytest tests/test_boundary.py tests/test_vocabulary.py -q
+      - name: tests
+        run: uv run pytest -q

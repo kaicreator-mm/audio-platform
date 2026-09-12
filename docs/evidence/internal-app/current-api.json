@@ -1,0 +1,168 @@
+{
+  "callers": [
+    {
+      "source": "apps/api/src/audio_platform_api/__init__.py",
+      "symbol": "create_app export",
+      "use": "package entry point"
+    },
+    {
+      "source": "apps/api/src/audio_platform_api/app.py",
+      "symbol": "main",
+      "use": "local wsgiref server composition root"
+    },
+    {
+      "source": "tests/test_api.py",
+      "symbol": "_app/_request",
+      "use": "WSGI characterization tests"
+    },
+    {
+      "source": "tests/test_identity_quota.py",
+      "symbol": "HmacJwtAuthenticator/InMemoryQuotaLedger",
+      "use": "adapter contract tests"
+    }
+  ],
+  "identity": {
+    "authenticator": "HmacJwtAuthenticator",
+    "claims": [
+      "sub -> user_id",
+      "tenant_id or tenant -> tenant_id",
+      "roles -> tuple roles",
+      "exp required",
+      "iss/aud optional when configured"
+    ],
+    "failure": "AuthenticationError is mapped to HTTP 401 unauthorized",
+    "input": "HTTP Authorization header with Bearer HS256 JWT"
+  },
+  "observed_at": "2026-08-27T10:00:46.808585+00:00",
+  "routes": [
+    {
+      "auth_input": "none",
+      "covering_tests": [
+        "tests/test_api.py::test_health_and_readiness_page_are_public"
+      ],
+      "method": "GET",
+      "path": "/healthz",
+      "request_shape": "no body",
+      "result_shape": "JSON {status, service, phase2_foundation, account_policy}",
+      "source_symbol": "ApiApplication._dispatch"
+    },
+    {
+      "auth_input": "none",
+      "covering_tests": [
+        "tests/test_api.py::test_health_and_readiness_page_are_public"
+      ],
+      "method": "GET",
+      "path": "/",
+      "request_shape": "no body",
+      "result_shape": "HTML readiness page",
+      "source_symbol": "ApiApplication._dispatch"
+    },
+    {
+      "auth_input": "Authorization: Bearer HS256 JWT",
+      "covering_tests": [
+        "tests/test_api.py::test_identity_and_quota_lifecycle_is_tenant_scoped"
+      ],
+      "method": "GET",
+      "path": "/v1/me",
+      "request_shape": "no body",
+      "result_shape": "JSON {user_id, tenant_id, roles}",
+      "source_symbol": "ApiApplication._dispatch"
+    },
+    {
+      "auth_input": "Authorization: Bearer HS256 JWT",
+      "covering_tests": [
+        "tests/test_api.py::test_identity_and_quota_lifecycle_is_tenant_scoped",
+        "tests/test_api.py::test_quota_reservation_is_idempotent_and_enforces_limit"
+      ],
+      "method": "GET",
+      "path": "/v1/quotas/{resource}",
+      "request_shape": "resource path segment",
+      "result_shape": "JSON {tenant_id, resource, limit, used, reserved, available}",
+      "source_symbol": "ApiApplication._dispatch"
+    },
+    {
+      "auth_input": "Authorization: Bearer HS256 JWT",
+      "covering_tests": [
+        "tests/test_api.py::test_identity_and_quota_lifecycle_is_tenant_scoped",
+        "tests/test_api.py::test_quota_reservation_is_idempotent_and_enforces_limit"
+      ],
+      "method": "POST",
+      "path": "/v1/quotas/{resource}/reservations",
+      "request_shape": "JSON {operation_id: non-empty string, amount: positive integer}",
+      "result_shape": "201 JSON {id, operation_id, tenant_id, resource, amount, state}",
+      "source_symbol": "ApiApplication._dispatch"
+    },
+    {
+      "auth_input": "Authorization: Bearer HS256 JWT",
+      "covering_tests": [],
+      "method": "ANY",
+      "path": "/v1/quotas/reservations/{reservation_id}",
+      "request_shape": "no body",
+      "result_shape": "400 JSON invalid_request (reserved route shape guard)",
+      "source_symbol": "ApiApplication._dispatch"
+    },
+    {
+      "auth_input": "Authorization: Bearer HS256 JWT",
+      "covering_tests": [
+        "tests/test_api.py::test_identity_and_quota_lifecycle_is_tenant_scoped"
+      ],
+      "method": "POST",
+      "path": "/v1/quotas/reservations/{reservation_id}/commit",
+      "request_shape": "no body",
+      "result_shape": "200 JSON reservation with state=committed",
+      "source_symbol": "ApiApplication._dispatch"
+    },
+    {
+      "auth_input": "Authorization: Bearer HS256 JWT",
+      "covering_tests": [
+        "tests/test_identity_quota.py::test_quota_release_returns_reserved_units"
+      ],
+      "method": "POST",
+      "path": "/v1/quotas/reservations/{reservation_id}/release",
+      "request_shape": "no body",
+      "result_shape": "200 JSON reservation with state=released",
+      "source_symbol": "ApiApplication._dispatch"
+    }
+  ],
+  "schema": "audio-platform.current-api/v1",
+  "sources": [
+    {
+      "path": "apps/api/src/audio_platform_api/app.py",
+      "sha256": "c1984981403944c71cff7dcc5f46a2c2cce41ab8a1fc61c0de935fa14f18a45f"
+    },
+    {
+      "path": "packages/adapters/src/adapters/identity.py",
+      "sha256": "472030f5a4f96b43f7acb22b0d2a20141db1c761e23ec77c76b88b186cbe4b4a"
+    },
+    {
+      "path": "packages/adapters/src/adapters/quota.py",
+      "sha256": "03f9036030c7331f4f8595a2b5d1c61ce49806964a1dfc074a30e5c5a7a7eee9"
+    },
+    {
+      "path": "tests/test_api.py",
+      "sha256": "3aaaaf825dac3719e765314bf11ae7797cbc6ccc5b2f01ee2777b131880d9a50"
+    },
+    {
+      "path": "tests/test_identity_quota.py",
+      "sha256": "f6bcb9d6caea11c5378057d21faa726f3ca55816e0ed683f5d131392eae555c0"
+    }
+  ],
+  "tenant_quota": {
+    "configuration": "limits are explicit per (tenant_id, resource)",
+    "errors": [
+      "quota_not_configured -> 404",
+      "quota_exceeded -> 409",
+      "reservation_conflict -> 409",
+      "reservation_not_found -> 404"
+    ],
+    "idempotency": "operation_id identifies a reservation; repeated identical content returns the same reservation",
+    "ledger": "InMemoryQuotaLedger in the local API shell; QuotaLedger protocol also has a PostgreSQL implementation",
+    "scope": "tenant_id from verified Identity; caller-supplied tenant headers are ignored"
+  },
+  "unknowns": [
+    "No FastAPI/ops-api application currently exists.",
+    "No production operator session or role authorization policy exists.",
+    "No external identity provider or token rotation contract is configured.",
+    "The local WSGI API reports account_policy=external and is not a production SaaS identity system."
+  ]
+}

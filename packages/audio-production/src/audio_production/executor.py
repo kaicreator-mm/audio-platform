@@ -1,0 +1,69 @@
+from __future__ import annotations
+
+from collections.abc import Callable
+
+from audio_kernel.capabilities import CapabilityRegistry
+
+from .contracts import ActionPlan, AudioOperation, ExecutionRecord, StepOutcome
+
+Approval = Callable[[object], bool]
+
+
+class CapabilityExecutor:
+    def __init__(self, registry: CapabilityRegistry) -> None:
+        self.registry = registry
+
+    def execute(
+        self,
+        operation: AudioOperation,
+        plan: ActionPlan,
+        *,
+        approve: Approval | None = None,
+    ) -> ExecutionRecord:
+        if plan.operation_id != operation.operation_id:
+            raise ValueError("plan does not belong to operation")
+        artifact_map = {item.artifact_id: item for item in operation.input_artifacts}
+        outcomes: list[StepOutcome] = []
+        for step in plan.steps:
+            if step.requires_approval and not (approve and approve(step)):
+                outcomes.append(
+                    StepOutcome(
+                        step.step_id,
+                        step.capability_id,
+                        "approval_required",
+                        error="human approval is required",
+                    )
+                )
+                return ExecutionRecord(operation.operation_id, plan.plan_id, tuple(outcomes), "blocked")
+            source = artifact_map.get(step.source_artifact_id)
+            if source is None:
+                raise ValueError(f"missing source artifact: {step.source_artifact_id}")
+            try:
+                result = self.registry.execute(
+                    step.capability_id,
+                    source_uri=source.uri,
+                    parameters=step.parameters,
+                )
+            except Exception as exc:
+                outcomes.append(
+                    StepOutcome(
+                        step.step_id,
+                        step.capability_id,
+                        "failed",
+                        error=f"{type(exc).__name__}: {exc}",
+                    )
+                )
+                return ExecutionRecord(operation.operation_id, plan.plan_id, tuple(outcomes), "failed")
+            outcomes.append(
+                StepOutcome(
+                    step.step_id,
+                    step.capability_id,
+                    "succeeded",
+                    payload=result.payload,
+                    artifact_uris=result.artifact_uris,
+                )
+            )
+        return ExecutionRecord(operation.operation_id, plan.plan_id, tuple(outcomes), "succeeded")
+
+
+__all__ = ["CapabilityExecutor"]

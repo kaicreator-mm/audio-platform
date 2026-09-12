@@ -1,0 +1,43 @@
+# Line-ending policy (P0-01 / PRD-v1.5.0 CLOSURE-05).
+# See docs/development/LINE-ENDINGS.md.
+#
+# Repository truth is LF: text files are normalized to LF in the index and
+# checked out as LF, so Windows checkouts cannot manufacture phantom diffs.
+
+* text=auto eol=lf
+
+# Shell scripts must stay LF or they break outright.
+*.sh text eol=lf
+
+# Known binary suffixes are never normalized (none are tracked today; this
+# keeps future additions from being mangled).
+*.png -text
+*.jpg -text
+*.jpeg -text
+*.gif -text
+*.ico -text
+*.icns -text
+*.wav -text
+*.flac -text
+*.mp3 -text
+*.mp4 -text
+*.pdf -text
+*.zip -text
+*.gz -text
+*.tgz -text
+*.bz2 -text
+*.xz -text
+*.7z -text
+*.woff -text
+*.woff2 -text
+*.ttf -text
+*.otf -text
+*.eot -text
+*.sqlite -text
+*.db -text
+*.pyc -text
+*.pyd -text
+*.exe -text
+*.dll -text
+*.so -text
+*.dylib -text

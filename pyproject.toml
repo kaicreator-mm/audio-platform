@@ -1,0 +1,73 @@
+[project]
+name = "audio-platform"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "media-core",
+    "audio-kernel",
+    "audio-harness",
+    "audio-providers",
+    "audio-production",
+    "adapters",
+    "burmese-music",
+    "audio-platform-cli",
+    "audio-platform-api",
+    "audio-platform-ops-api",
+    "audio-platform-worker",
+    "eval-harness",
+]
+
+[tool.uv.workspace]
+members = ["packages/*", "verticals/*", "apps/*", "tools/*"]
+
+[tool.uv.sources]
+media-core = { workspace = true }
+audio-kernel = { workspace = true }
+audio-harness = { workspace = true }
+audio-providers = { workspace = true }
+audio-production = { workspace = true }
+adapters = { workspace = true }
+burmese-music = { workspace = true }
+audio-platform-cli = { workspace = true }
+audio-platform-api = { workspace = true }
+audio-platform-ops-api = { workspace = true }
+audio-platform-worker = { workspace = true }
+eval-harness = { workspace = true }
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+    "pyright>=1.1.380",
+]
+
+browser = [
+    "playwright>=1.62.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "e2e: end-to-end tests that exercise the full application stack",
+    "slow: tests that take a long time to run and may be skipped in fast CI jobs",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+"apps/ops-api/src/audio_platform_ops_api/routes/*.py" = ["B008"]
+"apps/ops-api/src/audio_platform_ops_api/security.py" = ["B008"]
+
+[tool.pyright]
+include = ["packages", "verticals", "tools", "apps"]
+exclude = ["**/__pycache__", ".venv"]
+pythonVersion = "3.11"
+# Core and the adapter contracts carry the weight: Protocols, DTOs, a generic
+# registry and cross-package contracts. Strict there, standard elsewhere.
+typeCheckingMode = "standard"
+reportMissingImports = true

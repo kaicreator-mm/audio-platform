@@ -1,0 +1,167 @@
+schema = "audio-platform.internal-app-gates/v1"
+plan = "docs/exec-plans/active/0003-internal-app-luna-work-packages.md"
+
+# Runtime infrastructure is externally owned and already running:
+# D:/Data/Docker/citylink/v2/docker-compose.yml (Compose project v2).
+# The registry keeps required_inputs repository-relative; the external file is
+# observed read-only and is fingerprinted by the accepted HCD-08 evidence.
+
+# Allowed status values: pending, accepted, blocked.
+# For a pending/blocked gate, acceptance fields stay empty.
+# For an accepted gate, contract_complete=true and all acceptance fields are required.
+
+[[gates]]
+id = "HCD-01"
+status = "accepted"
+contract_complete = true
+owner = "Sol + human"
+evidence = "docs/product-specs/internal-app/scope-contract.md"
+artifact_schema = "audio-platform.internal-app-decision/v1"
+accepted_by = "Repository owner (scope authority)"
+accepted_at = "2026-08-27T20:10:47+06:30"
+decision_ref = "adr/0025-internal-app-scope.md"
+evidence_sha256 = "e1cd545f1bb003d96c31802a28ff6570fb27ccdd9efd1596fc84d69020264e54"
+required_inputs = ["docs/evidence/internal-app/baseline.json"]
+
+[[gates]]
+id = "HCD-02"
+status = "accepted"
+contract_complete = true
+owner = "Sol"
+evidence = "docs/product-specs/internal-app/runtime-contract.md"
+artifact_schema = "audio-platform.internal-app-decision/v1"
+accepted_by = "Sol (technical owner)"
+accepted_at = "2026-08-27T19:10:46+06:30"
+decision_ref = "adr/0026-internal-app-runtime.md"
+evidence_sha256 = "da22fdcd4d2dbc95d9995a69d860f5a6c57bb54b32247e48a6d1d0adfaf4ffc3"
+required_inputs = ["docs/evidence/internal-app/current-api.json"]
+
+[[gates]]
+id = "HCD-03"
+status = "accepted"
+contract_complete = true
+owner = "Sol"
+evidence = "docs/product-specs/internal-app/data-contract.md"
+artifact_schema = "audio-platform.internal-app-decision/v1"
+accepted_by = "Sol (technical owner)"
+accepted_at = "2026-08-27T19:10:46+06:30"
+decision_ref = "adr/0027-internal-app-data.md"
+evidence_sha256 = "2e104fa0d002e3df43a4d1df3db2700539ea74a12edd7997d5185bfc75764e7b"
+required_inputs = ["docs/evidence/internal-app/current-persistence.json"]
+
+[[gates]]
+id = "HCD-04"
+status = "accepted"
+contract_complete = true
+owner = "Sol + repository owner"
+evidence = "docs/product-specs/internal-app/job-contract.md"
+artifact_schema = "audio-platform.internal-app-decision/v1"
+accepted_by = "Repository owner (architecture authority)"
+accepted_at = "2026-08-27T20:21:15+06:30"
+decision_ref = "adr/0028-internal-app-jobs.md"
+evidence_sha256 = "aaf523883663583e2514ae9f2cbce0174377cf967c07a36166906dce8bd4770c"
+required_inputs = ["docs/evidence/internal-app/current-execution-storage.json"]
+
+[[gates]]
+id = "HCD-05"
+status = "accepted"
+contract_complete = true
+owner = "Sol + repository owner"
+evidence = "docs/product-specs/internal-app/access-contract.md"
+artifact_schema = "audio-platform.internal-app-decision/v1"
+accepted_by = "Repository owner (architecture authority)"
+accepted_at = "2026-08-27T20:21:15+06:30"
+decision_ref = "adr/0029-internal-app-access.md"
+evidence_sha256 = "0ad8548a6f81abe9bd07d2f4f026f59817d945c47d640446cd5c570be9f97596"
+required_inputs = ["docs/evidence/internal-app/current-api.json"]
+
+[[gates]]
+id = "HCD-06"
+status = "accepted"
+contract_complete = true
+owner = "Sol + repository owner"
+evidence = "docs/product-specs/internal-app/object-storage-contract.md"
+artifact_schema = "audio-platform.internal-app-decision/v1"
+accepted_by = "Repository owner (architecture authority)"
+accepted_at = "2026-08-27T20:21:15+06:30"
+decision_ref = "adr/0030-internal-app-object-storage.md"
+evidence_sha256 = "8e716f46595ed8fa8fea5eaab3ff5bf0968c78e17184ae424ee1e779a709d20e"
+required_inputs = ["docs/evidence/internal-app/current-execution-storage.json"]
+
+[[gates]]
+id = "HCD-07"
+status = "accepted"
+contract_complete = true
+owner = "Sol"
+evidence = "docs/product-specs/internal-app/api-web-contract.md"
+artifact_schema = "audio-platform.internal-app-decision/v1"
+accepted_by = "Sol (technical owner)"
+accepted_at = "2026-08-27T19:10:46+06:30"
+decision_ref = "adr/0031-internal-app-api-web.md"
+evidence_sha256 = "31c7fa3e38d544ada1939d3725822c66ced1101665ba54794176271d832bb961"
+required_inputs = ["docs/evidence/internal-app/current-api.json", "docs/CODEX-INTERNAL-APP-UPGRADE.md"]
+
+[[gates]]
+id = "HCD-08"
+status = "accepted"
+contract_complete = true
+owner = "Sol + repository owner"
+evidence = "docs/product-specs/internal-app/operations-contract.md"
+artifact_schema = "audio-platform.internal-app-decision/v1"
+accepted_by = "Repository owner (architecture authority)"
+accepted_at = "2026-08-27T20:21:15+06:30"
+decision_ref = "adr/0032-internal-app-operations.md"
+evidence_sha256 = "c2c4b54118d1f7ca19eac9c5be1251660ecc65e18db564817296734521132f32"
+required_inputs = ["docs/evidence/internal-app/baseline.json"]
+
+[[gates]]
+id = "HUMAN-SW-01"
+status = "pending"
+contract_complete = false
+owner = "infrastructure operator"
+evidence = "docs/evidence/internal-app/seaweedfs-capabilities.json"
+artifact_schema = "audio-platform.seaweedfs-capabilities/v1"
+accepted_by = ""
+accepted_at = ""
+decision_ref = ""
+evidence_sha256 = ""
+required_inputs = ["docs/exec-plans/results/0003/LUN-OBJ-22.md"]
+
+[[gates]]
+id = "HUMAN-01"
+status = "pending"
+contract_complete = false
+owner = "native speakers + accountable owner"
+evidence = "docs/evidence/internal-app/phase1-gate.md"
+artifact_schema = "audio-platform.human-evidence-gate/v1"
+accepted_by = ""
+accepted_at = ""
+decision_ref = ""
+evidence_sha256 = ""
+required_inputs = ["eval/burmese-music"]
+
+[[gates]]
+id = "HUMAN-VOICE-01"
+status = "pending"
+contract_complete = false
+owner = "rights/provider/accountable owners"
+evidence = "docs/evidence/internal-app/synthetic-voice-gate.md"
+artifact_schema = "audio-platform.human-evidence-gate/v1"
+accepted_by = ""
+accepted_at = ""
+decision_ref = ""
+evidence_sha256 = ""
+required_inputs = ["docs/evidence/internal-app/phase1-gate.md"]
+
+[[gates]]
+id = "HUMAN-PILOT-01"
+status = "pending"
+contract_complete = false
+owner = "rights/corpus/operations owners"
+evidence = "docs/evidence/internal-app/pilot-authorization.md"
+artifact_schema = "audio-platform.human-evidence-gate/v1"
+accepted_by = ""
+accepted_at = ""
+decision_ref = ""
+evidence_sha256 = ""
+required_inputs = ["pilot/manifests/phase2_5.jsonl", "docs/evidence/internal-app/phase1-gate.md"]

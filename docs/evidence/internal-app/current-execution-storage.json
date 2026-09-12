@@ -1,0 +1,276 @@
+{
+  "bucket_policies": [
+    {
+      "audit_deletions": true,
+      "name": "reference-ingestion",
+      "ttl_seconds": 3600,
+      "versioned": false
+    },
+    {
+      "audit_deletions": true,
+      "name": "primary",
+      "ttl_seconds": null,
+      "versioned": true
+    },
+    {
+      "audit_deletions": true,
+      "name": "artifacts",
+      "ttl_seconds": null,
+      "versioned": true
+    },
+    {
+      "audit_deletions": true,
+      "name": "training-pool",
+      "ttl_seconds": null,
+      "versioned": true
+    }
+  ],
+  "callers": [
+    {
+      "source": "packages/adapters/src/adapters/storage/__init__.py",
+      "use": "storage exports"
+    },
+    {
+      "source": "packages/adapters/src/adapters/workflows.py",
+      "use": "workflow composition"
+    },
+    {
+      "source": "packages/media-core/src/media_core/artifacts.py",
+      "use": "artifact event payloads"
+    },
+    {
+      "source": "packages/media-core/src/media_core/graph.py",
+      "use": "operation event payloads"
+    },
+    {
+      "source": "tools/eval-harness/src/eval_harness/runner.py",
+      "use": "evaluation stage events"
+    },
+    {
+      "source": "scripts/phase2-postgres-adapter-smoke.py",
+      "use": "optional database smoke"
+    }
+  ],
+  "covering_tests": [
+    "tests/test_storage.py",
+    "tests/test_s3_storage.py",
+    "tests/internal_app/test_object_store_extended.py",
+    "tests/test_workflows.py"
+  ],
+  "object_methods": [
+    {
+      "methods": [
+        "put",
+        "put_file",
+        "get",
+        "iter_bytes",
+        "hard_delete",
+        "uri",
+        "head",
+        "exists",
+        "copy",
+        "get_range",
+        "presign_get",
+        "presign_put",
+        "create_multipart",
+        "presign_part",
+        "complete_multipart",
+        "abort_multipart",
+        "restore_multipart"
+      ],
+      "module": "adapters.storage.base",
+      "name": "ObjectStore"
+    },
+    {
+      "methods": [
+        "put",
+        "put_file",
+        "get",
+        "iter_bytes",
+        "hard_delete",
+        "uri",
+        "head",
+        "exists",
+        "copy",
+        "get_range",
+        "presign_get",
+        "presign_put",
+        "create_multipart",
+        "presign_part",
+        "complete_multipart",
+        "abort_multipart",
+        "restore_multipart",
+        "sweep_expired",
+        "deletion_audit"
+      ],
+      "module": "adapters.storage.base",
+      "name": "ManagedObjectStore"
+    },
+    {
+      "methods": [
+        "root",
+        "put",
+        "put_file",
+        "get",
+        "iter_bytes",
+        "hard_delete",
+        "sweep_expired",
+        "deletion_audit",
+        "uri",
+        "head",
+        "exists",
+        "copy",
+        "get_range",
+        "read_range",
+        "presign_get",
+        "presign_put",
+        "create_multipart",
+        "presign_part",
+        "upload_part",
+        "complete_multipart",
+        "abort_multipart",
+        "restore_multipart",
+        "status",
+        "health_check"
+      ],
+      "module": "adapters.storage.filesystem",
+      "name": "FilesystemObjectStore"
+    },
+    {
+      "methods": [
+        "put",
+        "put_file",
+        "get",
+        "iter_bytes",
+        "hard_delete",
+        "sweep_expired",
+        "deletion_audit",
+        "uri",
+        "head",
+        "exists",
+        "copy",
+        "get_range",
+        "read_range",
+        "presign_get",
+        "presign_put",
+        "create_multipart",
+        "presign_part",
+        "upload_part",
+        "complete_multipart",
+        "abort_multipart",
+        "restore_multipart",
+        "status",
+        "health_check"
+      ],
+      "module": "adapters.storage.s3",
+      "name": "S3ObjectStore"
+    },
+    {
+      "methods": [
+        "put_object",
+        "get_object",
+        "head_object",
+        "delete_object",
+        "list_objects_v2",
+        "list_object_versions",
+        "copy_object",
+        "generate_presigned_url",
+        "create_multipart_upload",
+        "upload_part",
+        "complete_multipart_upload",
+        "abort_multipart_upload"
+      ],
+      "module": "adapters.storage.s3",
+      "name": "S3Client"
+    }
+  ],
+  "observed_at": "2026-08-30T15:32:53.021446+00:00",
+  "outbox": {
+    "database_table": "stage_outbox_events",
+    "identity": "StageEvent derived idempotency key; append is create-only; acknowledgement is explicit",
+    "implementations": [
+      "InMemoryOutbox",
+      "PostgresEventOutbox"
+    ],
+    "protocol": "EventOutbox.append/pending/acknowledge"
+  },
+  "schema": "audio-platform.current-execution-storage/v1",
+  "sources": [
+    {
+      "path": "packages/adapters/src/adapters/storage/base.py",
+      "sha256": "5dc672dca2feccdf447215f9497e50412f37180545035e98cc60c30f0438ab19"
+    },
+    {
+      "path": "packages/adapters/src/adapters/storage/filesystem.py",
+      "sha256": "4277e5722d7816a82f9ce1ac168af7560442513a2108e091723d2453405487db"
+    },
+    {
+      "path": "packages/adapters/src/adapters/storage/s3.py",
+      "sha256": "9a5cae590f78c38bc5ab822df6ba90c5426c9e78ffd562388427a1803b174268"
+    },
+    {
+      "path": "packages/adapters/src/adapters/workflows.py",
+      "sha256": "808a8469ccf66864bcb4fc3954b1ab8b7248a47e9287ff6c4938cfcc62e80817"
+    },
+    {
+      "path": "packages/adapters/src/adapters/storage/__init__.py",
+      "sha256": "13e91b1ed1e73c051251ee67166d3851a9f8d6bc797486f0fca213ee9b147b46"
+    },
+    {
+      "path": "tests/test_storage.py",
+      "sha256": "d113cb6f7f7615db5c05b2bbc71fc6a25f7e6484eed88b1fe771e822db4eaf57"
+    },
+    {
+      "path": "tests/test_s3_storage.py",
+      "sha256": "58960e88edb190c8dd4483c4d3a9baa9be23dcb35a52b51f9b05180493ef7422"
+    },
+    {
+      "path": "tests/test_workflows.py",
+      "sha256": "ff2745b21dd3ae1c4ffa14ea60259e6cb60d43030ca6581ea8e357888a12ce20"
+    }
+  ],
+  "temporal_bridge": {
+    "class": "TemporalStageStarter",
+    "side_effect": "start_workflow(workflow_name, event_payload, workflow_id, task_queue)",
+    "status": "present as an injectable composition-root bridge; no Temporal SDK dependency is installed"
+  },
+  "unknowns": [
+    "The live SeaweedFS probe passed all seven technical capabilities; HUMAN-SW-01 registry acceptance is still an operator decision.",
+    "The application remains fail-closed for capability-dependent operations until the accepted HUMAN-SW-01 evidence is bound in the gate registry.",
+    "FilesystemObjectStore is a local contract backend, not a production durability claim.",
+    "Outbox publication and Temporal retirement policy are not decided by current code.",
+    "Cleanup/orphan metadata reconciliation against a database is not implemented."
+  ],
+  "workflow_starters": [
+    {
+      "methods": [
+        "start"
+      ],
+      "module": "adapters.workflows",
+      "name": "StageWorkflowStarter"
+    },
+    {
+      "methods": [
+        "start"
+      ],
+      "module": "adapters.workflows",
+      "name": "TemporalStageStarter",
+      "role": "composition-root Temporal bridge"
+    },
+    {
+      "methods": [
+        "start",
+        "started"
+      ],
+      "module": "adapters.workflows",
+      "name": "IdempotentStageStarter"
+    },
+    {
+      "methods": [
+        "dispatch"
+      ],
+      "module": "adapters.workflows",
+      "name": "OutboxDispatcher"
+    }
+  ]
+}

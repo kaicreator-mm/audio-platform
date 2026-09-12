@@ -1,0 +1,41 @@
+{
+  "schema": "apx.harness.replay-cases/v1",
+  "package_id": "audio.source-inspection",
+  "cases": [
+    {
+      "case_id": "case.studio-reference.hot-master",
+      "description": "Clipping master, wav 48k, healthy loudness.",
+      "inputs": {
+        "measurements": {
+          "true_peak_dbtp": 0.0,
+          "sample_rate_hz": 48000,
+          "loudness_lufs": -9.5
+        },
+        "media": {"codec": "wav"}
+      }
+    },
+    {
+      "case_id": "case.studio-reference.borderline-peak",
+      "description": "Peaks at -1.5 dBTP: inside the old ceiling, outside the new one.",
+      "inputs": {
+        "measurements": {
+          "true_peak_dbtp": -1.5,
+          "sample_rate_hz": 48000
+        },
+        "media": {"codec": "wav"}
+      }
+    },
+    {
+      "case_id": "case.field-recording.legacy-44k",
+      "description": "Legacy mp3 field recording; loudness below the new floor.",
+      "inputs": {
+        "measurements": {
+          "true_peak_dbtp": -6.0,
+          "sample_rate_hz": 44100,
+          "loudness_lufs": -25.0
+        },
+        "media": {"codec": "mp3"}
+      }
+    }
+  ]
+}

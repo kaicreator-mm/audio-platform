@@ -1,0 +1,66 @@
+{
+  "capabilities": {
+    "copy": {
+      "command": "server-side copy + head",
+      "evidence": "copy passed; sha256=649a90abcd5182a34ad58d40b804fa9659f31931cce9936c49b44a40a4652c34; size=34",
+      "exit_code": 0,
+      "status": "passed"
+    },
+    "metadata": {
+      "command": "head + exists",
+      "evidence": "head/exists passed; size=34; sha256=649a90abcd5182a34ad58d40b804fa9659f31931cce9936c49b44a40a4652c34",
+      "exit_code": 0,
+      "status": "passed"
+    },
+    "multipart": {
+      "command": "create + upload parts + complete + head",
+      "evidence": "multipart passed; parts=2; size=33554432",
+      "exit_code": 0,
+      "status": "passed"
+    },
+    "multipart_abort": {
+      "command": "create multipart + abort",
+      "evidence": "multipart_abort passed; final object absent",
+      "exit_code": 0,
+      "status": "passed"
+    },
+    "presign_get": {
+      "command": "presign_get + isolated GET",
+      "evidence": "presign_get passed; method=GET; bytes=34",
+      "exit_code": 0,
+      "status": "passed"
+    },
+    "presign_put": {
+      "command": "presign_put + isolated PUT + head",
+      "evidence": "presign_put passed; method=PUT; size=34",
+      "exit_code": 0,
+      "status": "passed"
+    },
+    "range": {
+      "command": "bounded get_range",
+      "evidence": "range passed; bytes=8",
+      "exit_code": 0,
+      "status": "passed"
+    }
+  },
+  "cleanup": {
+    "bucket": "audio-assets",
+    "errors": [],
+    "key_prefix": "probe/daea9abe7d404b62a928aca7657eb0b5",
+    "keys": [
+      "probe/daea9abe7d404b62a928aca7657eb0b5/aborted.bin",
+      "probe/daea9abe7d404b62a928aca7657eb0b5/copy.bin",
+      "probe/daea9abe7d404b62a928aca7657eb0b5/multipart.bin",
+      "probe/daea9abe7d404b62a928aca7657eb0b5/presigned.bin",
+      "probe/daea9abe7d404b62a928aca7657eb0b5/source.bin"
+    ],
+    "status": "passed"
+  },
+  "configuration_fingerprint": "unknown",
+  "endpoint_fingerprint": "6e7ddd973cba169847342f6c8f16f306",
+  "gate": "HUMAN-SW-01",
+  "observed_at": "2026-08-28T13:40:50.158312+00:00",
+  "observed_by": "local-infrastructure-probe",
+  "schema": "audio-platform.seaweedfs-capabilities/v1",
+  "server_version": "unknown"
+}

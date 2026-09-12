@@ -1,0 +1,10 @@
+[project]
+name = "audio-harness"
+version = "0.1.0"
+description = "Framework-neutral Music & Audio Domain Harness contracts (v1.5 P0-02 freeze)"
+requires-python = ">=3.11"
+dependencies = []
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

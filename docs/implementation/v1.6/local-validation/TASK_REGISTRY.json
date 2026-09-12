@@ -1,0 +1,167 @@
+{
+  "schema_version": "1.0",
+  "project": "audio-platform",
+  "baseline": "v1.6.0",
+  "tasks": [
+    {
+      "id": "LOCAL-00",
+      "title": "Workspace identity & baseline integrity",
+      "class": "required",
+      "depends_on": [],
+      "status": "TODO"
+    },
+    {
+      "id": "LOCAL-01",
+      "title": "Locked dependencies + static verification",
+      "class": "required",
+      "depends_on": [
+        "LOCAL-00"
+      ],
+      "status": "TODO"
+    },
+    {
+      "id": "LOCAL-02",
+      "title": "Frontend toolchain",
+      "class": "required",
+      "depends_on": [
+        "LOCAL-01"
+      ],
+      "status": "TODO"
+    },
+    {
+      "id": "LOCAL-03",
+      "title": "SQLite release profile",
+      "class": "required",
+      "depends_on": [
+        "LOCAL-01"
+      ],
+      "status": "TODO"
+    },
+    {
+      "id": "LOCAL-04",
+      "title": "PostgreSQL optional backend",
+      "class": "optional",
+      "depends_on": [
+        "LOCAL-01"
+      ],
+      "status": "TODO"
+    },
+    {
+      "id": "LOCAL-05",
+      "title": "S3-compatible optional backend",
+      "class": "optional",
+      "depends_on": [
+        "LOCAL-01"
+      ],
+      "status": "TODO"
+    },
+    {
+      "id": "LOCAL-06",
+      "title": "Playwright optional browser smoke",
+      "class": "optional",
+      "depends_on": [
+        "LOCAL-01"
+      ],
+      "status": "TODO"
+    },
+    {
+      "id": "LOCAL-07",
+      "title": "Scientific audio provider clean-room",
+      "class": "required",
+      "depends_on": [],
+      "status": "TODO"
+    },
+    {
+      "id": "LOCAL-08",
+      "title": "Pedalboard license decision",
+      "class": "decision",
+      "depends_on": [
+        "LOCAL-07"
+      ],
+      "status": "TODO"
+    },
+    {
+      "id": "LOCAL-09",
+      "title": "Demucs source-separation benchmark",
+      "class": "model",
+      "depends_on": [
+        "LOCAL-07"
+      ],
+      "status": "TODO"
+    },
+    {
+      "id": "LOCAL-10",
+      "title": "Singing F0 benchmark",
+      "class": "model",
+      "depends_on": [
+        "LOCAL-07"
+      ],
+      "status": "TODO"
+    },
+    {
+      "id": "LOCAL-11",
+      "title": "Music structure provider benchmark",
+      "class": "model",
+      "depends_on": [
+        "LOCAL-07"
+      ],
+      "status": "TODO"
+    },
+    {
+      "id": "LOCAL-12",
+      "title": "Essentia license decision",
+      "class": "decision",
+      "depends_on": [
+        "LOCAL-07"
+      ],
+      "status": "TODO"
+    },
+    {
+      "id": "LOCAL-13",
+      "title": "GPU/Torch matrix",
+      "class": "model",
+      "depends_on": [
+        "LOCAL-07"
+      ],
+      "status": "TODO"
+    },
+    {
+      "id": "LOCAL-14",
+      "title": "AI Runtime live integration smoke",
+      "class": "external",
+      "depends_on": [],
+      "status": "TODO"
+    },
+    {
+      "id": "LOCAL-15",
+      "title": "Professional audio calibration & expert evidence",
+      "class": "manual",
+      "depends_on": [],
+      "status": "TODO"
+    },
+    {
+      "id": "LOCAL-16",
+      "title": "Final local closeout",
+      "class": "required",
+      "depends_on": [
+        "LOCAL-00",
+        "LOCAL-01",
+        "LOCAL-02",
+        "LOCAL-03",
+        "LOCAL-04",
+        "LOCAL-05",
+        "LOCAL-06",
+        "LOCAL-07",
+        "LOCAL-08",
+        "LOCAL-09",
+        "LOCAL-10",
+        "LOCAL-11",
+        "LOCAL-12",
+        "LOCAL-13",
+        "LOCAL-14",
+        "LOCAL-15"
+      ],
+      "status": "TODO"
+    }
+  ]
+}

@@ -1,0 +1,495 @@
+{
+  "product": "Audio Platform",
+  "version": "1.5.0",
+  "task_pack": "L2",
+  "task_count": 46,
+  "tasks": [
+    {
+      "id": "P0-00",
+      "title": "Baseline Freeze & Task Guard",
+      "phase": "P0",
+      "depends_on": [],
+      "parallelization": "Root task",
+      "status": "TODO"
+    },
+    {
+      "id": "P0-01",
+      "title": "v1.4.1 Release & Documentation Closure",
+      "phase": "P0",
+      "depends_on": [
+        "P0-00"
+      ],
+      "parallelization": "可与 contract 准备并行，但应在 P0 Gate 前完成",
+      "status": "TODO"
+    },
+    {
+      "id": "P0-02",
+      "title": "Freeze Domain Harness Contracts",
+      "phase": "P0",
+      "depends_on": [
+        "P0-00"
+      ],
+      "parallelization": "Wave1 contract root",
+      "status": "TODO"
+    },
+    {
+      "id": "P0-03",
+      "title": "Harness Persistence / UoW / Scoped Repositories",
+      "phase": "P0",
+      "depends_on": [
+        "P0-02"
+      ],
+      "parallelization": "Wave2，可与 compiler/rule/form/AI port 并行",
+      "status": "TODO"
+    },
+    {
+      "id": "P0-04",
+      "title": "Harness Compiler & Progressive Resolver",
+      "phase": "P0",
+      "depends_on": [
+        "P0-02"
+      ],
+      "parallelization": "Wave2",
+      "status": "TODO"
+    },
+    {
+      "id": "P0-05",
+      "title": "Harness Alias Resolution & Snapshot Pinning",
+      "phase": "P0",
+      "depends_on": [
+        "P0-03",
+        "P0-04"
+      ],
+      "parallelization": "Wave2 merge",
+      "status": "TODO"
+    },
+    {
+      "id": "P0-06",
+      "title": "Deterministic Rule Evaluator",
+      "phase": "P0",
+      "depends_on": [
+        "P0-02"
+      ],
+      "parallelization": "Wave2",
+      "status": "TODO"
+    },
+    {
+      "id": "P0-07",
+      "title": "Structured Form Backend Runtime",
+      "phase": "P0",
+      "depends_on": [
+        "P0-02"
+      ],
+      "parallelization": "Wave2",
+      "status": "TODO"
+    },
+    {
+      "id": "P0-08",
+      "title": "AI Runtime Port + Fake Adapter",
+      "phase": "P0",
+      "depends_on": [
+        "P0-02"
+      ],
+      "parallelization": "Wave2",
+      "status": "TODO"
+    },
+    {
+      "id": "P0-09",
+      "title": "Harness Application API & Read Models",
+      "phase": "P0",
+      "depends_on": [
+        "P0-05"
+      ],
+      "parallelization": "Wave3",
+      "status": "TODO"
+    },
+    {
+      "id": "P0-10",
+      "title": "Deterministic React Form Renderer",
+      "phase": "P0",
+      "depends_on": [
+        "P0-07"
+      ],
+      "parallelization": "Wave3",
+      "status": "TODO"
+    },
+    {
+      "id": "P0-11",
+      "title": "Harness Workbench Minimal UI",
+      "phase": "P0",
+      "depends_on": [
+        "P0-09"
+      ],
+      "parallelization": "Wave3",
+      "status": "TODO"
+    },
+    {
+      "id": "P0-12",
+      "title": "Seed Harness — Source Inspection",
+      "phase": "P0",
+      "depends_on": [
+        "P0-05",
+        "P0-06"
+      ],
+      "parallelization": "Wave3，与 Delivery QC 并行",
+      "status": "TODO"
+    },
+    {
+      "id": "P0-13",
+      "title": "Seed Harness — Delivery QC",
+      "phase": "P0",
+      "depends_on": [
+        "P0-05",
+        "P0-06"
+      ],
+      "parallelization": "Wave3，与 Source Inspection 并行",
+      "status": "TODO"
+    },
+    {
+      "id": "P0-14",
+      "title": "Harness Replay Foundation",
+      "phase": "P0",
+      "depends_on": [
+        "P0-05",
+        "P0-06"
+      ],
+      "parallelization": "Wave3",
+      "status": "TODO"
+    },
+    {
+      "id": "P0-15",
+      "title": "P0 Integration / Benchmark / Architecture Gate",
+      "phase": "P0",
+      "depends_on": [
+        "P0-01",
+        "P0-08",
+        "P0-09",
+        "P0-10",
+        "P0-11",
+        "P0-12",
+        "P0-13",
+        "P0-14"
+      ],
+      "parallelization": "P0 merge gate",
+      "status": "TODO"
+    },
+    {
+      "id": "P1-01",
+      "title": "AudioOperation Aggregate + Context Builder",
+      "phase": "P1",
+      "depends_on": [
+        "P0-15"
+      ],
+      "parallelization": "P1 root",
+      "status": "TODO"
+    },
+    {
+      "id": "P1-02",
+      "title": "Harness-driven Planner / Executor",
+      "phase": "P1",
+      "depends_on": [
+        "P1-01",
+        "P0-08"
+      ],
+      "parallelization": "P1 core",
+      "status": "TODO"
+    },
+    {
+      "id": "P1-03",
+      "title": "DecisionPacket / Explainability / Evidence Integration",
+      "phase": "P1",
+      "depends_on": [
+        "P1-02"
+      ],
+      "parallelization": "P1 merge",
+      "status": "TODO"
+    },
+    {
+      "id": "P1-04",
+      "title": "Professional Harness — Vocal Processing",
+      "phase": "P1",
+      "depends_on": [
+        "P1-03"
+      ],
+      "parallelization": "P1 professional Harness 可并行",
+      "status": "TODO"
+    },
+    {
+      "id": "P1-05",
+      "title": "Professional Harness — Mix Diagnosis",
+      "phase": "P1",
+      "depends_on": [
+        "P1-03"
+      ],
+      "parallelization": "P1 professional Harness 可并行",
+      "status": "TODO"
+    },
+    {
+      "id": "P1-06",
+      "title": "Professional Harness — Mixing",
+      "phase": "P1",
+      "depends_on": [
+        "P1-03"
+      ],
+      "parallelization": "P1 professional Harness 可并行",
+      "status": "TODO"
+    },
+    {
+      "id": "P1-07",
+      "title": "Professional Harness — Mastering",
+      "phase": "P1",
+      "depends_on": [
+        "P1-03"
+      ],
+      "parallelization": "P1 professional Harness 可并行",
+      "status": "TODO"
+    },
+    {
+      "id": "P1-08",
+      "title": "Professional Harness — Audio Repair",
+      "phase": "P1",
+      "depends_on": [
+        "P1-03"
+      ],
+      "parallelization": "P1 professional Harness 可并行",
+      "status": "TODO"
+    },
+    {
+      "id": "P1-09",
+      "title": "Goal-first Production Workbench + A/B UX",
+      "phase": "P1",
+      "depends_on": [
+        "P1-03"
+      ],
+      "parallelization": "与专业 Harness 并行",
+      "status": "TODO"
+    },
+    {
+      "id": "P1-10",
+      "title": "Compatibility Strangler Cleanup",
+      "phase": "P1",
+      "depends_on": [
+        "P0-15"
+      ],
+      "parallelization": "独立；避免与其它大 repository task 同时修改同文件",
+      "status": "TODO"
+    },
+    {
+      "id": "P1-11",
+      "title": "Professional Harness Benchmark Gate",
+      "phase": "P1",
+      "depends_on": [
+        "P1-04",
+        "P1-05",
+        "P1-06",
+        "P1-07",
+        "P1-08",
+        "P1-09"
+      ],
+      "parallelization": "P1 gate",
+      "status": "TODO"
+    },
+    {
+      "id": "P2-01",
+      "title": "Rule Lifecycle + Promotion Guards",
+      "phase": "P2",
+      "depends_on": [
+        "P1-11"
+      ],
+      "parallelization": "P2 root，与 Cairn/dx port 并行",
+      "status": "TODO"
+    },
+    {
+      "id": "P2-02",
+      "title": "Rule / Harness Impact Replay",
+      "phase": "P2",
+      "depends_on": [
+        "P2-01",
+        "P0-14"
+      ],
+      "parallelization": "P2",
+      "status": "TODO"
+    },
+    {
+      "id": "P2-03",
+      "title": "Shadow Evaluation",
+      "phase": "P2",
+      "depends_on": [
+        "P2-01",
+        "P2-02"
+      ],
+      "parallelization": "P2",
+      "status": "TODO"
+    },
+    {
+      "id": "P2-04",
+      "title": "Rule Review Workbench",
+      "phase": "P2",
+      "depends_on": [
+        "P2-01",
+        "P2-02",
+        "P2-03"
+      ],
+      "parallelization": "P2 UI",
+      "status": "TODO"
+    },
+    {
+      "id": "P2-05",
+      "title": "Cairn Knowledge Port + KnowledgeBinding",
+      "phase": "P2",
+      "depends_on": [
+        "P1-11"
+      ],
+      "parallelization": "与 P2-01/P2-06 并行",
+      "status": "TODO"
+    },
+    {
+      "id": "P2-06",
+      "title": "dx-service Reasoning Port + HarnessProposal",
+      "phase": "P2",
+      "depends_on": [
+        "P1-11"
+      ],
+      "parallelization": "与 P2-01/P2-05 并行",
+      "status": "TODO"
+    },
+    {
+      "id": "P2-07",
+      "title": "Knowledge Sync / Reasoning Durable Jobs",
+      "phase": "P2",
+      "depends_on": [
+        "P2-05",
+        "P2-06"
+      ],
+      "parallelization": "Worker task",
+      "status": "TODO"
+    },
+    {
+      "id": "P2-08",
+      "title": "Harness Proposal Validation / Replay / Promotion",
+      "phase": "P2",
+      "depends_on": [
+        "P2-02",
+        "P2-07"
+      ],
+      "parallelization": "P2 merge",
+      "status": "TODO"
+    },
+    {
+      "id": "P2-09",
+      "title": "Evolution Provenance & Audit Chain",
+      "phase": "P2",
+      "depends_on": [
+        "P2-05",
+        "P2-06",
+        "P2-08"
+      ],
+      "parallelization": "与 UI 后续优化可并行",
+      "status": "TODO"
+    },
+    {
+      "id": "P2-10",
+      "title": "Knowledge Evolution E2E",
+      "phase": "P2",
+      "depends_on": [
+        "P2-03",
+        "P2-04",
+        "P2-09"
+      ],
+      "parallelization": "P2 E2E",
+      "status": "TODO"
+    },
+    {
+      "id": "P2-11",
+      "title": "P2 Final Release Validation",
+      "phase": "P2",
+      "depends_on": [
+        "P2-10"
+      ],
+      "parallelization": "P2 gate",
+      "status": "TODO"
+    },
+    {
+      "id": "P3-00",
+      "title": "Creative Harness Readiness Gate",
+      "phase": "P3",
+      "depends_on": [
+        "P2-11"
+      ],
+      "parallelization": "Hard gate",
+      "status": "TODO"
+    },
+    {
+      "id": "P3-01",
+      "title": "Creative Semantics Contracts",
+      "phase": "P3",
+      "depends_on": [
+        "P3-00"
+      ],
+      "parallelization": "P3 contract root",
+      "status": "TODO"
+    },
+    {
+      "id": "P3-02",
+      "title": "Arrangement Harness",
+      "phase": "P3",
+      "depends_on": [
+        "P3-01"
+      ],
+      "parallelization": "与 P3-03/P3-04 并行",
+      "status": "TODO"
+    },
+    {
+      "id": "P3-03",
+      "title": "Composition Harness",
+      "phase": "P3",
+      "depends_on": [
+        "P3-01"
+      ],
+      "parallelization": "与 P3-02/P3-04 并行",
+      "status": "TODO"
+    },
+    {
+      "id": "P3-04",
+      "title": "Sound Design Harness",
+      "phase": "P3",
+      "depends_on": [
+        "P3-01"
+      ],
+      "parallelization": "与 P3-02/P3-03 并行",
+      "status": "TODO"
+    },
+    {
+      "id": "P3-05",
+      "title": "Creative Structured Interaction UI",
+      "phase": "P3",
+      "depends_on": [
+        "P3-02",
+        "P3-03",
+        "P3-04"
+      ],
+      "parallelization": "P3 UI",
+      "status": "TODO"
+    },
+    {
+      "id": "P3-06",
+      "title": "Anti-homogenization / Creative Exception Regression",
+      "phase": "P3",
+      "depends_on": [
+        "P3-05"
+      ],
+      "parallelization": "P3 validation",
+      "status": "TODO"
+    },
+    {
+      "id": "P3-07",
+      "title": "v1.5 Final Closeout",
+      "phase": "P3",
+      "depends_on": [
+        "P3-06"
+      ],
+      "parallelization": "Final",
+      "status": "TODO"
+    }
+  ]
+}

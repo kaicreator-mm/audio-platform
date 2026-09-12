@@ -1,0 +1,19 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.ruff_cache/
+.codegraph/
+# Root runtime artifacts (dev SQLite files, generated output). Anchored to the
+# repo root so the tracked adapters/runtime package is not ignored.
+/runtime/
+node_modules/
+dist/
+.env.local
+*.env.local
+.env
+# Blobs stay out of git; manifests do not.
+eval/*/blobs/
+# Raw ratings may contain rater identity/comments; publication is a human decision.
+eval/*/runs/
+runtime/v1.6-local-evidence/

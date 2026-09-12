@@ -1,0 +1,142 @@
+{
+  "adapters": [
+    {
+      "class": "PostgresEventOutbox",
+      "methods": [
+        "append",
+        "pending",
+        "acknowledge"
+      ],
+      "module": "adapters.storage.postgres",
+      "state": "stage_outbox_events; idempotency and explicit acknowledgement"
+    },
+    {
+      "class": "PostgresAggregateStore",
+      "methods": [
+        "load",
+        "save"
+      ],
+      "module": "adapters.storage.postgres",
+      "state": "domain_aggregates; optimistic monotonic revision"
+    },
+    {
+      "class": "PostgresArtifactStore",
+      "methods": [
+        "put",
+        "link",
+        "get_by_key",
+        "for_version",
+        "has"
+      ],
+      "module": "adapters.storage.postgres",
+      "state": "artifact_blobs and version_artifacts; cache-key reuse"
+    },
+    {
+      "class": "PostgresQuotaLedger",
+      "methods": [
+        "configure",
+        "snapshot",
+        "get_reservation",
+        "reserve",
+        "commit",
+        "release"
+      ],
+      "module": "adapters.storage.postgres",
+      "state": "quota_buckets and quota_reservations; operation-id idempotency"
+    }
+  ],
+  "callers": [
+    {
+      "source": "packages/adapters/src/adapters/storage/__init__.py",
+      "use": "storage adapter exports"
+    },
+    {
+      "source": "scripts/phase2-postgres-adapter-smoke.py",
+      "use": "optional PostgreSQL smoke composition"
+    },
+    {
+      "source": "tests/test_postgres_storage.py",
+      "use": "scripted DB-API contract tests"
+    }
+  ],
+  "constraints": [
+    "track_versions.id primary key and work_id non-empty",
+    "transform_operations.output_version_id unique foreign key to track_versions",
+    "operation_inputs primary key (operation_id, role) with foreign keys",
+    "artifact_blobs.cache_key unique 64-character hash and payload/input hash checks",
+    "version_artifacts primary key and type-matches artifact_blobs trigger",
+    "version_lifecycle state in draft|final",
+    "eval_evidence primary key and passed IS TRUE",
+    "domain_aggregates primary key (aggregate_type, aggregate_id) and revision >= 0",
+    "stage_outbox_events idempotency_key unique and pending partial index",
+    "append-only triggers for content/evidence/audit tables",
+    "quota reservation operation_id unique and reservation state enum",
+    "quota bucket used_units + reserved_units <= limit_units"
+  ],
+  "covering_tests": [
+    "tests/test_postgres_storage.py",
+    "tests/test_s3_storage.py",
+    "tests/test_workflows.py"
+  ],
+  "observed_at": "2026-08-28T13:39:57.854661+00:00",
+  "schema": "audio-platform.current-persistence/v1",
+  "sources": [
+    {
+      "path": "infra/postgres/001_phase2_foundation.sql",
+      "sha256": "2a45768afa3fdc1095a2c9337c3d34e6f0af586b4f35aa4d37d1d2d1879b07c8"
+    },
+    {
+      "path": "packages/adapters/src/adapters/storage/postgres.py",
+      "sha256": "fa00372ca8c32a788983d6e3ccd11e33cde552bf47c590ae855a1a3f7aa00912"
+    },
+    {
+      "path": "packages/adapters/src/adapters/storage/__init__.py",
+      "sha256": "13e91b1ed1e73c051251ee67166d3851a9f8d6bc797486f0fca213ee9b147b46"
+    },
+    {
+      "path": "tests/test_postgres_storage.py",
+      "sha256": "d22286f0c7fd7b3679219545d883ca5425850444c995b3df015784f3f883ba6a"
+    }
+  ],
+  "tables": [
+    "phase2_schema_migrations",
+    "track_versions",
+    "transform_operations",
+    "operation_inputs",
+    "artifact_blobs",
+    "version_artifacts",
+    "version_lifecycle",
+    "user_version_preferences",
+    "eval_evidence",
+    "domain_aggregates",
+    "stage_outbox_events",
+    "object_deletion_audit",
+    "quota_buckets",
+    "quota_reservations"
+  ],
+  "transactions": [
+    {
+      "behavior": [
+        "opens cursor",
+        "commit on successful context exit",
+        "rollback on exception",
+        "closes cursor when close is available"
+      ],
+      "boundary": "adapters.storage.postgres._transaction"
+    },
+    {
+      "behavior": [
+        "one transaction context per public operation",
+        "driver is injected through DB-API Connection protocol",
+        "SQL constraints/triggers remain database-owned"
+      ],
+      "boundary": "PostgresEventOutbox.append/save/artifact/quota methods"
+    }
+  ],
+  "unknowns": [
+    "The external PostgreSQL migration and adapter smoke are operator-run rather than part of the default offline test suite.",
+    "The current SQL is a phase2 foundation and does not inventory the target application tables.",
+    "The DB-API adapter does not provide a production connection pool or retry policy.",
+    "Concurrency and crash recovery against a live PostgreSQL server require an integration environment."
+  ]
+}

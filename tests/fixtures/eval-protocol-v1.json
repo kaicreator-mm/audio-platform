@@ -1,0 +1,8 @@
+{
+  "schema": "apx.test-eval-protocol/v1",
+  "notice": "Synthetic mechanics fixture only; never product evidence",
+  "scale": {
+    "minimum": 0,
+    "maximum": 1
+  }
+}

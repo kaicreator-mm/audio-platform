@@ -1,0 +1,9 @@
+[project]
+name = "audio-production"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["audio-kernel", "audio-harness", "media-core"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

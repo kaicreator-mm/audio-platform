@@ -1,0 +1,3652 @@
+{
+  "schema": "audio-platform.local-development-baseline/v1",
+  "version": "v1.6.0",
+  "source_file_count": 729,
+  "files": [
+    {
+      "path": ".gitattributes",
+      "sha256": "f006515ea4ac762538a5cd61967270a74d871c261b97446145c1c2c0dcf231d4",
+      "size": 826
+    },
+    {
+      "path": ".github/pull_request_template.md",
+      "sha256": "3bdb2a2b1195d27fd9f2578d46a4e50761d2963479bcb06040d5dac4beeed44b",
+      "size": 577
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "sha256": "039f6c89c85fe7c0a11e3b2d468fa044b54862e6392fd81f2b154a8d55c4ca0d",
+      "size": 862
+    },
+    {
+      "path": ".gitignore",
+      "sha256": "fda89ccfe4717e2e754ff039ca3e5743da18337d4287f0e6d1c70e34ced1d424",
+      "size": 429
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "82df20a36dba2301ad786e8b478fac096a5b08fe1cf79ff911d3a86a3d84c95b",
+      "size": 1587
+    },
+    {
+      "path": "ARCHITECTURE.md",
+      "sha256": "595f9e6072b83980b0b540a0d15044210e18a33698feeeb6de4f70fe80b293f5",
+      "size": 2923
+    },
+    {
+      "path": "CLAUDE.md",
+      "sha256": "d073cc1786703d7a72a4e1f8d819524bc620354194377961f2941d28d928f848",
+      "size": 790
+    },
+    {
+      "path": "Makefile",
+      "sha256": "44ecba45dadd483405a50b4b186a46fdcf96e20c2e62a7f62f475e26849ccda4",
+      "size": 890
+    },
+    {
+      "path": "README.md",
+      "sha256": "22bc9ab596f0ffcee7dc7438d3d7ea862250ddbc51d6e37550fa450464b00294",
+      "size": 2811
+    },
+    {
+      "path": "adr/0001-platform-vertical-boundary.md",
+      "sha256": "9994fdbbe57134874b4ce2d0e6f7d7ed8b1de538d094bcfb6d845171c796c415",
+      "size": 2312
+    },
+    {
+      "path": "adr/0002-canonical-timeline.md",
+      "sha256": "a578026297bce163de902da75516458b557d3ec5b3d8bb1012c65fcd5995eb8f",
+      "size": 1395
+    },
+    {
+      "path": "adr/0003-version-immutability.md",
+      "sha256": "ce232a2af4aeb5d5a48c557f5654ad78b7bcd4541df214a3ca35773795895dd8",
+      "size": 1419
+    },
+    {
+      "path": "adr/0004-measurement-validity.md",
+      "sha256": "0e6df4417ae8dffc862a3ba3e66415850c13b7e3d9cbb02f62a4114a870ed4fc",
+      "size": 1812
+    },
+    {
+      "path": "adr/0005-orchestration.md",
+      "sha256": "d85dde532db1d748e27e61d5416b8ace4c872efb6f0116176b930c9b7e1bf781",
+      "size": 1686
+    },
+    {
+      "path": "adr/0006-benchmark-phasing.md",
+      "sha256": "b46ec5be9fd1689b4957d1468721863cc10a39008800560d61da49d6514daaa7",
+      "size": 1590
+    },
+    {
+      "path": "adr/0007-synthetic-voice-gate.md",
+      "sha256": "c6a20821b24c6aab85e07df76524b9e1042167ac9591fafa934734aea6aa613c",
+      "size": 2281
+    },
+    {
+      "path": "adr/0008-performance-recommendation.md",
+      "sha256": "0ecc0b78cabd29d168a221959db72d0dc74f25abc6e7196953990122255d6ea3",
+      "size": 1331
+    },
+    {
+      "path": "adr/0009-capture-cadence-floor.md",
+      "sha256": "7385261438269dd70da3c95264661194e7858b19090e68dd99bf7e9ad5316876",
+      "size": 1844
+    },
+    {
+      "path": "adr/0010-deep-immutability.md",
+      "sha256": "41d26585a583b70bfa99d3669344a44884a87340125c1fdfe5862de57c4a6f32",
+      "size": 1391
+    },
+    {
+      "path": "adr/0011-diagnostic-policy.md",
+      "sha256": "2fd9245c4bca70c67fefeca98c2f5d44de0505afe0d075d6689c24c279c96c26",
+      "size": 1943
+    },
+    {
+      "path": "adr/0012-eval-gates.md",
+      "sha256": "e9881349f62ae5d8c3ad12e9e126c20a3618882d42a4ef2b3d0c89968473be38",
+      "size": 2509
+    },
+    {
+      "path": "adr/0013-canonical-data.md",
+      "sha256": "22768f288a57977fbaeb8b80235bfc8d0f594b11031a1389fb5adf97733c4adb",
+      "size": 1242
+    },
+    {
+      "path": "adr/0014-evidence.md",
+      "sha256": "57f656261e9ebc0cadfb43d051259b9d3e7f7dd97e038c63d26938ef87035a97",
+      "size": 1461
+    },
+    {
+      "path": "adr/0015-synthetic-voice-policy-placement.md",
+      "sha256": "067e34c1fb85ec551edf5c6f23d24fd2e047d1c900c038094050c9acbb1cd72a",
+      "size": 1405
+    },
+    {
+      "path": "adr/0016-phase0-eval-persistence.md",
+      "sha256": "c42ce09812903ef1cfbe84775dd21b0fb821bee708df88312e16f8439034fb0d",
+      "size": 9464
+    },
+    {
+      "path": "adr/0017-eval-identity-hardening.md",
+      "sha256": "57fbc6359af2cbe338d3ffa927e3dbbd2c408dcc645da26536441ca9f47a615b",
+      "size": 7638
+    },
+    {
+      "path": "adr/0018-content-bound-eval-protocol.md",
+      "sha256": "dd562e8c83decaafe75c81578d4282537dfb613d82c92aa4ee33cd7404ad1f32",
+      "size": 4251
+    },
+    {
+      "path": "adr/0019-exact-evidence-authorization.md",
+      "sha256": "45e7925cccf0703832cdfbdb46e0ea039ce60fcf01a5ed275881460374208e19",
+      "size": 2829
+    },
+    {
+      "path": "adr/0020-synthetic-voice-preflight-and-project-scope.md",
+      "sha256": "03a092ba4ae5116714c4dc8469abb44c7dd30f323fd229e5478376117ace4861",
+      "size": 2335
+    },
+    {
+      "path": "adr/0021-loaded-eval-protocol-content.md",
+      "sha256": "4059bb3e5d843f4e5d0b956ea28971d52abe677e338fcbe3b589fb147a907301",
+      "size": 2405
+    },
+    {
+      "path": "adr/0022-deterministic-private-eval-snapshots.md",
+      "sha256": "6361e604a3679f67190971d737dc7b26ed3961095630a0bbf67a82201b279ba1",
+      "size": 2467
+    },
+    {
+      "path": "adr/0023-phase2-3-foundation-boundaries.md",
+      "sha256": "e62ced8dfedf76d566b259735e40da89f704bb59a7bd8796968eb0b561a97410",
+      "size": 2582
+    },
+    {
+      "path": "adr/0024-api-tenant-quota-boundary.md",
+      "sha256": "d01130ed446f60c7ce04db07b2a913c3b96c833693aa2a3b7627e9ae6da8a573",
+      "size": 1770
+    },
+    {
+      "path": "adr/0025-internal-app-scope.md",
+      "sha256": "1cda76fda41c5c02ee59c3df543bb746f86a76a814f3e3230de61246a860def5",
+      "size": 1807
+    },
+    {
+      "path": "adr/0026-internal-app-runtime.md",
+      "sha256": "dadb89479e53ae0588c1e7cd051059dee1ea8f299a00f053d63f7d7d983cbd30",
+      "size": 1411
+    },
+    {
+      "path": "adr/0027-internal-app-data.md",
+      "sha256": "965543d00a6b2c836c64535a37edab6c099861d4f2ee96cbdc9687f4ca34e156",
+      "size": 1668
+    },
+    {
+      "path": "adr/0028-internal-app-jobs.md",
+      "sha256": "6230e1e78a5677d4250829b052c2fff63ff7eb54c1081a36ac8ff85c71ecf5e7",
+      "size": 1504
+    },
+    {
+      "path": "adr/0029-internal-app-access.md",
+      "sha256": "0d2be4ff714509f380be93ecb6ea95607d33df9aeb73e03ef3f3b86d0dd63a96",
+      "size": 1510
+    },
+    {
+      "path": "adr/0030-internal-app-object-storage.md",
+      "sha256": "ce95a7efba62dff179d6be5c501f2bf88ab1767a27cd8ae18a0f0a1b446604d0",
+      "size": 1451
+    },
+    {
+      "path": "adr/0031-internal-app-api-web.md",
+      "sha256": "2ed9dc518b190a0af59ec6bcca1bb1f1d6ff4d081e241c9686927aff5ce7ac72",
+      "size": 1658
+    },
+    {
+      "path": "adr/0032-internal-app-operations.md",
+      "sha256": "3238dc6d2d4b9a17be8ef67f8dd5afb117b9b00d4ad552a4644c3250384b5e2f",
+      "size": 1506
+    },
+    {
+      "path": "adr/0033-audio-harness-contract-freeze.md",
+      "sha256": "65e33d8f68129c1b87d7e9e83d6331a403f480f72ff339072be0e41cc9e616b1",
+      "size": 3114
+    },
+    {
+      "path": "adr/0034-standalone-first-runtime.md",
+      "sha256": "d954534ca4760335bf4fd036bb4fbc51d471a85053d5d5e0c067ec3a43f82573",
+      "size": 706
+    },
+    {
+      "path": "adr/0035-audio-capability-provider-boundary.md",
+      "sha256": "c6928e4a455a9524e0aeff6ed519fdc38f7e28e0b562a62c94551a04c3a51f76",
+      "size": 968
+    },
+    {
+      "path": "adr/AGENTS.md",
+      "sha256": "952e0e45d0e2f56e30d9ea61762d3fee9ac83e032d9e64dbc8ed8a0b189f114b",
+      "size": 269
+    },
+    {
+      "path": "adr/README.md",
+      "sha256": "39fe6a63ee0941b091e0f03eb788ae7fe0be118761be01e6072161e5f260680e",
+      "size": 1191
+    },
+    {
+      "path": "alembic.ini",
+      "sha256": "d30de692ba49baeca2749e92e5c6d17f72d9d46efe66cce003e98d4fe58dbbe0",
+      "size": 626
+    },
+    {
+      "path": "apps/api/AGENTS.md",
+      "sha256": "a19788181f4c3e4f0666fe647e4dc066538c7e0eea9cf305e5b847cc20ffc866",
+      "size": 334
+    },
+    {
+      "path": "apps/api/README.md",
+      "sha256": "a53b0af00ac2b7e0be0358c35d0610574f2741668161e85888a84a9f96e0a2e3",
+      "size": 293
+    },
+    {
+      "path": "apps/api/pyproject.toml",
+      "sha256": "69b817a1191b81098c537893cd5acb1e1b11dcd297d5d09aac8747751dcc430f",
+      "size": 186
+    },
+    {
+      "path": "apps/api/src/audio_platform_api/__init__.py",
+      "sha256": "29e0568c9d9ec67a5c15f594cb5c92b2c0d5e3803c91f25b4fae21b9802e83c7",
+      "size": 173
+    },
+    {
+      "path": "apps/api/src/audio_platform_api/__main__.py",
+      "sha256": "d1c3cc2e79bbc48d3518877b62746ee6fbcfca9468982bdf5a63ec0916844f49",
+      "size": 115
+    },
+    {
+      "path": "apps/api/src/audio_platform_api/app.py",
+      "sha256": "c1984981403944c71cff7dcc5f46a2c2cce41ab8a1fc61c0de935fa14f18a45f",
+      "size": 10971
+    },
+    {
+      "path": "apps/api/src/audio_platform_api/static/index.html",
+      "sha256": "dc027077dd617cfffb2f22815568e723ff9aaca9c9d01464b05dd652f252ed67",
+      "size": 1184
+    },
+    {
+      "path": "apps/cli/AGENTS.md",
+      "sha256": "924fff8c950438744f8072b2b8cb7bc181fff24a75b1de5baa3a28dcce6efb53",
+      "size": 247
+    },
+    {
+      "path": "apps/cli/pyproject.toml",
+      "sha256": "bed05d064d407370d1fdb14f91524872784ffd411edb555d41c78db2afe99e2b",
+      "size": 279
+    },
+    {
+      "path": "apps/cli/src/audio_platform_cli/__init__.py",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "size": 1
+    },
+    {
+      "path": "apps/cli/src/audio_platform_cli/main.py",
+      "sha256": "9b4bc4426a10369c0d6202444bf85a4cbb66c6a0ad416758d093f7364c0ae347",
+      "size": 6295
+    },
+    {
+      "path": "apps/ops-api/AGENTS.md",
+      "sha256": "2ad7dccfc234f53b5a9a84a28251aee2a104cf5a0b660f2815df67db284576c8",
+      "size": 477
+    },
+    {
+      "path": "apps/ops-api/README.md",
+      "sha256": "5f65b9b672b9096ee769cf4140493b94237ef41bae353a4196ae22eb37e7c031",
+      "size": 589
+    },
+    {
+      "path": "apps/ops-api/openapi.json",
+      "sha256": "42c0aa2b7a7ac8ebfe87f9f2fcda119bfc8f8df5fea272570cba7d8dece1ff8a",
+      "size": 219558
+    },
+    {
+      "path": "apps/ops-api/pyproject.toml",
+      "sha256": "7323f9c680ea91ecf344ce2491c0daefb270d3879cd2542d2939a0f8b132c183",
+      "size": 474
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/__init__.py",
+      "sha256": "530e117a2e4ac0f6465f5de750f95b45fb4a86aa31dee303cdcb14b9be539dd0",
+      "size": 123
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/app.py",
+      "sha256": "18a697480c50a414fcc4502370c9cab57c3a65bec39f5405d609300c710d4ebb",
+      "size": 6613
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/application/__init__.py",
+      "sha256": "708872d39dd0d6406c8d687a07ab95fc1fe06c9ff75bff52078cb945bcf1090d",
+      "size": 69
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/application/harness/__init__.py",
+      "sha256": "dde10bc2211578c62aa8a3f3cb68d95138eda551fb29c815314e96c16b21c9a2",
+      "size": 1594
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/application/harness/errors.py",
+      "sha256": "baebc1afdebbc22f92947e1a0e319b93bc6e3a980613eac999c4a3026bae815e",
+      "size": 1278
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/application/harness/registry.py",
+      "sha256": "15ac62213174ce53c778214b9df3a63807d16091a99f1faab0b15a2f647e88b6",
+      "size": 9981
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/application/harness/service.py",
+      "sha256": "117e2c32c3b977ffa48df7bedce62519730783cdf1ee210d8d90f884eff21e9c",
+      "size": 12870
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/audit.py",
+      "sha256": "570b36833fff4dc9f2d399061d1b8a00e7c8840195fa262b2079368aa38d78b6",
+      "size": 1272
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/dependencies.py",
+      "sha256": "11bf6ed3fa222a7e36b81e8e746ed1e97708016c84762e40b2a8a16fd5385db9",
+      "size": 10502
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/jobs.py",
+      "sha256": "7b4f8b788b05e9254b3d6b82ef104636cd6e1cec1b22382f3f4c9402cba9f393",
+      "size": 5145
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/logging.py",
+      "sha256": "16e18ab90b1e040f6be6593d57b9afed04a0b1c78136142d0d5e34a5cefec04a",
+      "size": 2976
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/persistence/AGENTS.md",
+      "sha256": "89a5c372d4308733369e3fc309d99aec0041f0fa6e332a1f6a4ac26c6973cd64",
+      "size": 1970
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/persistence/__init__.py",
+      "sha256": "8e15ecafbc1dfadbec51cc466fd732e3d2ef3ec1df67e5242df6274ed738f852",
+      "size": 1162
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/persistence/execution_context.py",
+      "sha256": "a65db1336a5ea1bfcf4a87af0018a352ba704b655f1710b820fca018c4dbe218",
+      "size": 990
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/persistence/harness_read_models.py",
+      "sha256": "bf0e2e5591361ed58b2885bf079480d8fc2a4a59dc3474bbd3e1b6f87f53da11",
+      "size": 5126
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/persistence/harness_registry.py",
+      "sha256": "4eac3a60ed3662f4cc22284bebaf213bc3b34c14897aa050c6a6901b6ca3d29a",
+      "size": 32972
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/persistence/harness_unit_of_work.py",
+      "sha256": "c14d5932ffdb31b7e2f30b306bcbd63d99c9802cba181a852d5806fa1f981653",
+      "size": 5572
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/persistence/repositories/__init__.py",
+      "sha256": "0b0d444e9e3eee2777d2f0aff7a8446a5aa9474789ea915977b457a0dafb13a5",
+      "size": 604
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/persistence/repositories/_fields.py",
+      "sha256": "5dd813088a2103539a37872a2ef31dcd06aecc0ace285e9ccc13416f30f9e139",
+      "size": 395
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/persistence/repositories/aliases.py",
+      "sha256": "6d0c49e8036bc820b0427ef0e77a8c161acc7e08c296bc90f08d5c2ea6075f4f",
+      "size": 1075
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/persistence/repositories/packages.py",
+      "sha256": "cfd153ee70bbf7a03b01d6a9d7e22ad8e68da671a1167a623ad1accfa1b9c928",
+      "size": 1044
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/persistence/repositories/snapshots.py",
+      "sha256": "c8561366b8f9fa9400539f66e6aa059df7def7a53443213d85e0baa4772a3942",
+      "size": 1206
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/persistence/repositories/versions.py",
+      "sha256": "71ff64cb8c40a13d7d808efee70f80b8883d3009f22b26147e73567a74e95a5e",
+      "size": 1749
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/response_models.py",
+      "sha256": "c14028e977eff997ae9b67bd77d59642ebde049c0026c31f6d0e78d0ad2e93fb",
+      "size": 16005
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/routes/__init__.py",
+      "sha256": "94b284650502e3b60005f5d296169099dc0e86a98868f0131d31146cd152ea74",
+      "size": 1593
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/routes/activities.py",
+      "sha256": "76aba024a0898b82fd601e2b71e1223d85a5470ff9c65dd8cfac39f990515bd1",
+      "size": 1279
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/routes/analysis.py",
+      "sha256": "dd4a2d2ee69c2304e1caeeead3beeda8747358d15d3cd360f6042f4a878b46df",
+      "size": 2807
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/routes/assets.py",
+      "sha256": "f70ccfcaa23e1d2baadd450275661e9ec1d8657c58fd3da9aa72de3167158f02",
+      "size": 9061
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/routes/benchmarks.py",
+      "sha256": "b5807dbc84385c483981c16f0b214fe35f9434f5d937e571b714f44773bda3c5",
+      "size": 1222
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/routes/common.py",
+      "sha256": "d02f2bb9ff4afac261f11181028fd0213a0942e58aed54b8002074b02cb325df",
+      "size": 5658
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/routes/diagnosis.py",
+      "sha256": "20ff9b7fea73a0f22a640f1d9a3c9fc7af1e92c5a5c397cdd93e5d9c28b7c14d",
+      "size": 1210
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/routes/eval_runs.py",
+      "sha256": "b0afe13fd1572e67a3e76b53b19ae18cf8dce0cf5b0952cdc86fbd12291e8dfc",
+      "size": 4165
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/routes/evidence.py",
+      "sha256": "dfa9789e8379110565529acea06e0cd6702de7864427762bceaab7a123a370ab",
+      "size": 2388
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/routes/generation.py",
+      "sha256": "7b5e9af995c5685fd02514a265510443c53599239a7a0115a49475a45ffac63f",
+      "size": 1953
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/routes/harness.py",
+      "sha256": "c42709d60a5f2c632e3afbf9994511fe0b91efc22f6bbf3a292535f5b6cf724b",
+      "size": 10523
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/routes/jobs.py",
+      "sha256": "c254c82bee27587cb20fc0d01ea9c72840541a534ec599c51a9f7af4abebc940",
+      "size": 3276
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/routes/operations.py",
+      "sha256": "8e6170826788df822826a8441601b330c73a2d5d371b2a8923803f6780483d4a",
+      "size": 1377
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/routes/operators.py",
+      "sha256": "9741b53811d43b57a9e6e2f8aa9abf1a40535550b987fbae36ca0a83e2684b6b",
+      "size": 1359
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/routes/performance_orders.py",
+      "sha256": "247a1e2f331a6806b6cef1e7771c38409a0d977febfdd80278a00f245b38f98b",
+      "size": 3644
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/routes/performer_tasks.py",
+      "sha256": "f883b3a78590a5afb54dbaad2b406339f5755b64b91b1656143acbc826638b3f",
+      "size": 2537
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/routes/qc.py",
+      "sha256": "fbd75d17f4d853bbe86ff8700d12e4970898512ba1743e9d991a5a63c08eefcf",
+      "size": 2149
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/routes/ratings.py",
+      "sha256": "8b9848699a0fcd004482704bf92b116ec7bb4121416ce7ec94ac8eb60b37dfcf",
+      "size": 116
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/routes/songs.py",
+      "sha256": "6edcb9618b0f385ba725947fff530af8899db188b8bdb5177b3fec134d1856ef",
+      "size": 3518
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/routes/system.py",
+      "sha256": "8e86b3fbf6a9db0203482bfaaf5e75a5473497c45cb191259db5bcca34d1c295",
+      "size": 6983
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/routes/upload_sessions.py",
+      "sha256": "6a084c976fa10025a34b53df9ec75d4c82234ec2ce57b41e371164a8b25ace3b",
+      "size": 498
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/routes/versions.py",
+      "sha256": "1ae88a70bcffe52dfb12ef86f54c1ead0e67921d303f657f04887bcf13696a83",
+      "size": 4813
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/schemas.py",
+      "sha256": "39f415dcc575844e08e13e2179d5dc9550939ce89b56fd155a0cd2c8c84cc5a1",
+      "size": 5893
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/security.py",
+      "sha256": "c61e32fdf7351580d1f2a7481cfe783333ac38f48cb7d765f2c68042ddc2ce37",
+      "size": 5274
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/settings.py",
+      "sha256": "2bd5eb16349b21bcc83b1030166c721c7d7937443659da5168b0b319d8bb5668",
+      "size": 5650
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/web_profile.py",
+      "sha256": "f08ff58b28bedc268ac57439d277b2df7129e1e108e307090147219850bc923e",
+      "size": 3191
+    },
+    {
+      "path": "apps/ops-web/AGENTS.md",
+      "sha256": "e90877b550f1db3e23c1d31f8ef4e43ab64e950751d40df78b931f133a2994ab",
+      "size": 630
+    },
+    {
+      "path": "apps/ops-web/README.md",
+      "sha256": "67cd106c92b24d4f0677b7bd28f0674fe484303b8f16237565588471cc2f6612",
+      "size": 507
+    },
+    {
+      "path": "apps/ops-web/index.html",
+      "sha256": "170e6b8bc1938bcbf9748c0f18a5c2ea08549dbbdb273565041b18be8ebc099a",
+      "size": 369
+    },
+    {
+      "path": "apps/ops-web/package.json",
+      "sha256": "51acc73e0a865f2dfb88b26e6694cd0ecabdd0bbb007b2d7ba37a2e9942ded86",
+      "size": 924
+    },
+    {
+      "path": "apps/ops-web/pnpm-lock.yaml",
+      "sha256": "8c161a82a5ffbc5351ee54483e8c6c044f4e32737ac7b04907adb0bb5bc32398",
+      "size": 60137
+    },
+    {
+      "path": "apps/ops-web/pyproject.toml",
+      "sha256": "4740ff5c1ab005bf5d17eb35aeb5300c9ab4b788f56ee2d46f27c8bb6c15b129",
+      "size": 132
+    },
+    {
+      "path": "apps/ops-web/scripts/generate-api-client.mjs",
+      "sha256": "dde3ce2eb7ee81aca45a8dba62b04c4d7bd56a02c08cef01aa73535dc1bd66f3",
+      "size": 5845
+    },
+    {
+      "path": "apps/ops-web/scripts/verify-toolchain.mjs",
+      "sha256": "9da71be24fd755fd001b901bde71a7940d3cec26a90c259cbdf21b62970f464a",
+      "size": 359
+    },
+    {
+      "path": "apps/ops-web/scripts/verify-toolchain.test.mjs",
+      "sha256": "4ab608476918f9be49f0b1d2ddb7312663b3f91a97ca13ff0c8787453807317a",
+      "size": 208
+    },
+    {
+      "path": "apps/ops-web/src/api/client.test.ts",
+      "sha256": "70f3c8761c9a5c01c66ed6e6e0fd5d7803a4b44c2a87aa305947eb0e845fbbfd",
+      "size": 5056
+    },
+    {
+      "path": "apps/ops-web/src/api/client.ts",
+      "sha256": "2cb23949a646cddc2e5fbec84999771f461474bb75ae497541e2ac9f5f160d90",
+      "size": 16251
+    },
+    {
+      "path": "apps/ops-web/src/api/generated.ts",
+      "sha256": "4f63d287eae1e4ed303925408b498d313529c170424b70a23fc2ae5e411d5394",
+      "size": 37561
+    },
+    {
+      "path": "apps/ops-web/src/api/hash.test.ts",
+      "sha256": "d7a89dbf7c52aec65e6e790bf7474e953810f7094861332abced204be857f1f4",
+      "size": 513
+    },
+    {
+      "path": "apps/ops-web/src/api/hash.ts",
+      "sha256": "4369bb17176aa119bee75e9cfcf8cf0625f4eef88119959375b7cc062cefd3ce",
+      "size": 5784
+    },
+    {
+      "path": "apps/ops-web/src/api/operations.ts",
+      "sha256": "616cda2085b15fe48f5aaa04adc43eccc2b1ea2122748fa811353671cb182925",
+      "size": 3065
+    },
+    {
+      "path": "apps/ops-web/src/api/useApiList.test.ts",
+      "sha256": "c0f0229eef1590642c3acce540d1a1749972598d401dc0e8ddb7a04cc6849d5b",
+      "size": 3843
+    },
+    {
+      "path": "apps/ops-web/src/api/useApiList.ts",
+      "sha256": "ee2f8176f47ea27244ac981b4d6addeafe2ba2e9a186877b1e62a7ee5113f7f3",
+      "size": 1303
+    },
+    {
+      "path": "apps/ops-web/src/app/App.test.tsx",
+      "sha256": "b6e10ebf37e61346fffd42ff840f36b5f97c30e6314ba1a9327bd9abdb52bc74",
+      "size": 2571
+    },
+    {
+      "path": "apps/ops-web/src/app/App.tsx",
+      "sha256": "986ba62d4041a64b39792d0f37cb0a610496437ad569512f705d159e2f56bb90",
+      "size": 2693
+    },
+    {
+      "path": "apps/ops-web/src/app/featureRoutes.tsx",
+      "sha256": "86ef87477725483eca99377fac96500924f91797aaf8df4e5b886a66e7f53a32",
+      "size": 6084
+    },
+    {
+      "path": "apps/ops-web/src/app/routes.tsx",
+      "sha256": "d06c09c5059dc7d33c6bdff83b927130742e85e2f67e927c3bf723448564f3ae",
+      "size": 257
+    },
+    {
+      "path": "apps/ops-web/src/features/activities/Activities.tsx",
+      "sha256": "4a8b12180ec5f684e44dc22fa54fd2b9ff48dd69e8655ba5850682dde078591c",
+      "size": 3103
+    },
+    {
+      "path": "apps/ops-web/src/features/analysis/AnalysisInspector.tsx",
+      "sha256": "79a5fbf9643e71a8eca17160eae7fd093971c5d8281ed1879709472870aee991",
+      "size": 2536
+    },
+    {
+      "path": "apps/ops-web/src/features/analysis/RequestAnalysis.tsx",
+      "sha256": "80c4a49237585c4676feb6d5831845ef746fcc3e7633093c973fe5afb96b22df",
+      "size": 1645
+    },
+    {
+      "path": "apps/ops-web/src/features/assets/AssetInspector.tsx",
+      "sha256": "b8780ef934d0bfa12d37169950d616ea64f2046800638ac5292e1a8213f59d7f",
+      "size": 3078
+    },
+    {
+      "path": "apps/ops-web/src/features/assets/Waveform.tsx",
+      "sha256": "25e01d53393124cc14fc61c2c5c39260ce824c967562ade253f18968b6ff672b",
+      "size": 1519
+    },
+    {
+      "path": "apps/ops-web/src/features/benchmarks/BenchmarkStatus.tsx",
+      "sha256": "aa4935bf1c7e21d07d833874c7c4cf877ff8889047bb35640e65f0a1e7d296d6",
+      "size": 1724
+    },
+    {
+      "path": "apps/ops-web/src/features/diagnosis/DiagnosisView.tsx",
+      "sha256": "a7d2fbc8ee6a55e4d16757a40b1a251d6db0e2fff516021d701bbec58104ee84",
+      "size": 1458
+    },
+    {
+      "path": "apps/ops-web/src/features/evals/EvalRunDetail.tsx",
+      "sha256": "00a207dfbb2e13bbcce4c90a735426882ed01f60aaf915d5429af649ead0a976",
+      "size": 2910
+    },
+    {
+      "path": "apps/ops-web/src/features/evals/EvalRuns.tsx",
+      "sha256": "9215ac53b23255d2fb6d639952e6ef31656589d0aa18218f32b0f228d0c9c14b",
+      "size": 2267
+    },
+    {
+      "path": "apps/ops-web/src/features/evals/RatingForm.tsx",
+      "sha256": "138a702464f45db0a4e44ae22e8fe77d73d44168e769ecfd40387feec87c4b28",
+      "size": 1912
+    },
+    {
+      "path": "apps/ops-web/src/features/evidence/EvidenceDetail.tsx",
+      "sha256": "86490fd6c03a394434ca47e614b5a7d417c2898131337b2722f4b1e13ae13be3",
+      "size": 3584
+    },
+    {
+      "path": "apps/ops-web/src/features/evidence/EvidenceView.tsx",
+      "sha256": "3a02bb2034f8050ea9a9b16d5006c6076f1f74a6a627364e0eeec480227540a3",
+      "size": 2111
+    },
+    {
+      "path": "apps/ops-web/src/features/generation/RequestGeneration.tsx",
+      "sha256": "29ca57f724d0e5089b5bafb4235380222d78cc17d258c6c7a2ad5b7f1d557a79",
+      "size": 2561
+    },
+    {
+      "path": "apps/ops-web/src/features/harness/FormRenderer.test.tsx",
+      "sha256": "0572ac0eca9fa725005aeeb7d1abcebe6acf2394170d5cd9e5e855d2b495f0fb",
+      "size": 16378
+    },
+    {
+      "path": "apps/ops-web/src/features/harness/FormRenderer.tsx",
+      "sha256": "012259ecb94cf55c2833bdab7bfea2f8bdd36e6015e36709fcce456dd9ca0d4e",
+      "size": 11293
+    },
+    {
+      "path": "apps/ops-web/src/features/harness/FormWidgets.tsx",
+      "sha256": "39bfb5780bc838c0f1715a28bbb7767e552eb29e48fd2e33b6bb6381932f1783",
+      "size": 11612
+    },
+    {
+      "path": "apps/ops-web/src/features/harness/HarnessPackageDetail.tsx",
+      "sha256": "8e5c249a7905ee2b89b0b0dba129bd5f30ed31c0d49551cc71ac0b97591cbe87",
+      "size": 5535
+    },
+    {
+      "path": "apps/ops-web/src/features/harness/HarnessVersionDetail.tsx",
+      "sha256": "6f29d012b6cce08f05acb863751cc2daf93575dab4189f801cdec2e88613d545",
+      "size": 13152
+    },
+    {
+      "path": "apps/ops-web/src/features/harness/HarnessWorkbench.test.tsx",
+      "sha256": "31bd5b1fb86d1062ad9cef9605204bacd0c46160520b01a8d7d4d91711ad81d2",
+      "size": 19125
+    },
+    {
+      "path": "apps/ops-web/src/features/harness/HarnessWorkbench.tsx",
+      "sha256": "6d2bf8abdfa2973ae67436f2d08171d36caa114d581131c9b211037ae070311e",
+      "size": 4101
+    },
+    {
+      "path": "apps/ops-web/src/features/harness/formspec.test.ts",
+      "sha256": "ec3b8f34343a6f14c1d20bd9eb415c1665252748bbd5e3f347349c8597a187ea",
+      "size": 5886
+    },
+    {
+      "path": "apps/ops-web/src/features/harness/formspec.ts",
+      "sha256": "4cfafe165eafa7c86734fc2ea2610e00133dad0408f1a822ca4a3008e6719f4c",
+      "size": 8950
+    },
+    {
+      "path": "apps/ops-web/src/features/harness/harness-form.css",
+      "sha256": "c5e34aaec4881a52898f675c65b4959ae74bf7ba3774513c6341295d976a44e3",
+      "size": 6340
+    },
+    {
+      "path": "apps/ops-web/src/features/harness/harness-workbench.css",
+      "sha256": "8c2f42f5e69f53c3cfa413f70813bdeac5db79d4a9cb39adda21ffc31a4fed46",
+      "size": 8507
+    },
+    {
+      "path": "apps/ops-web/src/features/harness/harnessVocabulary.ts",
+      "sha256": "5225c49c3acc04887c6d9adaac1b2e91695814f7a8ec139f7ff3acac0ac1b9f8",
+      "size": 3337
+    },
+    {
+      "path": "apps/ops-web/src/features/harness/harnessWorkbenchModel.test.ts",
+      "sha256": "0c7d6913559a93ea4878edb8a4ef1ea5c6c7567dd2da5354405befc766439169",
+      "size": 6301
+    },
+    {
+      "path": "apps/ops-web/src/features/harness/harnessWorkbenchModel.ts",
+      "sha256": "a1f5da5b5a2ab273b9197d3f0b402806a4b4b1737e9d563c238cb1403db7b6a5",
+      "size": 8278
+    },
+    {
+      "path": "apps/ops-web/src/features/harness/usePlannedFormValues.ts",
+      "sha256": "db55125a28c2f5525eb012c40b7c10afaef1e8d180c0f9758830ca2deab87fcb",
+      "size": 2107
+    },
+    {
+      "path": "apps/ops-web/src/features/harness/widgetRegistry.tsx",
+      "sha256": "2368488ad8d04c6e67d3c6bc6a8272ea2ed3d44f892ca628fed57042273d36f7",
+      "size": 1720
+    },
+    {
+      "path": "apps/ops-web/src/features/jobs/JobDetail.tsx",
+      "sha256": "7f699d611800fd0cad79d2af9140c53f039e61c6ee518c1791f05fe5c558ee0f",
+      "size": 4365
+    },
+    {
+      "path": "apps/ops-web/src/features/jobs/JobList.tsx",
+      "sha256": "fe25aa24a79bc6557f6cb54ab8bb30434de2c0f35dca052c5d1557a4356cb665",
+      "size": 2141
+    },
+    {
+      "path": "apps/ops-web/src/features/operations/OperationDetail.tsx",
+      "sha256": "2ab7ad922aa7e4600950726f0cb505ed940c9ecbaa7ca2b83ac0de808e75db89",
+      "size": 2641
+    },
+    {
+      "path": "apps/ops-web/src/features/operations/Operations.tsx",
+      "sha256": "7fdd56384b5a3c538a2f485dbb049e5cad5bcecbe9d064286a3a4a22c355e901",
+      "size": 2275
+    },
+    {
+      "path": "apps/ops-web/src/features/operators/OperatorDetail.tsx",
+      "sha256": "712a56cd9772674cddbb8a0a826523fe22dd1d18592181bccbe092ba5fc3a1dc",
+      "size": 2537
+    },
+    {
+      "path": "apps/ops-web/src/features/operators/Operators.tsx",
+      "sha256": "d640154e94de654d08ebeb75d5831b80385eb8a011c78cfae64e58c7086edb1a",
+      "size": 1298
+    },
+    {
+      "path": "apps/ops-web/src/features/performers/PerformanceOrderDetail.tsx",
+      "sha256": "7a9c7e15b3b4c801c572fcb570bf3396d3b87bf757c9bacc153d036ab82d5df2",
+      "size": 1883
+    },
+    {
+      "path": "apps/ops-web/src/features/performers/PerformanceOrders.tsx",
+      "sha256": "3a20f94e83a7073ca6d4fb5c7e413d85b4c721cbb67234f6c23cf64943d4bf83",
+      "size": 1442
+    },
+    {
+      "path": "apps/ops-web/src/features/performers/PerformerTasks.tsx",
+      "sha256": "83a00cedde85efb6c20b1763caa9857b303607fe994dddf23c236c563e115d7b",
+      "size": 1236
+    },
+    {
+      "path": "apps/ops-web/src/features/qc/QcWorkbench.tsx",
+      "sha256": "db904c5ef54a67acf007afd502dc1e5d52ffc80d85365a38b2b5cd6e0804759a",
+      "size": 1605
+    },
+    {
+      "path": "apps/ops-web/src/features/session/SessionGate.tsx",
+      "sha256": "1b5f638770aab893f0e371e1015dc97b6636b0db1f6aa105e0c7d4907e087776",
+      "size": 2755
+    },
+    {
+      "path": "apps/ops-web/src/features/songs/SongDetail.tsx",
+      "sha256": "70c70235a01060c655cbf89280486217b0e634fc83d22cae46e916705edd0231",
+      "size": 11016
+    },
+    {
+      "path": "apps/ops-web/src/features/songs/SongList.tsx",
+      "sha256": "6ff21a78746efc7d335e29cc0bec0061e2d73d53a27cd18d6f30a1a2b877606c",
+      "size": 5463
+    },
+    {
+      "path": "apps/ops-web/src/features/system/SystemStatus.tsx",
+      "sha256": "46350898e236754a19b1be09d4676de5f4f9cdc101af6769991e3e249aa24148",
+      "size": 11583
+    },
+    {
+      "path": "apps/ops-web/src/features/uploads/CompleteImport.tsx",
+      "sha256": "70292a2b711a1f77900df6c346bb93a4276239a5b71ef5767b3104abc1e6bf69",
+      "size": 1838
+    },
+    {
+      "path": "apps/ops-web/src/features/uploads/UploadSession.tsx",
+      "sha256": "947f6970a600eb81f368d6394e16b35969cebf32dcc0a3ac1ebb9d914e85b9ff",
+      "size": 2966
+    },
+    {
+      "path": "apps/ops-web/src/features/uploads/UploadTransfer.tsx",
+      "sha256": "99ca81a2e5ca03c9e18c3b9e69b02ee9ef3de28010048cce565cee6df1a52221",
+      "size": 4402
+    },
+    {
+      "path": "apps/ops-web/src/features/versions/VersionDag.tsx",
+      "sha256": "0cd068f542353a50bde184092dc598861b8fac7edf34005827d52792de8d95f5",
+      "size": 3613
+    },
+    {
+      "path": "apps/ops-web/src/features/versions/VersionDetail.tsx",
+      "sha256": "4e3aee54c090c9297836e32ae80ef5bfd326c41f1154531402c770c55bf13feb",
+      "size": 2468
+    },
+    {
+      "path": "apps/ops-web/src/i18n.tsx",
+      "sha256": "31f31720c4bb195be7544a75a69a24d0ee5b4feda8ff2d7033b7324c7073e00d",
+      "size": 13685
+    },
+    {
+      "path": "apps/ops-web/src/main.tsx",
+      "sha256": "2a8563247d9f535f17e7d881ab31b0973af97d488ab8c33a188ae0ce22b94733",
+      "size": 395
+    },
+    {
+      "path": "apps/ops-web/src/styles.css",
+      "sha256": "8af5ef117a7ee1951bcd13f820162bbf18ff78cc1674fc0d386f09419949343d",
+      "size": 27452
+    },
+    {
+      "path": "apps/ops-web/src/test/setup.ts",
+      "sha256": "7cae293a1584d63277845c04675fe66a2962f33e6f20317bb0ace2bb39e635d7",
+      "size": 1604
+    },
+    {
+      "path": "apps/ops-web/tsconfig.json",
+      "sha256": "0e2ed63a85f37cbe83df1437144fdcb2dfd412074485dfda4f7b71db9c266d45",
+      "size": 593
+    },
+    {
+      "path": "apps/ops-web/vite.config.ts",
+      "sha256": "b4c0d4ab251eab1a2cfac544dd1ee796edc3f3123d0d3c260699a46ac3845288",
+      "size": 286
+    },
+    {
+      "path": "apps/ops-web/vitest.config.ts",
+      "sha256": "0e8a72df3f19bdab169b5139475ecfe59dc86b6368eca9cdb45cfdb6cb52d6d7",
+      "size": 283
+    },
+    {
+      "path": "apps/worker/AGENTS.md",
+      "sha256": "9b0ee8fd2c33ab8ab9d8b08b07731e020a741dcbca6c1ba52e217b2ee54c02c9",
+      "size": 383
+    },
+    {
+      "path": "apps/worker/pyproject.toml",
+      "sha256": "96d8e8a4db51986fd1682e8732cfea1cab99d7f4eb82ba87f23f96f048e91306",
+      "size": 416
+    },
+    {
+      "path": "apps/worker/src/audio_platform_worker/__init__.py",
+      "sha256": "2f092cf7451b34e47b02aaec7639409a189eb669bebe2719eee24e1cfddd96f1",
+      "size": 108
+    },
+    {
+      "path": "apps/worker/src/audio_platform_worker/config.py",
+      "sha256": "ae1b513e644eb07dac602e00600be88df6c6d50804a79b625224d3e7f62694e8",
+      "size": 3034
+    },
+    {
+      "path": "apps/worker/src/audio_platform_worker/harness_replay/__init__.py",
+      "sha256": "1200c1b9bf5993b8448c72144959a2a8befda437e297c4b6274f467448065b5c",
+      "size": 1518
+    },
+    {
+      "path": "apps/worker/src/audio_platform_worker/harness_replay/payload.py",
+      "sha256": "a20596626465ce564cf6999c4bb671e0018f5c39f2898c33e5acf51d5aa3d9ae",
+      "size": 235
+    },
+    {
+      "path": "apps/worker/src/audio_platform_worker/harness_replay/runner.py",
+      "sha256": "8bdedeb795b9a601a0e427e184553b8fdb390445010993c68ee4aecf20c1836a",
+      "size": 4221
+    },
+    {
+      "path": "apps/worker/src/audio_platform_worker/harness_replay/snapshots.py",
+      "sha256": "6443f34fdc2c8615fbbb96e0b8d8b0f4c58aa8360914961aaf0ff611bc883f70",
+      "size": 5999
+    },
+    {
+      "path": "apps/worker/src/audio_platform_worker/logging.py",
+      "sha256": "ab85e628529d3091c71524bfff9b8d8cabd21ad80ba9806983ebcbf0723412c2",
+      "size": 2253
+    },
+    {
+      "path": "apps/worker/src/audio_platform_worker/main.py",
+      "sha256": "da13822793bf40555e2621f2219d7234ebac016920d66f0d9ae9dd5d900d7baf",
+      "size": 5176
+    },
+    {
+      "path": "apps/worker/src/audio_platform_worker/recovery.py",
+      "sha256": "c55542e9a2f1ba0269f2fea4b9e0324bb6b1c1699a2c78cf2f16c08a00713763",
+      "size": 3923
+    },
+    {
+      "path": "apps/worker/src/audio_platform_worker/tasks/__init__.py",
+      "sha256": "623596e7f6f2f3ff280b6be169669ab3dfea6abff1ddd0707b3ed08c45c891a8",
+      "size": 344
+    },
+    {
+      "path": "apps/worker/src/audio_platform_worker/tasks/analysis.py",
+      "sha256": "170e3f6b6b69266821f2458aad18b73fd4f15180d93505c77918d6090503f4aa",
+      "size": 440
+    },
+    {
+      "path": "apps/worker/src/audio_platform_worker/tasks/generation.py",
+      "sha256": "e46140ea2112738159571aa28977216b52320b5286ae21753127b641b8dd3b2f",
+      "size": 454
+    },
+    {
+      "path": "apps/worker/src/audio_platform_worker/tasks/harness_replay.py",
+      "sha256": "49746ec793f53bf5f12cd9d638f7f910665ccfd23e21d01c42b5589f3651f02f",
+      "size": 491
+    },
+    {
+      "path": "docs/CODEX-INTERNAL-APP-UPGRADE.md",
+      "sha256": "947d82c9e3cef13926868c443d7230802e2bca6c2b9ba5cd3dd65f4d28f10c27",
+      "size": 36072
+    },
+    {
+      "path": "docs/CURRENT_STATE.md",
+      "sha256": "a8cb0648e20a8b187550379f397cf5ac7cb89c4c12eb8d96c23a5c6ed8329568",
+      "size": 2682
+    },
+    {
+      "path": "docs/PLANS.md",
+      "sha256": "422a24bf84d8ee854b1a8e126b3e9b6631967c5eb27d3f35f23b9a1cc0cfe92a",
+      "size": 1641
+    },
+    {
+      "path": "docs/README.md",
+      "sha256": "72420c1bb7ffaf9195a85f33becb7230b64ff3cd3d50efe68883845184e541c6",
+      "size": 913
+    },
+    {
+      "path": "docs/architecture/ADR-INDEX.md",
+      "sha256": "0daac8be2b3f77a3c2b95db42e72629ac023ed1184139ffde4fc68800d95ecb6",
+      "size": 811
+    },
+    {
+      "path": "docs/architecture/AI-RUNTIME-BOUNDARY.md",
+      "sha256": "b8d5a33ca495f298abe911b5c6d47c140a3604384ea21d0238c5d98610d252bd",
+      "size": 938
+    },
+    {
+      "path": "docs/architecture/CURRENT-ARCHITECTURE.md",
+      "sha256": "538af87ecbcbaa719f5b1fae5695af2115f666036c8d8cb4a5902fe9f14713f4",
+      "size": 639
+    },
+    {
+      "path": "docs/architecture/DATA-EXECUTION-EVIDENCE.md",
+      "sha256": "da5250a71047065f2bb2559d863233dcaecb4610f616f1d278baaac836f009b0",
+      "size": 852
+    },
+    {
+      "path": "docs/architecture/DOMAIN-HARNESS.md",
+      "sha256": "9d413c58a0a9d8f30453890c5b6e17d2610309e020d3a8e15f7aa2b5ab6b04f9",
+      "size": 2435
+    },
+    {
+      "path": "docs/architecture/KNOWLEDGE-EVOLUTION.md",
+      "sha256": "c38e8507089e011f2e71f6909d9ff2c026834b60bfd03c5d582f290d93442375",
+      "size": 1101
+    },
+    {
+      "path": "docs/architecture/README.md",
+      "sha256": "45b8157b618b087b722a9c47ff6566678e37ac46524baf7f52c610da58b46833",
+      "size": 470
+    },
+    {
+      "path": "docs/architecture/V1.5-TARGET-ARCHITECTURE.md",
+      "sha256": "ce69e1176d89163ed2870b11223bdd70055e691a43005b2849a9850e79ccf3d5",
+      "size": 2884
+    },
+    {
+      "path": "docs/contracts/harness-contracts.md",
+      "sha256": "48262780135fe3d4553fb47f86d45f8d3bb7b21a07d2d3fcaef5a8384558f870",
+      "size": 9045
+    },
+    {
+      "path": "docs/design-docs/core-beliefs.md",
+      "sha256": "930b97f23b0ac9531ada119f6500b72a88209b6de2ada3837a87f7045e2bf393",
+      "size": 1513
+    },
+    {
+      "path": "docs/development/AGENT-WORKFLOW.md",
+      "sha256": "7f6764fddd6142591bc99dcd1781ae549c7f6d01c540319821bb976f359f8a17",
+      "size": 1058
+    },
+    {
+      "path": "docs/development/CLAUDE-CODE.md",
+      "sha256": "7388d3a8cb5bf9a6ef04c6ba2a1b39cf7709ca27c39a2274521eadb34b6ba756",
+      "size": 497
+    },
+    {
+      "path": "docs/development/DOCUMENTATION-POLICY.md",
+      "sha256": "595f619d5e1469b13ff6eac7d9bdc3f51205127348687cbf4d74a01d26caba3e",
+      "size": 1621
+    },
+    {
+      "path": "docs/development/GETTING-STARTED.md",
+      "sha256": "3e5d1935aad8a186850cebfa83d33c3b69a304e0c85b339f054d8b7b2dcf153f",
+      "size": 920
+    },
+    {
+      "path": "docs/development/LINE-ENDINGS.md",
+      "sha256": "598b8e0c046bd4b787e46775a1e928f32c98f680ec0ab0d859d25ca129a5ae9d",
+      "size": 1151
+    },
+    {
+      "path": "docs/development/REPOSITORY-MAP.md",
+      "sha256": "44c7b67b05cc68b64a3ed4c00594e3edf66252e6a4f67a7bf9a2567f72600970",
+      "size": 1485
+    },
+    {
+      "path": "docs/development/SOURCE-PACKAGE-POLICY.md",
+      "sha256": "2f6d35e0082929fb415bd620324ecc3fd391662ead94da5d3ed146427cb1de78",
+      "size": 1530
+    },
+    {
+      "path": "docs/development/TESTING-AND-GATES.md",
+      "sha256": "af5c39fc4033d1cc993c1ccc54415932ec19bc79c8f0db72e51904957f742377",
+      "size": 810
+    },
+    {
+      "path": "docs/evidence/internal-app/baseline.json",
+      "sha256": "4486490cd068edae1207aa141ce94f2ab2cc84e66388dee431289558b0eec516",
+      "size": 64193
+    },
+    {
+      "path": "docs/evidence/internal-app/current-api.json",
+      "sha256": "d27c246f2dea80d4d69102cc0b7ed3751f6b9d61e10e0a79af8d36299fa25ce7",
+      "size": 6108
+    },
+    {
+      "path": "docs/evidence/internal-app/current-execution-storage.json",
+      "sha256": "c339936d1742172fd1061d9b8c652cf274d9e2a7cbd552205efd21b4ad5e55d8",
+      "size": 7540
+    },
+    {
+      "path": "docs/evidence/internal-app/current-persistence.json",
+      "sha256": "26c0e2bca4095d57806840b2557f7dc9d0c916ca386a5dc77bd5719ff7ea562e",
+      "size": 4629
+    },
+    {
+      "path": "docs/evidence/internal-app/seaweedfs-capabilities.json",
+      "sha256": "3891b95a218925af4a681eb2700577008bf86f9ec4f664322d7d7f04f74571ab",
+      "size": 2243
+    },
+    {
+      "path": "docs/exec-plans/AGENTS.md",
+      "sha256": "1e7b19abb02b151ee87f0a802bd7700fa063bc0e25bef64d09a5a92ddc6df15d",
+      "size": 536
+    },
+    {
+      "path": "docs/exec-plans/active/0001-phase0-real-evals.md",
+      "sha256": "157dd19cf920c9e5cb662308d79642d282ff5a30f1a35412275663bfeec093d7",
+      "size": 8229
+    },
+    {
+      "path": "docs/exec-plans/active/0002-phase2-3-technical-debt.md",
+      "sha256": "35634a899ce0e566e8942081e0de8b63c5fffd9263f412a763b43c3b67754821",
+      "size": 5797
+    },
+    {
+      "path": "docs/exec-plans/active/0003-internal-app-gates.toml",
+      "sha256": "027b7a729384ce30144b41e39974b7c8eef0d6dc47b6a0ef86fa8a52852d0f13",
+      "size": 6293
+    },
+    {
+      "path": "docs/exec-plans/active/0003-internal-app-luna-work-packages.md",
+      "sha256": "97e0360c8e93e12a49913bf7be8feee9b20a2885ef86cf0e8b008f22c984acbd",
+      "size": 89109
+    },
+    {
+      "path": "docs/exec-plans/active/1500-v1.5-domain-harness.md",
+      "sha256": "008ccb63ec10d19ff8cd18bfde1722ac37e69e050011628d4140aab88e95e3e2",
+      "size": 2568
+    },
+    {
+      "path": "docs/exec-plans/active/README.md",
+      "sha256": "be471ee7d63af1939b2a47685d7b4875ab63d5e823dc69d43e37cad2dd479a73",
+      "size": 713
+    },
+    {
+      "path": "docs/exec-plans/tech-debt.md",
+      "sha256": "25bfa44d7a242e15ae00788b8b84268d4f0ea298c972e440a81f17489756ae3e",
+      "size": 1555
+    },
+    {
+      "path": "docs/implementation/v1.5/00_L2_ARCHITECTURE_EVIDENCE.md",
+      "sha256": "5866bd7c00086e464f58dbc7006c5e118fb5e1f254e581596e06b92f7d1a6a9e",
+      "size": 9526
+    },
+    {
+      "path": "docs/implementation/v1.5/01_ARCHITECTURE_DECISIONS.md",
+      "sha256": "2f48f9f00f4dfb5d6912a03e28d8f4912db72140c5223a6c828b5804b70a92a1",
+      "size": 1444
+    },
+    {
+      "path": "docs/implementation/v1.5/02_TARGET_MONOREPO_LAYOUT.md",
+      "sha256": "75dcc19d01f704d917e981ff589574f678f62fb53072a58451a36c593b6be024",
+      "size": 1258
+    },
+    {
+      "path": "docs/implementation/v1.5/03_TASK_DAG.md",
+      "sha256": "d9d56b81da8caa2bc701a9a3f1935394008dc338b471e12088b993ec3575ffbe",
+      "size": 1437
+    },
+    {
+      "path": "docs/implementation/v1.5/04_EXECUTION_RULES.md",
+      "sha256": "736450bc0d420a7ec758cd360138ee11857a288af68a10d13e4611655edcbad3",
+      "size": 656
+    },
+    {
+      "path": "docs/implementation/v1.5/05_RELEASE_GATES.md",
+      "sha256": "c4c56cea0eac2a591ff1939f04b69fc8a2cfd995e13dffafbd2ff15854e8f5db",
+      "size": 1123
+    },
+    {
+      "path": "docs/implementation/v1.5/06_L2_REFERENCE_INDEX.md",
+      "sha256": "5b4155860307aed2fd5522671a58b1d60756b9cd33cbfdeb1d356a4a481d7449",
+      "size": 1683
+    },
+    {
+      "path": "docs/implementation/v1.5/07_L3_REFERENCE_CATALOG.md",
+      "sha256": "5c8f9d0928c5640ef90f19400ed8411f44ea4f4760d7e0c5a19a5921bc86635c",
+      "size": 14555
+    },
+    {
+      "path": "docs/implementation/v1.5/08_L3_REFERENCE_USAGE_POLICY.md",
+      "sha256": "f3fb0c3154a5fd1b015b6cc6dc6791e4fcb392b11e330a5452bd22ba9a4bb69b",
+      "size": 1435
+    },
+    {
+      "path": "docs/implementation/v1.5/09_OPTIONAL_REFERENCE_FETCH_PLAN.md",
+      "sha256": "d60bd26545d90e92ed0b389cd518b752c0afc5b01df9c01ee1d639b28cc545ba",
+      "size": 3425
+    },
+    {
+      "path": "docs/implementation/v1.5/BASELINE.md",
+      "sha256": "3ad51028efb1f146eba5180d24ddb22e1d0b79a094ba188de742160dce7f319b",
+      "size": 6159
+    },
+    {
+      "path": "docs/implementation/v1.5/README.md",
+      "sha256": "56f9f25dbb4d3ab468c4014fa9881f02a7d24fe28f4005a00e3dbfc73f818a39",
+      "size": 2455
+    },
+    {
+      "path": "docs/implementation/v1.5/SOURCE_CODE_AUDIT_2026-09-12.md",
+      "sha256": "2d986a422a3df76ef50171692f5bd2f7fa0e53a250d42ae334c318adadc570b5",
+      "size": 4800
+    },
+    {
+      "path": "docs/implementation/v1.5/STATUS.md",
+      "sha256": "e8cea8ec366fa92439df6c36fd8ebb83b7827bfcc00d31be552ec702ef5d87fa",
+      "size": 8562
+    },
+    {
+      "path": "docs/implementation/v1.5/l3_task_reference_matrix.csv",
+      "sha256": "b96cfec93f55ba38949b89d9e8e7df94e9ee6e04ee5cb647a250270da21052df",
+      "size": 3048
+    },
+    {
+      "path": "docs/implementation/v1.5/l3_task_reference_matrix.json",
+      "sha256": "c07cca7fd1f90960781f8a80fea20494c1fa08c3a805c362465bedf8e5a0d239",
+      "size": 9728
+    },
+    {
+      "path": "docs/implementation/v1.5/task_registry.json",
+      "sha256": "f40ec612b1477739a6c5995cb20e58a44616d1838334ac9a108b1d83abfae67b",
+      "size": 10884
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P0/P0-00_Baseline_Freeze_Task_Guard.md",
+      "sha256": "8686797b764153aadd390aee584325fb3e96eb3b7a56c64852d21bf9a3d8355e",
+      "size": 3610
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P0/P0-01_v1_4_1_Release_Documentation_Closure.md",
+      "sha256": "8edfda139aa6f6387e5a3d163c70e3e455c4997bbc8b3baa8df8b9218b4f70c8",
+      "size": 4020
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P0/P0-02_Freeze_Domain_Harness_Contracts.md",
+      "sha256": "694b7e91fe98fd8cadd1fca4f094bab7c3c54ff66a29393964691df42313bce4",
+      "size": 4183
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P0/P0-03_Harness_Persistence_UoW_Scoped_Repositories.md",
+      "sha256": "41b1361dbb11b2324273b5fe986fb5b8c1f239c13860c019126852800f7fb4a0",
+      "size": 4163
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P0/P0-04_Harness_Compiler_Progressive_Resolver.md",
+      "sha256": "ce5c90e3fe3b94d3a440c21bd59bb8614f18618bc75947bfa7fcb03d104f4284",
+      "size": 3559
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P0/P0-05_Harness_Alias_Resolution_Snapshot_Pinning.md",
+      "sha256": "4bc1e75f7100e477a08bb3533fb9cfb348cb4d03e25108d328ee3a30f9efe439",
+      "size": 3896
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P0/P0-06_Deterministic_Rule_Evaluator.md",
+      "sha256": "06adc08071118869041cae6ac046ac13827caa3e6e971557ea768c19560bb289",
+      "size": 3430
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P0/P0-07_Structured_Form_Backend_Runtime.md",
+      "sha256": "7a82eac8c616bf11417780f49f2c25f6cbe1de6218745c9c6d90cc092a29046b",
+      "size": 3563
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P0/P0-08_AI_Runtime_Port_Fake_Adapter.md",
+      "sha256": "2233c7a2db02e461352b5c2e3bf59a6f3976980cfd97fdbb996e747027cc7386",
+      "size": 3547
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P0/P0-09_Harness_Application_API_Read_Models.md",
+      "sha256": "d71d30937e7f511e4451e4def8b348756f5a6faa87eb7f1bd1f9d7c7cb78e0db",
+      "size": 3848
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P0/P0-10_Deterministic_React_Form_Renderer.md",
+      "sha256": "b924de01561a42624527c34827a24d60a100b317297b1c364c4bd7a1aabd250b",
+      "size": 4762
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P0/P0-11_Harness_Workbench_Minimal_UI.md",
+      "sha256": "9850d3f4a56acaa8fd6e7752c427aa66971b10d13f521ec857b468139b96be6f",
+      "size": 3596
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P0/P0-12_Seed_Harness_Source_Inspection.md",
+      "sha256": "1b0207ed29a84070cd77fb4ff3332b88277b6304b7f75c0c04025c5015ce1a8a",
+      "size": 3368
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P0/P0-13_Seed_Harness_Delivery_QC.md",
+      "sha256": "55b0096f03c3fbfa94dcae511724bf8ee84c37bc769c3a67a5b539870db44057",
+      "size": 4160
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P0/P0-14_Harness_Replay_Foundation.md",
+      "sha256": "6ed84811a53b0c89c26b04e5e702165d8c3dcc5b1408e891d454e1e25845c011",
+      "size": 4056
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P0/P0-15_P0_Integration_Benchmark_Architecture_Gate.md",
+      "sha256": "2bbec4fa24071cb1fbe61b0eba233e5c7b562ab140618af0eebeae4365c2aac3",
+      "size": 7542
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P1/P1-01_AudioOperation_Aggregate_Context_Builder.md",
+      "sha256": "83fe052a0b5fd74ae2e59d4c1da78bd596e7bafb590c3feb5d7fb8645e818e68",
+      "size": 3268
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P1/P1-02_Harness_driven_Planner_Executor.md",
+      "sha256": "2e700578092ad06e20c39c481a9ea9026604b0d8259036c3a2f5abfd5924ad59",
+      "size": 3295
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P1/P1-03_DecisionPacket_Explainability_Evidence_Integration.md",
+      "sha256": "6bda0497bfd57f049cb94e7a1c1787a00ed1e844ef950b022c095fa94d05718e",
+      "size": 3526
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P1/P1-04_Professional_Harness_Vocal_Processing.md",
+      "sha256": "b2d263187200b62834bd5e6918d981cfe3133362d554a6bea1fec6dd055eb2f6",
+      "size": 2873
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P1/P1-05_Professional_Harness_Mix_Diagnosis.md",
+      "sha256": "d89be502af9d0359c77245825f6a3bef4f111f2566e2254aa07efec34fbf908e",
+      "size": 2755
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P1/P1-06_Professional_Harness_Mixing.md",
+      "sha256": "dc8d5ca6b9806a3c39273e899eee8384608501e4fb19e3e2f469a43c42ecbc6a",
+      "size": 2857
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P1/P1-07_Professional_Harness_Mastering.md",
+      "sha256": "c0e201c21cb9f2d43aaec568115d8295887c503738eeacd544f2fcfc12e41399",
+      "size": 3652
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P1/P1-08_Professional_Harness_Audio_Repair.md",
+      "sha256": "474c49a73039a603647d21cc522d74b43953b6f54569a2afd3eadf8127e2dafa",
+      "size": 2726
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P1/P1-09_Goal_first_Production_Workbench_A_B_UX.md",
+      "sha256": "bfe7ac1f08933c199a2e176040294829ea67625447d54bba63698a3e69c680c8",
+      "size": 3332
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P1/P1-10_Compatibility_Strangler_Cleanup.md",
+      "sha256": "97716c6d0a9d4f659f88c4beecb1d4819cbaddf09967c077a8738bc10ee7bcc3",
+      "size": 3191
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P1/P1-11_Professional_Harness_Benchmark_Gate.md",
+      "sha256": "ef5be24d5469c4be80489d2df7b20324c11c5e94eacd1df23ee0eb0f09bdbd91",
+      "size": 3236
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P2/P2-01_Rule_Lifecycle_Promotion_Guards.md",
+      "sha256": "280cffdf372dfb339cc321c966033426e146d66c69836026b0e465ef832958eb",
+      "size": 3601
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P2/P2-02_Rule_Harness_Impact_Replay.md",
+      "sha256": "e6577fc09faf5e68437edb24abc2891476f88fc56712dbb6ee0524acd068964b",
+      "size": 2961
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P2/P2-03_Shadow_Evaluation.md",
+      "sha256": "1b418a24c95a5c1d34291f74b0ee753ac81743373ee18bc1790ace5bbc750cc8",
+      "size": 2943
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P2/P2-04_Rule_Review_Workbench.md",
+      "sha256": "70b89dd9b20da4c25cf75ca231341578a79e75386fd912aea494cac4b27770a1",
+      "size": 3049
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P2/P2-05_Cairn_Knowledge_Port_KnowledgeBinding.md",
+      "sha256": "47944f6b15757609830131953905ba3df4fc9637d3ec8060f9cb34ca4462785d",
+      "size": 3265
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P2/P2-06_dx_service_Reasoning_Port_HarnessProposal.md",
+      "sha256": "3a037b4cfb873acfeb1bd55dd94309d45b035d26427fbba248288b9fead62b5e",
+      "size": 2986
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P2/P2-07_Knowledge_Sync_Reasoning_Durable_Jobs.md",
+      "sha256": "9f73057ae3c2f402f0550e256784e1095866bf7d1700b5aa07c53421cd2344d0",
+      "size": 2918
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P2/P2-08_Harness_Proposal_Validation_Replay_Promotion.md",
+      "sha256": "a9ad93c32ad826c60d3e102ec7f6980f14ea03293e2f499b3699e5138dc37cae",
+      "size": 3320
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P2/P2-09_Evolution_Provenance_Audit_Chain.md",
+      "sha256": "aa6df709de3e198368c7ab29d671d1c53f058787d5dad81312239f2d6c088c3d",
+      "size": 3266
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P2/P2-10_Knowledge_Evolution_E2E.md",
+      "sha256": "a649cb0defe6e17004ef4df5791a4b55c41334ed6ed00051efe4d36e2d10b5c9",
+      "size": 3145
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P2/P2-11_P2_Final_Release_Validation.md",
+      "sha256": "cc6c3de724ec1200b47f2064b3dac1db026b980ce24f98d44731d26b2d7857fc",
+      "size": 2689
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P3/P3-00_Creative_Harness_Readiness_Gate.md",
+      "sha256": "b283f515b7a28043aa91f126fd3e64d3ad5698147b7e6de7bf50c835ef7d8543",
+      "size": 2636
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P3/P3-01_Creative_Semantics_Contracts.md",
+      "sha256": "e4ea80362a9daaf4f622dd7490fa6b67a9424fb9b8fdca02ba83933572aa62f5",
+      "size": 2890
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P3/P3-02_Arrangement_Harness.md",
+      "sha256": "af596b8c3cb5d4ccf58873d59b74fbbc3f5fe1c2e7eecfc6f941b97825a36007",
+      "size": 2694
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P3/P3-03_Composition_Harness.md",
+      "sha256": "b87f6f4fbfbc4259f62e59a73bee298883444fe49e526eba219346216637487d",
+      "size": 2699
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P3/P3-04_Sound_Design_Harness.md",
+      "sha256": "5df8cb2906549e8ae8c78a843c21afa2b7b3107eed69d9d1c52e1f2e88420b79",
+      "size": 2670
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P3/P3-05_Creative_Structured_Interaction_UI.md",
+      "sha256": "14b7919752a228fe14c124efb08b8cfa07ccbe89b11d8a92efebb21d7b33da46",
+      "size": 3136
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P3/P3-06_Anti_homogenization_Creative_Exception_Regression.md",
+      "sha256": "6e57d302d9f307bc7f995e1063488b646d1961ae6a44b8ae2948eb0ee4f296c3",
+      "size": 2970
+    },
+    {
+      "path": "docs/implementation/v1.5/tasks/P3/P3-07_v1_5_Final_Closeout.md",
+      "sha256": "0f84062790e90ce66a8b34fb89c815adadbed3bff6b1b2ff0c945b579f3a245d",
+      "size": 2693
+    },
+    {
+      "path": "docs/implementation/v1.6/BASELINE.md",
+      "sha256": "794d2a3e6c4543d8a907e9d2db9ba0f5ad2fd5f0c0b7523d4f4434f1810377b6",
+      "size": 1083
+    },
+    {
+      "path": "docs/implementation/v1.6/LIBRARY_SUPPORT_MATRIX.md",
+      "sha256": "e5474853fac515b03963b3359a62272fa9959c65dc29d495fc9b9ab9e667350a",
+      "size": 1893
+    },
+    {
+      "path": "docs/implementation/v1.6/LOCAL_TASK_PACK.md",
+      "sha256": "83513c025780e7c1f20c8eea552837eb328925c2f28c9cb9957c1ca458b47da9",
+      "size": 4846
+    },
+    {
+      "path": "docs/implementation/v1.6/README.md",
+      "sha256": "bcddd4f117f0f24cdac3aa36a17e9b2e0fa10ab0f8c696db8736f04f55ae659d",
+      "size": 479
+    },
+    {
+      "path": "docs/implementation/v1.6/STATUS.md",
+      "sha256": "caededcf58f1f5a5b52a12fede83f36bc7a163ec5575800cad90afe1dca39878",
+      "size": 1241
+    },
+    {
+      "path": "docs/implementation/v1.6/VALIDATION_REPORT_2026-09-12.md",
+      "sha256": "f126c2bec7208242ff9a705ee5f317ba24fc3c63d58446d06c056a3c32ae7d72",
+      "size": 1166
+    },
+    {
+      "path": "docs/implementation/v1.6/tasks/P0/P0-CLOSEOUT.md",
+      "sha256": "bdfb3acd000eea7e1742edd267c26cab818cfe6cb3e07522cf09a2386c4b38bc",
+      "size": 236
+    },
+    {
+      "path": "docs/implementation/v1.6/tasks/P1/P1-CLOSEOUT.md",
+      "sha256": "07be6431a3208a7fcf0446f6daf4ae224128716294cfa8ed9fd78f760893c1ec",
+      "size": 262
+    },
+    {
+      "path": "docs/implementation/v1.6/tasks/P2/P2-CLOSEOUT.md",
+      "sha256": "6942d04b299cf5bae2006b7e04ba7f8763c6ab21ad58938dce0083690c1df8c9",
+      "size": 252
+    },
+    {
+      "path": "docs/implementation/v1.6/tasks/P3/P3-CLOSEOUT.md",
+      "sha256": "4df870de327935dc97f7868cf2cf72b2056343908c453585681e2a4eefb8380f",
+      "size": 246
+    },
+    {
+      "path": "docs/operations/CONFIGURATION.md",
+      "sha256": "9eebb951245e5eaac4043555229b0ef251b356b4bf1fddcd94193adb32b386ed",
+      "size": 969
+    },
+    {
+      "path": "docs/operations/STORAGE-AND-JOBS.md",
+      "sha256": "a633a9880e95a4237b0209cedd58a7d978997b543a27a96cc6ff640fee7e4377",
+      "size": 1000
+    },
+    {
+      "path": "docs/product/CAPABILITY-MATRIX.md",
+      "sha256": "1e987f6da1814954dbcdd4a73490f381b00b3cff206e483b42693646a81cd7f2",
+      "size": 1129
+    },
+    {
+      "path": "docs/product/PRD-v1.5.0.md",
+      "sha256": "52c90a20dda0ca7938d617ae23dc09bf2c2d8d6d8e0eba7e3e016346359b8fc8",
+      "size": 43038
+    },
+    {
+      "path": "docs/product/PRD-v1.6.0.md",
+      "sha256": "c8f73b264b3f15fa0096b8117498168f21ee877baed9f95ea376eafc210145a7",
+      "size": 11647
+    },
+    {
+      "path": "docs/product/ROADMAP.md",
+      "sha256": "7d86b03562fa34fc5c4e6b2697265be141332d30b5976dd7da7239c7baa56e06",
+      "size": 780
+    },
+    {
+      "path": "docs/product/SCOPE-AND-NON-GOALS.md",
+      "sha256": "9ae4e42553d37c22015f24d9da65bc27b94317bfd96d13c24a53ec9602ae2779",
+      "size": 1456
+    },
+    {
+      "path": "docs/product-specs/internal-app/CONTRACT-SCHEMA.md",
+      "sha256": "7313fcb20504693698b1d768f7b012d62da33440648b7b8235df452f4644da4b",
+      "size": 8578
+    },
+    {
+      "path": "docs/product-specs/internal-app/access-contract.md",
+      "sha256": "0ad8548a6f81abe9bd07d2f4f026f59817d945c47d640446cd5c570be9f97596",
+      "size": 6122
+    },
+    {
+      "path": "docs/product-specs/internal-app/api-web-contract.md",
+      "sha256": "157c0466337ce16377e6281e5d40d400488d991032e13bfb93403b00a4396b49",
+      "size": 14133
+    },
+    {
+      "path": "docs/product-specs/internal-app/data-contract.md",
+      "sha256": "cf508a0b32a51a3a9c8ab9cc0a7cb55ef5c02f831a027db0fac8a477931b3a65",
+      "size": 18236
+    },
+    {
+      "path": "docs/product-specs/internal-app/job-contract.md",
+      "sha256": "aaf523883663583e2514ae9f2cbce0174377cf967c07a36166906dce8bd4770c",
+      "size": 5590
+    },
+    {
+      "path": "docs/product-specs/internal-app/object-storage-contract.md",
+      "sha256": "8e716f46595ed8fa8fea5eaab3ff5bf0968c78e17184ae424ee1e779a709d20e",
+      "size": 7609
+    },
+    {
+      "path": "docs/product-specs/internal-app/operations-contract.md",
+      "sha256": "c2c4b54118d1f7ca19eac9c5be1251660ecc65e18db564817296734521132f32",
+      "size": 8659
+    },
+    {
+      "path": "docs/product-specs/internal-app/runtime-contract.md",
+      "sha256": "da22fdcd4d2dbc95d9995a69d860f5a6c57bb54b32247e48a6d1d0adfaf4ffc3",
+      "size": 8508
+    },
+    {
+      "path": "docs/product-specs/internal-app/scope-contract.md",
+      "sha256": "e1cd545f1bb003d96c31802a28ff6570fb27ccdd9efd1596fc84d69020264e54",
+      "size": 5286
+    },
+    {
+      "path": "docs/product-specs/phase-boundaries.md",
+      "sha256": "b76ad0db92f689b229553e53a3ac09748eede07e19fd5152595ac5af7b86070b",
+      "size": 2015
+    },
+    {
+      "path": "docs/runbooks/internal-app-deploy.md",
+      "sha256": "e4a84c78a2dad5cb8820cfc2e3ca3f6f019feca294853598675ac562d0185146",
+      "size": 4710
+    },
+    {
+      "path": "docs/runbooks/internal-app-rollback.md",
+      "sha256": "ec5607c30aac8caf4918ac26cdca8343b006a6fdc4852f0d70421526436e9b4e",
+      "size": 2916
+    },
+    {
+      "path": "docs/validation/CURRENT-BLOCKERS.md",
+      "sha256": "64afb4ef5726f513be82665cb37fdd0f7aead1eebcb57c692f7185d0ab3e2b04",
+      "size": 1418
+    },
+    {
+      "path": "docs/validation/EVAL-EVIDENCE.md",
+      "sha256": "cc11c29c4f0a7b6a673364620afe85ca5ce731ce1472637ad10f0a0e80c5ed57",
+      "size": 811
+    },
+    {
+      "path": "docs/validation/HIDDEN-VALIDATION-POLICY.md",
+      "sha256": "3e4fcd494bc5410d83dda0a1bc004dc71bf8e4295306c52d478fb2a39bdeb377",
+      "size": 821
+    },
+    {
+      "path": "docs/validation/RELEASE-GATES.md",
+      "sha256": "e92866ad6e22b2de10a63516745786854106f3af3e6231bf6f6011ff96020d8d",
+      "size": 1575
+    },
+    {
+      "path": "eval/burmese-music/AGENTS.md",
+      "sha256": "67f48cf585331fe614b5fa50b662e8e3d513c071dc0751d949503fdc248673b1",
+      "size": 344
+    },
+    {
+      "path": "eval/burmese-music/manifests/README.md",
+      "sha256": "67daa90d50c85060de15de82e21a11d3d26afa8ef9d00be8cc3cd196c9948602",
+      "size": 1216
+    },
+    {
+      "path": "eval/burmese-music/protocols/README.md",
+      "sha256": "18348932103550363a0ae6f24134c1d858729fe85881438c4e69f7c812edabab",
+      "size": 1319
+    },
+    {
+      "path": "eval/harness/baselines/audio-source-inspection-seed.replay.json",
+      "sha256": "ddea6f56f343e5e6477f3a02c34d518867eb069acae4b90f24be44090cd793e9",
+      "size": 4539
+    },
+    {
+      "path": "eval/harness/benchmark/run_benchmark.py",
+      "sha256": "3e4eee07de84bec288de7af570548354263c808de8587b157a09141ebc001608",
+      "size": 14229
+    },
+    {
+      "path": "eval/harness/cases/audio-source-inspection-seed.json",
+      "sha256": "1803075450519c209a41bcefa7b497f451cd6b227569fcb8132e78024da10cd0",
+      "size": 1108
+    },
+    {
+      "path": "eval/harness/reports/README.md",
+      "sha256": "9b63445852bf79b41e146febb4b868522820040cf204dfca67e3e54688d68d86",
+      "size": 324
+    },
+    {
+      "path": "infra/AGENTS.md",
+      "sha256": "37f3c742a0f264f71955548831866209fc78dfbb8c7bcc9c2280834bef1a9ef5",
+      "size": 256
+    },
+    {
+      "path": "infra/README.md",
+      "sha256": "2b417ed6be7e7ee41b6940c930931ceb11e1474a647c022ef2f37e8af3d0a8c4",
+      "size": 580
+    },
+    {
+      "path": "infra/compose.yaml",
+      "sha256": "eab8439103bb4127e79a5a1f28eab26f11f4fcb21346b8bd61ac8aa8a3c28322",
+      "size": 693
+    },
+    {
+      "path": "infra/postgres/001_phase2_foundation.sql",
+      "sha256": "2a45768afa3fdc1095a2c9337c3d34e6f0af586b4f35aa4d37d1d2d1879b07c8",
+      "size": 9449
+    },
+    {
+      "path": "infra/postgres/alembic/ddl.py",
+      "sha256": "8e29739dd93c497c2e1e8eb92dd63d024cd08780e31d5affc8c47a3c790346b2",
+      "size": 13832
+    },
+    {
+      "path": "infra/postgres/alembic/env.py",
+      "sha256": "a75b650086589bc431f4c0b416b9d74145668e7070450e1930334c437f8b4909",
+      "size": 1518
+    },
+    {
+      "path": "infra/postgres/alembic/script.py.mako",
+      "sha256": "7850112170d031668a50c4b63cb2a2ac55f1665afefa52bb75eec272e43e8ebc",
+      "size": 555
+    },
+    {
+      "path": "infra/postgres/alembic/versions/0001_phase2_foundation_baseline.py",
+      "sha256": "f3e60e84ca265b6140f27a8d1edb5b0e01834d35b1ccb397807709247dbd0204",
+      "size": 1009
+    },
+    {
+      "path": "infra/postgres/alembic/versions/0002_operators.py",
+      "sha256": "c5408b587d94702123f248fc9b55dca7de7e3fa306d8cf900001cd1049964317",
+      "size": 478
+    },
+    {
+      "path": "infra/postgres/alembic/versions/0003_songs.py",
+      "sha256": "6cfc41cf678a9d2935ca9ab4c7bed5ddc3d386a5a1faf487c9ae05e7e266b40f",
+      "size": 257
+    },
+    {
+      "path": "infra/postgres/alembic/versions/0004_asset_version_graph.py",
+      "sha256": "97d9dcc70fef25547def8c65b7c7bd1b1f866a30077b6e4b357c4ed8351f13fe",
+      "size": 325
+    },
+    {
+      "path": "infra/postgres/alembic/versions/0005_transform_operations.py",
+      "sha256": "9c7614785635c5e0923c5a0366d88d3e64bae554ba66057a928f9de7695ec222",
+      "size": 333
+    },
+    {
+      "path": "infra/postgres/alembic/versions/0006_artifact_links.py",
+      "sha256": "da7c063a0065c923f25678a0aa1db01021e6bea89e5aaedf80c9347c4d34d379",
+      "size": 264
+    },
+    {
+      "path": "infra/postgres/alembic/versions/0007_jobs_audit.py",
+      "sha256": "7775c42de9d6d8423e388bb41a9ac23852b814b8a44a990787461d5c1070ddc4",
+      "size": 305
+    },
+    {
+      "path": "infra/postgres/alembic/versions/0008_eval_runs_evidence.py",
+      "sha256": "f6abd5c07b19f44e8f096c4efc5d426722181568dec61a8da7c08bab85ccac9d",
+      "size": 335
+    },
+    {
+      "path": "infra/postgres/alembic/versions/0009_eval_ratings.py",
+      "sha256": "e0360f087fb88a59dd88e2948d27171f2db6e33b1e205addf9c94fb7d18d5092",
+      "size": 285
+    },
+    {
+      "path": "infra/postgres/alembic/versions/0010_upload_sessions.py",
+      "sha256": "b448c3fa035367d6313d7a621aff16f2de1e0795314ecf90b49bd85d8a18bb44",
+      "size": 319
+    },
+    {
+      "path": "infra/postgres/alembic/versions/0011_qc_results.py",
+      "sha256": "5a0e67fa310748bb7cad2641f083ada998ff65c30215ac3539f54f71279b0ec2",
+      "size": 319
+    },
+    {
+      "path": "infra/postgres/alembic/versions/0012_performer_tasks.py",
+      "sha256": "ed4bb42e1a7f00aa85a2bdede7b948eee45a3eb665b3251bef52808bc2b73a3e",
+      "size": 326
+    },
+    {
+      "path": "infra/postgres/alembic/versions/0013_job_runtime_fields.py",
+      "sha256": "fe88bf88c4ac9bfeb8290276514c1a64412a15089c0c88fcbf316aa72d998c90",
+      "size": 1663
+    },
+    {
+      "path": "infra/postgres/alembic/versions/0014_upload_storage_fields.py",
+      "sha256": "30d6e18f0effcaacf812dd29aea1118391b12a1516f0bf917ec5f3683dbca302",
+      "size": 3888
+    },
+    {
+      "path": "infra/postgres/alembic/versions/0015_performance_orders.py",
+      "sha256": "8874739b4ff84e4d2fc78ee2c94187b3e6945ee10d6d58fe531502df18e73fcb",
+      "size": 319
+    },
+    {
+      "path": "infra/postgres/alembic/versions/0016_dispatch_lease_fields.py",
+      "sha256": "d1876a78fc623b3bdb1fda1da0d3755c6080cacb988fc23f389c7a65cea7512a",
+      "size": 1510
+    },
+    {
+      "path": "infra/postgres/alembic/versions/0017_integrity_constraints.py",
+      "sha256": "83258b9e363c6616f69d979962ffdb51bea5dc9b273f989161efec3febafe527",
+      "size": 6976
+    },
+    {
+      "path": "infra/postgres/alembic/versions/0018_read_path_indexes.py",
+      "sha256": "6ac44aa5862a79e5b3a75c102ae7e56795a10d366f598e1e6eb73c2e76b65ad0",
+      "size": 2897
+    },
+    {
+      "path": "infra/postgres/alembic/versions/0019_harness_registry.py",
+      "sha256": "32362fd65418efb2ca4c875948d46c613e16f2006c8205fdf514ed907afcfabd",
+      "size": 8490
+    },
+    {
+      "path": "infra/postgres/alembic/versions/0020_harness_alias_audit.py",
+      "sha256": "938a91864ca9c18f25e76ad3e6b70015a5988ce99114034de26edd463d0cab0e",
+      "size": 3028
+    },
+    {
+      "path": "infra/postgres/alembic/versions/0021_standalone_job_runtime.py",
+      "sha256": "6d52a4baa5a06c20fda1b6d39c0ee6c6a03abcb10f5897c3c41fd2a1c8c3948a",
+      "size": 2844
+    },
+    {
+      "path": "packages/adapters/AGENTS.md",
+      "sha256": "c5aa3074c9a690f85da08b519bd2159a965493736fda2203fdf77351e4b24b63",
+      "size": 437
+    },
+    {
+      "path": "packages/adapters/pyproject.toml",
+      "sha256": "f8f164fd8f7e2c23a525a526a3199d48574cce632f05c0ef67369f7587effa68",
+      "size": 185
+    },
+    {
+      "path": "packages/adapters/src/adapters/__init__.py",
+      "sha256": "3463f04baff0b751694308fb3eb1c01d680236add1f704f688967218d60b1eb6",
+      "size": 1163
+    },
+    {
+      "path": "packages/adapters/src/adapters/ai_runtime/__init__.py",
+      "sha256": "cab4589e128e7945bb69edb9972b978971a0082ee8c2c24ba154b5def8e26a02",
+      "size": 761
+    },
+    {
+      "path": "packages/adapters/src/adapters/ai_runtime/fake.py",
+      "sha256": "3e3d92acb4fbc744a675047d3c1731e91589c5b4f4118157a67aab90b4fa1284",
+      "size": 10037
+    },
+    {
+      "path": "packages/adapters/src/adapters/generation/__init__.py",
+      "sha256": "af618ac62068b0c9dfe59d245a18496fbf566558c7e5a5e5cd7c649de072f32d",
+      "size": 108
+    },
+    {
+      "path": "packages/adapters/src/adapters/generation/base.py",
+      "sha256": "0bede7a800291b5e6a5d50e5eb0bd558982747e1ed67dfecd4384ceba3375e8a",
+      "size": 4789
+    },
+    {
+      "path": "packages/adapters/src/adapters/generation/minimax.py",
+      "sha256": "bf8bd59272b3a2fa15cbf16bf67a5e7a4eafe7c5538a6750afe625df782651f3",
+      "size": 19122
+    },
+    {
+      "path": "packages/adapters/src/adapters/identity.py",
+      "sha256": "472030f5a4f96b43f7acb22b0d2a20141db1c761e23ec77c76b88b186cbe4b4a",
+      "size": 7772
+    },
+    {
+      "path": "packages/adapters/src/adapters/llm/__init__.py",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "size": 1
+    },
+    {
+      "path": "packages/adapters/src/adapters/llm/base.py",
+      "sha256": "6b8b9ccfabc5a2003a859439e860a749a81b4365cf7488639a28525cab4add31",
+      "size": 960
+    },
+    {
+      "path": "packages/adapters/src/adapters/quota.py",
+      "sha256": "03f9036030c7331f4f8595a2b5d1c61ce49806964a1dfc074a30e5c5a7a7eee9",
+      "size": 7895
+    },
+    {
+      "path": "packages/adapters/src/adapters/runtime/__init__.py",
+      "sha256": "77cd12b6f01ea0ab0734392c56bf6f2a4378a78dc1e0f53d9bee1a076cf47af9",
+      "size": 301
+    },
+    {
+      "path": "packages/adapters/src/adapters/runtime/health.py",
+      "sha256": "fd026aa39609144972b8b7a770bf87a008235bf79a548daf9418e81d975bab06",
+      "size": 4103
+    },
+    {
+      "path": "packages/adapters/src/adapters/runtime/settings.py",
+      "sha256": "142ac7135b0022947a7f0eda31a33d551b947da02fadf98962ee0017cb136ec2",
+      "size": 4791
+    },
+    {
+      "path": "packages/adapters/src/adapters/storage/__init__.py",
+      "sha256": "13e91b1ed1e73c051251ee67166d3851a9f8d6bc797486f0fca213ee9b147b46",
+      "size": 2504
+    },
+    {
+      "path": "packages/adapters/src/adapters/storage/base.py",
+      "sha256": "5dc672dca2feccdf447215f9497e50412f37180545035e98cc60c30f0438ab19",
+      "size": 6997
+    },
+    {
+      "path": "packages/adapters/src/adapters/storage/boto3_client.py",
+      "sha256": "07ea63e21f6222afbd351ec3f235b34ae21b1763efa606ae70bc6a62d8b38e5e",
+      "size": 2022
+    },
+    {
+      "path": "packages/adapters/src/adapters/storage/bucket_map.py",
+      "sha256": "38663684e020e4705a95dc1d25def436a79eac9fbb0ddefd958625bd74549f87",
+      "size": 6641
+    },
+    {
+      "path": "packages/adapters/src/adapters/storage/buckets.py",
+      "sha256": "f3c4a2942fa0f7ad7b2824f215c6ac03812bbec117004597b4557f2de8a232f9",
+      "size": 950
+    },
+    {
+      "path": "packages/adapters/src/adapters/storage/factory.py",
+      "sha256": "a400ba149d73f9d8f2dc235449705e914064322260d0c9b47db417e92237544e",
+      "size": 3149
+    },
+    {
+      "path": "packages/adapters/src/adapters/storage/filesystem.py",
+      "sha256": "4277e5722d7816a82f9ce1ac168af7560442513a2108e091723d2453405487db",
+      "size": 43290
+    },
+    {
+      "path": "packages/adapters/src/adapters/storage/keys.py",
+      "sha256": "465bd05333b1944605947f11410607a8db04656d4202466c6c37742daf6336e6",
+      "size": 1928
+    },
+    {
+      "path": "packages/adapters/src/adapters/storage/orphans.py",
+      "sha256": "e60f41f327210708946d51ffd647d8ab6f438367ee2adc92a158f133bf4292e9",
+      "size": 10525
+    },
+    {
+      "path": "packages/adapters/src/adapters/storage/policies.py",
+      "sha256": "141a49a1e6585983710133aa16406b822ebbc98f48ee5e679df3d9f8fb91bf72",
+      "size": 889
+    },
+    {
+      "path": "packages/adapters/src/adapters/storage/postgres.py",
+      "sha256": "fa00372ca8c32a788983d6e3ccd11e33cde552bf47c590ae855a1a3f7aa00912",
+      "size": 26268
+    },
+    {
+      "path": "packages/adapters/src/adapters/storage/s3.py",
+      "sha256": "9a5cae590f78c38bc5ab822df6ba90c5426c9e78ffd562388427a1803b174268",
+      "size": 37254
+    },
+    {
+      "path": "packages/adapters/src/adapters/tts/__init__.py",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "size": 1
+    },
+    {
+      "path": "packages/adapters/src/adapters/tts/base.py",
+      "sha256": "2965d9b656efca0d9a020350e3f9f9df3fc22fe9f8a03c26b96dc9ad8747b9e1",
+      "size": 1711
+    },
+    {
+      "path": "packages/adapters/src/adapters/workflows.py",
+      "sha256": "808a8469ccf66864bcb4fc3954b1ab8b7248a47e9287ff6c4938cfcc62e80817",
+      "size": 9072
+    },
+    {
+      "path": "packages/audio-harness/AGENTS.md",
+      "sha256": "0efee6024286b1dc4a089d284ca29e6a2a151826f48a6ec6dfc8363f0aec1bd9",
+      "size": 1339
+    },
+    {
+      "path": "packages/audio-harness/pyproject.toml",
+      "sha256": "a2a1a1175dd4d29517d51a519fa469e9865e6e4dacb456abe5675e5d54cb3669",
+      "size": 264
+    },
+    {
+      "path": "packages/audio-harness/src/audio_harness/__init__.py",
+      "sha256": "450c681e447ce443c018fca164a4dba3b79cabe866fd05955038fc6d831ade7b",
+      "size": 435
+    },
+    {
+      "path": "packages/audio-harness/src/audio_harness/ai_runtime.py",
+      "sha256": "caf51a8a6f1a86a64e5bf6b29d9badf6b429a265b20febe3640b91c7f9a348d6",
+      "size": 9514
+    },
+    {
+      "path": "packages/audio-harness/src/audio_harness/aliasing.py",
+      "sha256": "ce8b870d05f69b4678cf1e2b0c9905848ce265cfdfc9642649d69edf3279b445",
+      "size": 12208
+    },
+    {
+      "path": "packages/audio-harness/src/audio_harness/compiler.py",
+      "sha256": "77e2a0cffb54bcc33996d59899294bfd821ab3dbb90aae247e7d539c4da1498b",
+      "size": 15493
+    },
+    {
+      "path": "packages/audio-harness/src/audio_harness/contracts/__init__.py",
+      "sha256": "6bb0faebe630b8043879a01884536d4b3f30929026075bdbccb210258fbad8c9",
+      "size": 3723
+    },
+    {
+      "path": "packages/audio-harness/src/audio_harness/contracts/canonical.py",
+      "sha256": "a93cb1aa8d0a1f377e067b2a94559f9a63c33c1cd95dd27ad288d7f23064e945",
+      "size": 2946
+    },
+    {
+      "path": "packages/audio-harness/src/audio_harness/contracts/common.py",
+      "sha256": "b4c0d8bb87fe383d98a8252010ba7053ce8f0fd4e78aa40a229fc44400116e61",
+      "size": 2262
+    },
+    {
+      "path": "packages/audio-harness/src/audio_harness/contracts/errors.py",
+      "sha256": "47d01d7fb930e460ea5e865684c2322a322a698bd00ba91a28147053fcb9cf83",
+      "size": 1226
+    },
+    {
+      "path": "packages/audio-harness/src/audio_harness/contracts/evidence.py",
+      "sha256": "785e7a22993139b4fe8d344ad061dcb1eece49796aa9ea11f2b2035050450c7a",
+      "size": 3905
+    },
+    {
+      "path": "packages/audio-harness/src/audio_harness/contracts/formspec.py",
+      "sha256": "9e201f66c68250dbe2f444b8ff8dec9f2f26f72db5aa153b52206ca9e2f0a182",
+      "size": 8291
+    },
+    {
+      "path": "packages/audio-harness/src/audio_harness/contracts/payload.py",
+      "sha256": "f200e1504c3184af2c2922e8e85b307065ade55e8100478678bb5b413bd65aa2",
+      "size": 8713
+    },
+    {
+      "path": "packages/audio-harness/src/audio_harness/contracts/records.py",
+      "sha256": "f104cd36b5e5d3ad1e794d09cf9cf481fb0866c4344036ec85710c0c1f84d335",
+      "size": 15796
+    },
+    {
+      "path": "packages/audio-harness/src/audio_harness/contracts/rules_ast.py",
+      "sha256": "4bdd091fcb35cd55ca6d1ac840a93f8580c06c27e44424a63c5584f5ca176438",
+      "size": 8728
+    },
+    {
+      "path": "packages/audio-harness/src/audio_harness/contracts/schemas.py",
+      "sha256": "517c72ad145b34609d850513c447e62c18313ba463ed5ba5ff7fde677762e416",
+      "size": 5338
+    },
+    {
+      "path": "packages/audio-harness/src/audio_harness/contracts/vocabularies.py",
+      "sha256": "3aef8347268c7250c48520ad34a3bf5dc106c95601745122f121f1df55f914df",
+      "size": 6789
+    },
+    {
+      "path": "packages/audio-harness/src/audio_harness/persistence/__init__.py",
+      "sha256": "bef3bda27cd32b90b9594a91e94f30fecf452834c8552f306399edb8c9099779",
+      "size": 2150
+    },
+    {
+      "path": "packages/audio-harness/src/audio_harness/persistence/audit.py",
+      "sha256": "886ab7152b496739bb56015cd804421a7536c91797a24ede46857695d59a7534",
+      "size": 3203
+    },
+    {
+      "path": "packages/audio-harness/src/audio_harness/persistence/errors.py",
+      "sha256": "ad983899cc57277761197dbd007714c035eff98eeda904fce34addafd59ad10d",
+      "size": 2208
+    },
+    {
+      "path": "packages/audio-harness/src/audio_harness/persistence/memory.py",
+      "sha256": "d0d1f1d7552bbd6b06cb16835bad8d4e9bcc18d46618d9bf9435295aa2041946",
+      "size": 13353
+    },
+    {
+      "path": "packages/audio-harness/src/audio_harness/persistence/ports.py",
+      "sha256": "90aa3d1e81bedb7875b88f3922afcf42301598c8db8bed91e630770efd12bef7",
+      "size": 5667
+    },
+    {
+      "path": "packages/audio-harness/src/audio_harness/replay.py",
+      "sha256": "e1ebfc7a5ec047961b28cb7e678387a1bcfac91b2a491fe6b7664be0cca16347",
+      "size": 20426
+    },
+    {
+      "path": "packages/audio-harness/src/audio_harness/replay_job.py",
+      "sha256": "8d918f29959b683e458850b739ae5e15b4ea86b3e78b86029b43c776fcd7f2eb",
+      "size": 4205
+    },
+    {
+      "path": "packages/audio-harness/src/audio_harness/resolver.py",
+      "sha256": "44a6dbffad8a34c24135a37eefad6d0b4643c49c9bdd229972d4222258cb5080",
+      "size": 8112
+    },
+    {
+      "path": "packages/audio-harness/src/audio_harness/rules_eval.py",
+      "sha256": "36846b8948903cb24bec57118d71a391d3350cf469c09c0399376c85d8c73134",
+      "size": 27239
+    },
+    {
+      "path": "packages/audio-harness/src/audio_harness/seeds/__init__.py",
+      "sha256": "efb4a1a8a8d6823e3b69f5614da2010846c499a3aee9e780e91c96efdbeea774",
+      "size": 2155
+    },
+    {
+      "path": "packages/audio-harness/src/audio_harness/seeds/delivery_qc.py",
+      "sha256": "2b99f88ee996444f50f05193e416682114b00414405c88a71da6cc1181191acc",
+      "size": 52087
+    },
+    {
+      "path": "packages/audio-harness/src/audio_harness/seeds/source_inspection.py",
+      "sha256": "cd090dac5ba1ceb18915af0bbb3f943af9ee026565c4793d1992d01ede3e4228",
+      "size": 27938
+    },
+    {
+      "path": "packages/audio-harness/src/audio_harness/validation/__init__.py",
+      "sha256": "f80ded8cfdb6f8fbdde351ff0b7487bafe0cea8c3a43e864ecdbc8c382465a6f",
+      "size": 2497
+    },
+    {
+      "path": "packages/audio-harness/src/audio_harness/validation/errors.py",
+      "sha256": "c819636a207991370bdf6204e40f7401a2157f40b50a57488ba97eb42c6f7c80",
+      "size": 3005
+    },
+    {
+      "path": "packages/audio-harness/src/audio_harness/validation/formspec_validator.py",
+      "sha256": "c418bd5f7c7187174e4ab8451831d09c2b9c73c201323023dbfdc1337eab413b",
+      "size": 8367
+    },
+    {
+      "path": "packages/audio-harness/src/audio_harness/validation/guards.py",
+      "sha256": "80587fdc20e945cba5e2cd951d6e0fa4e197da68d8bbffa5199608d346850806",
+      "size": 5030
+    },
+    {
+      "path": "packages/audio-harness/src/audio_harness/validation/json_schema.py",
+      "sha256": "697161bc14200f083be543f2434c5a1e495cca8c5ac920f954ff4a84995dc9a8",
+      "size": 12194
+    },
+    {
+      "path": "packages/audio-harness/src/audio_harness/validation/planner.py",
+      "sha256": "9e634aa3df010c4813c49ee7b9a8522dccd372f31ff5aed732f9445df72a7405",
+      "size": 13480
+    },
+    {
+      "path": "packages/audio-harness/src/audio_harness/validation/submission.py",
+      "sha256": "2c8c1a9fbbb77fdf5d7a620ec6a40c5347076d58059e9a01ea84d6d7180df6f5",
+      "size": 7280
+    },
+    {
+      "path": "packages/audio-kernel/AGENTS.md",
+      "sha256": "4c6ec233ec19b598f5760d37d804ef4aa62ef427eb62b552bcc611b13b8334b6",
+      "size": 397
+    },
+    {
+      "path": "packages/audio-kernel/pyproject.toml",
+      "sha256": "0c9a670a7b3eb1791489a2a3324d06f7394420203b6a6b546506039795f89dff",
+      "size": 184
+    },
+    {
+      "path": "packages/audio-kernel/src/audio_kernel/__init__.py",
+      "sha256": "2c7d2ae15bcc128290924c242453c3df70112eddae60dd46b2c2de0aa484cdc9",
+      "size": 1941
+    },
+    {
+      "path": "packages/audio-kernel/src/audio_kernel/canonical.py",
+      "sha256": "e68be3c796a2627acc30a7b77158dfbf7f44a41cde0624fdc8b0616e60f7e708",
+      "size": 1181
+    },
+    {
+      "path": "packages/audio-kernel/src/audio_kernel/capabilities.py",
+      "sha256": "2e23eb867f6039466febf77b5415a5e2f3ba84265ba9a737d987bd0c5f943e9b",
+      "size": 7645
+    },
+    {
+      "path": "packages/audio-kernel/src/audio_kernel/estimators.py",
+      "sha256": "c7986aba447819610aed21545d9c0907eb5ee6f9849e398e531f6168012f03a0",
+      "size": 2395
+    },
+    {
+      "path": "packages/audio-kernel/src/audio_kernel/loudness.py",
+      "sha256": "f09293722b409218c2e5d002ee56316d6b39818064e670521d24ac0359a2e23f",
+      "size": 1146
+    },
+    {
+      "path": "packages/audio-kernel/src/audio_kernel/registry.py",
+      "sha256": "5a1164359d275ebb4fb1dde4c3bc1bd46e82ff207c7af2e1bac64ccba9b4ce0c",
+      "size": 5366
+    },
+    {
+      "path": "packages/audio-kernel/src/audio_kernel/separation.py",
+      "sha256": "6e225572d8f8cef4d2fb1d35e778cc16ea826a9a130953aca9126ff0dc5cf77a",
+      "size": 843
+    },
+    {
+      "path": "packages/audio-kernel/src/audio_kernel/timebase.py",
+      "sha256": "fdace274e2674ae61de752f7097c6669874ce8bf994a9c4f2321801e6e2737c6",
+      "size": 2607
+    },
+    {
+      "path": "packages/audio-production/AGENTS.md",
+      "sha256": "0b4c03790e39c88ab4469a857fed87e0604ae50e44b8ab695b26931b756cc791",
+      "size": 530
+    },
+    {
+      "path": "packages/audio-production/pyproject.toml",
+      "sha256": "3a3dc411b0f072b528d662637e1f34f14c77eec122b48a45fe1a519cdd7542e4",
+      "size": 219
+    },
+    {
+      "path": "packages/audio-production/src/audio_production/__init__.py",
+      "sha256": "8b86e9c4c946edd05a0a4af1e47fa508430b486cd91922e5e8097454e2ca6365",
+      "size": 1625
+    },
+    {
+      "path": "packages/audio-production/src/audio_production/benchmark.py",
+      "sha256": "2fca98d185317a6c4b61a6fd48875a8394176945f5edccb75f799c7a49aeaae9",
+      "size": 1940
+    },
+    {
+      "path": "packages/audio-production/src/audio_production/contracts.py",
+      "sha256": "aa4e63a922cc30edbcdb405c29802a1b775ae98521e51969af3330e080e91aad",
+      "size": 6700
+    },
+    {
+      "path": "packages/audio-production/src/audio_production/creative.py",
+      "sha256": "c6e4d914ab982a78b55e5bf89257c0a8c5dbc61cd8f36233afdb2f2ded2f7e1f",
+      "size": 2418
+    },
+    {
+      "path": "packages/audio-production/src/audio_production/decision.py",
+      "sha256": "1f2559c8ef6eb871f2b081c179db2ed55f1d51dd7a0b056e1655de374036cf19",
+      "size": 1283
+    },
+    {
+      "path": "packages/audio-production/src/audio_production/evolution.py",
+      "sha256": "8cc8527a2b0cb655a7adce136bc7ea2d830c563c3b4ef182205fcc6730ba0fd3",
+      "size": 2683
+    },
+    {
+      "path": "packages/audio-production/src/audio_production/executor.py",
+      "sha256": "4ca5797e1f1fff03d7e964a54d5284f0bbf3f6c7e84547606120899140d76df7",
+      "size": 2549
+    },
+    {
+      "path": "packages/audio-production/src/audio_production/planner.py",
+      "sha256": "f3b0a8b3426803c236d3b79fd0bbb8960bc2cc2e368b7a98264243e7f65c5a3a",
+      "size": 3986
+    },
+    {
+      "path": "packages/audio-production/src/audio_production/workflows.py",
+      "sha256": "72a3733bb33d30b06d7045c54847dee08c2f184d99e9a00d583e03937f073841",
+      "size": 3756
+    },
+    {
+      "path": "packages/audio-providers/AGENTS.md",
+      "sha256": "52795c6c2b824fe018adeabad7e8c371f964e2ab227fe5001ca1e679581d748d",
+      "size": 417
+    },
+    {
+      "path": "packages/audio-providers/pyproject.toml",
+      "sha256": "231d1c59c074ed9f88c9c8b0f38203ff7bd847230669c20860c12cf1cdb8b70d",
+      "size": 201
+    },
+    {
+      "path": "packages/audio-providers/src/audio_providers/__init__.py",
+      "sha256": "0db0d1707e832d2ff394c3b6c7fc1184d587afed9e07d3292e84570aa4142766",
+      "size": 667
+    },
+    {
+      "path": "packages/audio-providers/src/audio_providers/_util.py",
+      "sha256": "ee104fa86735e1f634f27fa2caa29aeca756f658f875877ea2cdb8a2b77e2d2b",
+      "size": 1035
+    },
+    {
+      "path": "packages/audio-providers/src/audio_providers/catalog.py",
+      "sha256": "2fd3ab9d68fbceb62f1e92658802c333db775b43c22bf1805a546570c47f3b2d",
+      "size": 1578
+    },
+    {
+      "path": "packages/audio-providers/src/audio_providers/ffmpeg.py",
+      "sha256": "b29a416e2de4700a9ac397f7c721ce82c1c646ea1f0a3753099bdf7de9792469",
+      "size": 14787
+    },
+    {
+      "path": "packages/audio-providers/src/audio_providers/models.py",
+      "sha256": "ba934b20766cd68de430d17e970ea2d3879487d50b00c0d085ce76ffa84a2538",
+      "size": 4449
+    },
+    {
+      "path": "packages/audio-providers/src/audio_providers/pedalboard.py",
+      "sha256": "dcf8c445a884266c4f060654bd3ae4a819ec0f4faf49b1671ec52643ac48c9ed",
+      "size": 4235
+    },
+    {
+      "path": "packages/audio-providers/src/audio_providers/repair.py",
+      "sha256": "dfca20d17674b021de99f2adeb6850ca9a7779e70daa4d147e154247bee203d6",
+      "size": 2930
+    },
+    {
+      "path": "packages/audio-providers/src/audio_providers/scientific.py",
+      "sha256": "fe5e8a8559c5863b9956f4b43a19ef913e8e25419b9aa8fa4b70d28d28dfe921",
+      "size": 13229
+    },
+    {
+      "path": "packages/audio-providers/src/audio_providers/torch_audio.py",
+      "sha256": "8ad2910a74cd107406451edec883df09c876b721b604b860293b287bd9f04b2c",
+      "size": 3037
+    },
+    {
+      "path": "packages/media-core/AGENTS.md",
+      "sha256": "ae1f2b63f443b0bde75a5b7dc129c72426ff1ca9589b8ccf93412eac43fe8d2b",
+      "size": 417
+    },
+    {
+      "path": "packages/media-core/pyproject.toml",
+      "sha256": "169ab7851497e318335037fe78a75633886172f2aa96352a1a3394ebd5fe1d1c",
+      "size": 168
+    },
+    {
+      "path": "packages/media-core/src/media_core/__init__.py",
+      "sha256": "a3ad4dca51155a5aca141ea296a41ca934af2cb08691ae7303d9ed243cea1ec6",
+      "size": 2536
+    },
+    {
+      "path": "packages/media-core/src/media_core/artifacts.py",
+      "sha256": "f91f34d9ceef58d351646842f5fa204a95e82d91a6a017a3b738e72ccbf9c980",
+      "size": 3339
+    },
+    {
+      "path": "packages/media-core/src/media_core/assets.py",
+      "sha256": "c005085966574dd9ed6e0fb2cc426c64374f91bb1745b8896e49f2987aebc252",
+      "size": 1926
+    },
+    {
+      "path": "packages/media-core/src/media_core/canonical_data.py",
+      "sha256": "75694a748f57b69787d9aaf501ddce3063cfdffe84fa4cb78028455ab1880fb1",
+      "size": 3121
+    },
+    {
+      "path": "packages/media-core/src/media_core/evidence.py",
+      "sha256": "49ddb7a1c332fa8f667d6136acd3c5ea7c9bf0e65074cc158153cce2260943c8",
+      "size": 8241
+    },
+    {
+      "path": "packages/media-core/src/media_core/freezing.py",
+      "sha256": "91013d7b0e61302f8923e899eb9da0509f19a658e2062ca57d07e5dd8e5d9011",
+      "size": 4040
+    },
+    {
+      "path": "packages/media-core/src/media_core/graph.py",
+      "sha256": "2a086b0b89a3091fd6b464403405c904356cb37bc68cab3cd6fda622d9b68090",
+      "size": 2867
+    },
+    {
+      "path": "packages/media-core/src/media_core/measurement.py",
+      "sha256": "bf533b19a6777f35060e8821089077fa525481e0c62ae55f4e163ab934d47300",
+      "size": 4031
+    },
+    {
+      "path": "packages/media-core/src/media_core/names.py",
+      "sha256": "05653d5ec4c0b1a1a9f50bae2effa806de081874a169c445487952884e34b19c",
+      "size": 1858
+    },
+    {
+      "path": "packages/media-core/src/media_core/operations.py",
+      "sha256": "20f650855cdd69b0b1b2db3ad383776aa5defee1bf41d1fd1ecafb354b6235a0",
+      "size": 1710
+    },
+    {
+      "path": "packages/media-core/src/media_core/provenance.py",
+      "sha256": "300cea8e39a9923676305170506dc5f903915311f9cd70258592067b03f98946",
+      "size": 1995
+    },
+    {
+      "path": "packages/media-core/src/media_core/references.py",
+      "sha256": "24ee7746ecea15fffaca54d53ca1614415068d3789f5976ae4db63c4c7fb7668",
+      "size": 2494
+    },
+    {
+      "path": "packages/media-core/src/media_core/timeline.py",
+      "sha256": "218baffe731fbd7ad36882d94c859153f0536cd349c1796e155649cc1915d6cd",
+      "size": 3757
+    },
+    {
+      "path": "packages/media-core/src/media_core/versions.py",
+      "sha256": "990c7de1c57b8f72f0588694a3af68edbadb6b9b59d7ba82c4077f002240108b",
+      "size": 1557
+    },
+    {
+      "path": "pyproject.toml",
+      "sha256": "ae49aa94315217b01e5cd0c5c65b1c7dc9a8e8def0c1ceb8be5e3e34bb2cd88f",
+      "size": 1902
+    },
+    {
+      "path": "scripts/__init__.py",
+      "sha256": "f0c6da756ec04212c3504fd8325547b64f5249fba1fa3a990c619e28407fb7b8",
+      "size": 55
+    },
+    {
+      "path": "scripts/audit_p0_architecture.py",
+      "sha256": "86ad28128ab0e5f8ca7ce1f3ee02eb139e69b3fd327b9ebd56cd3bc7f1b380e0",
+      "size": 13137
+    },
+    {
+      "path": "scripts/check_internal_app_gates.py",
+      "sha256": "e5c2cfaf9654d7871aff6389f4d2d0ce062c913c9c2a4895bf596644f1cf102b",
+      "size": 15205
+    },
+    {
+      "path": "scripts/check_internal_app_schema.py",
+      "sha256": "544a5130dde5be31dfcecfbafe2a57c09fccc1c71326b2a92957fda6e8324943",
+      "size": 12178
+    },
+    {
+      "path": "scripts/check_internal_app_write_state.py",
+      "sha256": "10db4e9a67993473e864f3fed0d196f222624e54a50e12b87637cb1d05cdaffa",
+      "size": 11242
+    },
+    {
+      "path": "scripts/check_ops_openapi.py",
+      "sha256": "bece7eebd72bdbbcc405a40a0442fccc5dc40b840291080e528577c354452339",
+      "size": 790
+    },
+    {
+      "path": "scripts/codex-check.sh",
+      "sha256": "8105c6cb0a45e54608c698320136c6236f2185cefb0df3663be099d4084b03bb",
+      "size": 857
+    },
+    {
+      "path": "scripts/codex-preflight.sh",
+      "sha256": "12d3e55003ae3818238a1805a33bafc022479dada30a7995f3bd313f3bc858fe",
+      "size": 579
+    },
+    {
+      "path": "scripts/collect_external_validation_evidence.sh",
+      "sha256": "9d0b6eaf35d020c62b00c17fe0aae08351a6ed5fdfa6b5995744f4164b1b6c14",
+      "size": 11449
+    },
+    {
+      "path": "scripts/collect_v16_local_evidence.sh",
+      "sha256": "ad5010ae0dd3e04b06b5d7b4e6f8757fca5335f93638a2f8a3596d8b07a0207b",
+      "size": 1980
+    },
+    {
+      "path": "scripts/ensure_seaweedfs_buckets.py",
+      "sha256": "9a392248a50ee16e0787d3207d7fcc24ae3da3b4c912d8d61e80e6593c251624",
+      "size": 2486
+    },
+    {
+      "path": "scripts/generate_ops_openapi.py",
+      "sha256": "ade75b3ccff8bef1bdb4d8e7e29a1986c00e3f3fbfad766986129f17d0cd988b",
+      "size": 1246
+    },
+    {
+      "path": "scripts/internal_app_backup_restore_drill.py",
+      "sha256": "e87b46d9a79fe4acb293d91ce02cee090e010585dc0d35474720b4042ae6c344",
+      "size": 8513
+    },
+    {
+      "path": "scripts/internal_app_infra_smoke.py",
+      "sha256": "443a14b204039dd3f79b2e359ab778a3affa213d03a356242fe7f350096cad81",
+      "size": 11273
+    },
+    {
+      "path": "scripts/internal_app_release_gate.py",
+      "sha256": "825840dda76ca6601b25160147ca482a837f8a1850d51c450182a72a732929de",
+      "size": 25958
+    },
+    {
+      "path": "scripts/inventory_music_library.py",
+      "sha256": "76fea6004ec03db9c7eef11ca19956e2b2e8e69ea8d239e2945cc22ed0dd741a",
+      "size": 6929
+    },
+    {
+      "path": "scripts/load_external_runtime_env.ps1",
+      "sha256": "7dbc0e400e9f8bc576facf93547606513f7bd05ea6f9a4882ce196d29483ce87",
+      "size": 5350
+    },
+    {
+      "path": "scripts/phase2-db-smoke.ps1",
+      "sha256": "aac2c82e026bf52660431070513f2b9cc808a45fec9bee311775f546cb182dea",
+      "size": 1523
+    },
+    {
+      "path": "scripts/phase2-postgres-adapter-smoke.py",
+      "sha256": "935784e6eca95d8963a2bfe56642593bc33c8738f25dea2e948d3b6494e13ced",
+      "size": 3911
+    },
+    {
+      "path": "scripts/qa_internal_app.py",
+      "sha256": "f834b2f801fdb655ec9ee4d098d7da577c759a8846bad8280994d073a679718d",
+      "size": 1760
+    },
+    {
+      "path": "scripts/rehearse_internal_app_rollback.py",
+      "sha256": "c8a65ad4795f30c91e6efe91da8535a075a765b28479e9f741e040031431840d",
+      "size": 4136
+    },
+    {
+      "path": "scripts/run_minimax_music_generation.py",
+      "sha256": "881fbc192f9c5ef41d267cafa9ebcf4826b12b87c915637f91d695c04c62cc20",
+      "size": 2508
+    },
+    {
+      "path": "scripts/seaweedfs_capability_probe.py",
+      "sha256": "826e53926c50888261a1a3102d13ee8b08c9bdc8999080ab140d6e8623dbd044",
+      "size": 16822
+    },
+    {
+      "path": "scripts/source_package.py",
+      "sha256": "896a828c7825f28148c58589a033bfcd544c37eef00cc6c4b9f0495db01abce8",
+      "size": 4878
+    },
+    {
+      "path": "scripts/start_internal_app.ps1",
+      "sha256": "f64f7f3b5d72810cd4f4ee4ff9c3e4323ff98f7281782f315ee375b6db4da4de",
+      "size": 1420
+    },
+    {
+      "path": "tests/AGENTS.md",
+      "sha256": "62b89e046900b279bc56e987547574d54b0437bf91ac3877795190d29ba15993",
+      "size": 376
+    },
+    {
+      "path": "tests/e2e/test_harness_p0_gate.py",
+      "sha256": "3767ff6fe56f488b1ef54a46a5cab16b26ea3fac39f499a5fd935e24f83b1c98",
+      "size": 27995
+    },
+    {
+      "path": "tests/e2e/test_internal_app_release_gate.py",
+      "sha256": "8a5eb122650bc7f9f2cb09454c3536df585451fd9bea99cfa1125ddc785ad2dc",
+      "size": 1880
+    },
+    {
+      "path": "tests/fixtures/eval-protocol-v1.json",
+      "sha256": "d83bca5dcc1a72dd31c5cdc1c8be6656cc1e5e94706b5aee12fd7140c29dfb14",
+      "size": 169
+    },
+    {
+      "path": "tests/internal_app/test_analysis_progress.py",
+      "sha256": "28f2e6961d98e511ccc01f488e4fddf479fb5f67f4b592c3717f64f5f0758fc4",
+      "size": 2571
+    },
+    {
+      "path": "tests/internal_app/test_application_errors.py",
+      "sha256": "2a688ca14677932226df50a83a9cc1cfaf7d5a1dd204cdae4a865b340d178c37",
+      "size": 5916
+    },
+    {
+      "path": "tests/internal_app/test_backup_restore_drill.py",
+      "sha256": "ec70e90d9d935a6dff56fcd73fbde94d3b85c88d6be393fa79be82d329d340b7",
+      "size": 959
+    },
+    {
+      "path": "tests/internal_app/test_baseline_evidence.py",
+      "sha256": "80ff08fc1508f33383dba42aec2a5d69a715b99e9e15e73cb945310ea6518ede",
+      "size": 3364
+    },
+    {
+      "path": "tests/internal_app/test_canonicalization.py",
+      "sha256": "5e7ebe4a4f48a89bed68bcf9dddc70e575d1f14f6a7115e2801b09e2655e2169",
+      "size": 4116
+    },
+    {
+      "path": "tests/internal_app/test_command_transactions.py",
+      "sha256": "3ae21afd7f3f50e48346f9a42e93a85abe16a8742e3641fac10c7e8534c03118",
+      "size": 3251
+    },
+    {
+      "path": "tests/internal_app/test_concurrent_unit_of_work.py",
+      "sha256": "f736e6ac0732f271ea973938115d82c9b0563f859c55efb35997227409b4b65f",
+      "size": 11233
+    },
+    {
+      "path": "tests/internal_app/test_current_api_evidence.py",
+      "sha256": "084bcd08b90fa902bb14a92537593c3e8ad1472cce6a8907613e1406cb09079b",
+      "size": 3095
+    },
+    {
+      "path": "tests/internal_app/test_current_execution_storage_evidence.py",
+      "sha256": "eb820354b75762891b40e2559e5e68134afb39fbb9c50b7d2ca9917f85bc7cec",
+      "size": 7084
+    },
+    {
+      "path": "tests/internal_app/test_current_persistence_evidence.py",
+      "sha256": "c2ff1a2eed0204e148f01c5114324700c3da6ebb4e9945ab40c8c040abd8575a",
+      "size": 3253
+    },
+    {
+      "path": "tests/internal_app/test_generation_worker_task.py",
+      "sha256": "2b7becbeedda01e44683163453d4392c8a2d02579bebd684a9d1c3c861ce587f",
+      "size": 2859
+    },
+    {
+      "path": "tests/internal_app/test_infra_smoke_guardrails.py",
+      "sha256": "9fef6ac5edb43b6bb2262fd4c83edbf6d02bce572aa25f13c7dd348f39c1412b",
+      "size": 3663
+    },
+    {
+      "path": "tests/internal_app/test_infra_smoke_make_target.py",
+      "sha256": "4ae262fd9e957413805b60cadbd4a981c1d3b4628951f18b00d40b147639d3be",
+      "size": 436
+    },
+    {
+      "path": "tests/internal_app/test_internal_app_architecture.py",
+      "sha256": "c039f22e262f8c12d6d01064eac771639d813ace011578e9294145c3fed83f9d",
+      "size": 8754
+    },
+    {
+      "path": "tests/internal_app/test_internal_app_gates.py",
+      "sha256": "fd0aaea29a317bfaceb1ad3308c0e572712ad815da4be346b1d593cd1ce949d7",
+      "size": 8483
+    },
+    {
+      "path": "tests/internal_app/test_internal_app_write_state.py",
+      "sha256": "d4011af12cc686908b24b857e3a4fef27a7bbd1a37b4349d7d3e4da3493fb0ef",
+      "size": 5764
+    },
+    {
+      "path": "tests/internal_app/test_job_claim_races.py",
+      "sha256": "3702d924c521f10853e5110287bc00b995abc9c285a3f0beb5f579d9225776a7",
+      "size": 2947
+    },
+    {
+      "path": "tests/internal_app/test_job_dispatcher.py",
+      "sha256": "82a734f63b215c59331febba2f584f28fbb803e9acb47a5d0754b18df0ff1973",
+      "size": 1731
+    },
+    {
+      "path": "tests/internal_app/test_multipart_upload_ids.py",
+      "sha256": "89d36353d1fcd23a4be85e073661d6aaf665c4b96ba693ae1fdd32beb5c8fd14",
+      "size": 5772
+    },
+    {
+      "path": "tests/internal_app/test_object_only_download.py",
+      "sha256": "7b0e3ac157ce29392b70019859a6e79664b62818c5a467a40e5431062d2c3c67",
+      "size": 1829
+    },
+    {
+      "path": "tests/internal_app/test_object_store_extended.py",
+      "sha256": "7bb5ede54fbdc88be1da2c7f8b9a2cbb65469abc7bd589fbe44c56d93944ee2e",
+      "size": 8148
+    },
+    {
+      "path": "tests/internal_app/test_ops_api_health_metrics.py",
+      "sha256": "eb8d83e73d10ed98673fb4a5c80b00cb88d4442b0a55041e4ac51a05a7b761e2",
+      "size": 5997
+    },
+    {
+      "path": "tests/internal_app/test_ops_api_multipart_streaming.py",
+      "sha256": "8797488cb59f5ad81397c3dab504823416b0c2cc8154829a111454ab9d21f55a",
+      "size": 6313
+    },
+    {
+      "path": "tests/internal_app/test_ops_api_mvp.py",
+      "sha256": "0a769b0333179e0eba5b7cd1ab03161dcf3e0d70062a361954f5c918060efc60",
+      "size": 12306
+    },
+    {
+      "path": "tests/internal_app/test_ops_api_settings.py",
+      "sha256": "5770005b1bf488b9aab5f45a9619f9c7eff4ee7628c4a49bf9a7e9cecc8fa2fe",
+      "size": 2336
+    },
+    {
+      "path": "tests/internal_app/test_ops_api_system_storage.py",
+      "sha256": "ae86bb92ca228ed73efcfbf619bad604d146115a2e3180634b3f5606b0f62b67",
+      "size": 2832
+    },
+    {
+      "path": "tests/internal_app/test_ops_api_web_profile.py",
+      "sha256": "ff0ce88859140148b46d723c2b49164e4c884f7e4a6541eb1c24f97f369893f2",
+      "size": 4552
+    },
+    {
+      "path": "tests/internal_app/test_performance_orders.py",
+      "sha256": "e33b587479716a2ab19a81aafd93e19afbb76f6c8070487563b02bf06dfe5176",
+      "size": 2489
+    },
+    {
+      "path": "tests/internal_app/test_performer_tasks.py",
+      "sha256": "c9209d098049c5eae721f60dfe27ef1b10be59f0e5ddbf741f885e5e9cb7273a",
+      "size": 1626
+    },
+    {
+      "path": "tests/internal_app/test_postgres_constraints.py",
+      "sha256": "e5ef315c728b83c9822be5c1cf0113d65caa484ff55384cd2094f59089bc329e",
+      "size": 6442
+    },
+    {
+      "path": "tests/internal_app/test_postgres_indexes.py",
+      "sha256": "2cb191eb4cf07eedd253c889be615a21c09e5690e4f1297fba467a0224c9b008",
+      "size": 4226
+    },
+    {
+      "path": "tests/internal_app/test_postgresql_integration.py",
+      "sha256": "1d179df4ea4ee97e412a17d818ab7a37ac74365d76db6422ef41cff41c7d4415",
+      "size": 14188
+    },
+    {
+      "path": "tests/internal_app/test_repository_read_models.py",
+      "sha256": "15c3b533df2c4c7a88471bbabcd8a3d5f88f8df853a721cf9d2d4f5b76d94c08",
+      "size": 5161
+    },
+    {
+      "path": "tests/internal_app/test_rollback_rehearsal.py",
+      "sha256": "481649f895d084c7a33c7548019a56a0724791bb08c7e978169ebe8039a627a1",
+      "size": 1356
+    },
+    {
+      "path": "tests/internal_app/test_runtime_object_store.py",
+      "sha256": "50c50590a5622320ccdb1551d9263749aea62803dfc7e4fbe133ec076922fa6e",
+      "size": 1616
+    },
+    {
+      "path": "tests/internal_app/test_schema_signature.py",
+      "sha256": "91db392b5c11c348892a5ba477461dbd0f074ca40b98a16efe2657749e313fff",
+      "size": 3453
+    },
+    {
+      "path": "tests/internal_app/test_seaweedfs_capability_probe.py",
+      "sha256": "ecd11c66ff32a4d7449cef650d87b3398d8768bdfefae1100704030a61c58dab",
+      "size": 2626
+    },
+    {
+      "path": "tests/internal_app/test_storage_maintenance.py",
+      "sha256": "dad9855b74800456870d1ef7dfb7851221a283bc40aa3956a5381a9b403c0331",
+      "size": 2554
+    },
+    {
+      "path": "tests/internal_app/test_structured_logging.py",
+      "sha256": "41836784801dfbc2d0bb473479171b030c45e8238f214a91e14ecb9a3991304b",
+      "size": 7001
+    },
+    {
+      "path": "tests/internal_app/test_submit_qc.py",
+      "sha256": "7d47f919b417393df4645d5752384315552bcb8f16fa314a518756ca9d91b76d",
+      "size": 1988
+    },
+    {
+      "path": "tests/internal_app/test_upload_state_machine.py",
+      "sha256": "0d59415527cf42b2710340b7b12160a4371b38874ef9b28146b47ca668c39322",
+      "size": 5715
+    },
+    {
+      "path": "tests/internal_app/test_worker_reconciliation.py",
+      "sha256": "7f5459a71543621355de3d903a835a9f4254a9bd883e178d68643e47fdfb2333",
+      "size": 3194
+    },
+    {
+      "path": "tests/internal_app/test_worker_settings.py",
+      "sha256": "731873b3625de5721428e039b5b7a679daa81ebe2698abffac3efc952b684f07",
+      "size": 3650
+    },
+    {
+      "path": "tests/test_ai_runtime_port.py",
+      "sha256": "5aa9920039125bd7b92a642bd1a7f68a2a20d33a48fea00f1d387435a7d14d99",
+      "size": 7256
+    },
+    {
+      "path": "tests/test_ai_runtime_port_contract.py",
+      "sha256": "17523a2c41997d1920ba1fc7b17e7ef9866edf88257119b713c0354869da12d1",
+      "size": 7077
+    },
+    {
+      "path": "tests/test_ai_runtime_port_fake.py",
+      "sha256": "7d33ab811235e475e92b44cb18f3dc10fee4789edd6a0c43a6833e3ccaa42c8f",
+      "size": 7015
+    },
+    {
+      "path": "tests/test_api.py",
+      "sha256": "3aaaaf825dac3719e765314bf11ae7797cbc6ccc5b2f01ee2777b131880d9a50",
+      "size": 5365
+    },
+    {
+      "path": "tests/test_audio_capabilities.py",
+      "sha256": "95ab1de41e6f258ca6ca233eb68593bf0955c462ea0660d366eef370f1a80fc2",
+      "size": 6571
+    },
+    {
+      "path": "tests/test_audio_creative.py",
+      "sha256": "7f69a0ff68f626e2150311208293e51e16957b8dcf075902744c1977b29add93",
+      "size": 1178
+    },
+    {
+      "path": "tests/test_audio_evolution.py",
+      "sha256": "2cc9fed345162dae6012cda7cfe42f8cd76c37ae656e7312cebdb5ca82b8e1d1",
+      "size": 1659
+    },
+    {
+      "path": "tests/test_audio_production.py",
+      "sha256": "1074f4be289b1565ad2617975856705e57d97fb951f3660f70c908cabc24de29",
+      "size": 4255
+    },
+    {
+      "path": "tests/test_boundary.py",
+      "sha256": "5ce92fa47f081a043a134474609922403a12ff2840ed3e163a37972854697747",
+      "size": 5295
+    },
+    {
+      "path": "tests/test_cli.py",
+      "sha256": "c76fb59d82272fd045cc912cc62886e9dd71c8153b592cdc32f36449268c26ea",
+      "size": 4343
+    },
+    {
+      "path": "tests/test_codex_harness.py",
+      "sha256": "2d6a6000ca1ac4f648210cc190c5533eafa8b33340fc43f2a826621199aa13fa",
+      "size": 3384
+    },
+    {
+      "path": "tests/test_eval_coverage.py",
+      "sha256": "1aa9a5e5f99931b39e2b0dbd6aae6eb1ecc5c99316f223568bf65fb38b01adf4",
+      "size": 7370
+    },
+    {
+      "path": "tests/test_eval_evidence.py",
+      "sha256": "a0490d7dffbf5f95496d8fef83d143a8d8bbc77435c81e50dfde558788617cd2",
+      "size": 7505
+    },
+    {
+      "path": "tests/test_eval_exchange.py",
+      "sha256": "6f8f795a53a6bd65b74839e990b1a7f90f5a501ff84dbe0b5c8136ab1cff453c",
+      "size": 10337
+    },
+    {
+      "path": "tests/test_graph.py",
+      "sha256": "d301c322a8e83daed7b25acb52956fa3da1d073b7d8ff680ac091f2778a0197a",
+      "size": 2870
+    },
+    {
+      "path": "tests/test_harness_alias_pinning.py",
+      "sha256": "7bfadb27028075a56e8e659fce635955a344efc3943fe57891d11a49b1f8d689",
+      "size": 24688
+    },
+    {
+      "path": "tests/test_harness_api.py",
+      "sha256": "f985e7096acb393a1e09eec6341e396ad266ae487d29eefeeadc5c8e16199c0e",
+      "size": 22714
+    },
+    {
+      "path": "tests/test_harness_benchmark_skeleton.py",
+      "sha256": "c212a2567fc92c1c4cdc69fe575790de3322222147d13dd4444dea1f96f53d37",
+      "size": 3123
+    },
+    {
+      "path": "tests/test_harness_compiler.py",
+      "sha256": "763646e88cf0ae648aba0db4f2907fbe32dd313519a2529fac62efc9e5b00aef",
+      "size": 22965
+    },
+    {
+      "path": "tests/test_harness_contracts.py",
+      "sha256": "ed4def5a37d548d050c480eaea72e63703507f582dafd8abe34faa548b212d7e",
+      "size": 18801
+    },
+    {
+      "path": "tests/test_harness_evidence_contracts.py",
+      "sha256": "df8da07ffbcda190bb466c0af3aea1c3e288ddd7f15c55070769c7e32e695784",
+      "size": 3765
+    },
+    {
+      "path": "tests/test_harness_form_contracts.py",
+      "sha256": "5cff5f8ffec40a6692ad7763ef127c0861bf44f96509db49807030357ae4562a",
+      "size": 5656
+    },
+    {
+      "path": "tests/test_harness_form_runtime.py",
+      "sha256": "9d24ccf0b0a571607660681c81b708a526cb472a5c1d600d27af3c6dba75956d",
+      "size": 21277
+    },
+    {
+      "path": "tests/test_harness_form_runtime_planner.py",
+      "sha256": "b149f1261f5e19ed4b97a0336e27034b86d531178acd5537242654e959f0e617",
+      "size": 10634
+    },
+    {
+      "path": "tests/test_harness_persistence_migration.py",
+      "sha256": "9e1ce10316c96a897363882b8cafe945cec4a806df4e9339a4e00228d8d5dafc",
+      "size": 5319
+    },
+    {
+      "path": "tests/test_harness_persistence_ports.py",
+      "sha256": "66b003b48a36f2b2867c9cc8a9a4bdfa6b1ebe23c039728f096379abb61bc3c6",
+      "size": 15871
+    },
+    {
+      "path": "tests/test_harness_persistence_postgres.py",
+      "sha256": "f24df246754bfb32c377a94c61f4a375877e4fb58bce3bf039a1727a1204afcd",
+      "size": 11220
+    },
+    {
+      "path": "tests/test_harness_persistence_sqlite.py",
+      "sha256": "6c5682c09db080c65915a653951a37c94567dcc7a4c766bfecc5600f03454ed2",
+      "size": 20466
+    },
+    {
+      "path": "tests/test_harness_replay.py",
+      "sha256": "c1a0655a0127b96d5fe6d4fc62e0c86d5b5d3e0b793d2265f390145830e9f79d",
+      "size": 24272
+    },
+    {
+      "path": "tests/test_harness_replay_worker.py",
+      "sha256": "f6de1afe22b881c73d0f879ad285761d4d37207979308801eb3e56120c04f858",
+      "size": 17255
+    },
+    {
+      "path": "tests/test_harness_resolver.py",
+      "sha256": "924d245f69fa28833ecc05993bca756522ea9fa1478de863d9d045ecd307fa08",
+      "size": 11389
+    },
+    {
+      "path": "tests/test_harness_rule_contracts.py",
+      "sha256": "27ef227e30065d5ac732e49309863c1ca5e6621e2c1188d7ad57e29c15ecc6fa",
+      "size": 7373
+    },
+    {
+      "path": "tests/test_harness_rule_eval.py",
+      "sha256": "6c4a401480212ec92c02ad58acd3779ae2e74a26504609d2f796b82d1ea3f1bf",
+      "size": 20868
+    },
+    {
+      "path": "tests/test_harness_seed_delivery_qc.py",
+      "sha256": "69c651ab81c21339ba5421dee351621f7ea8802ed7a4bf09fb726a2ab183c018",
+      "size": 39566
+    },
+    {
+      "path": "tests/test_harness_seed_source_inspection.py",
+      "sha256": "848195681c0792983eb3f6369f0d452a736c06c202db7222048617836d512d93",
+      "size": 22505
+    },
+    {
+      "path": "tests/test_identity_quota.py",
+      "sha256": "f6bcb9d6caea11c5378057d21faa726f3ca55816e0ed683f5d131392eae555c0",
+      "size": 3773
+    },
+    {
+      "path": "tests/test_line_endings.py",
+      "sha256": "f40f5d522f487e559a1bcf20fd1104a74c96faccfdb2b7002b7dbb835efe6785",
+      "size": 2334
+    },
+    {
+      "path": "tests/test_minimax_generation.py",
+      "sha256": "c883bf79c898ffa5dfc76d4dc99fcbcab2777ccb430789d6ee9e837534b98418",
+      "size": 4676
+    },
+    {
+      "path": "tests/test_music_library_inventory.py",
+      "sha256": "f1514f92c53d35932b1a319cd877dd292eb037dbf122eec43cca60d0c38a99e8",
+      "size": 2247
+    },
+    {
+      "path": "tests/test_object_keys_and_orphans.py",
+      "sha256": "0921d15429ffcd0474a075e3b837231978915b0df9633d5090c4befbd07fde21",
+      "size": 1745
+    },
+    {
+      "path": "tests/test_p0_architecture_gate.py",
+      "sha256": "eb4e91f26855a1c9bd901932fd728b35fa0f5d350a68a8accf7daf8bb4e9681d",
+      "size": 4352
+    },
+    {
+      "path": "tests/test_phase1.py",
+      "sha256": "5f8674d34290145577c2fa6c32e20df0433ed7348c0e2bc6c4f48a316d09ccf9",
+      "size": 5229
+    },
+    {
+      "path": "tests/test_postgres_storage.py",
+      "sha256": "d22286f0c7fd7b3679219545d883ca5425850444c995b3df015784f3f883ba6a",
+      "size": 4763
+    },
+    {
+      "path": "tests/test_regressions.py",
+      "sha256": "ad15b02252f0e74fd1a874ae369e4faf46f5d51c0a69afe2182ce0d91a75068a",
+      "size": 42292
+    },
+    {
+      "path": "tests/test_s3_storage.py",
+      "sha256": "58960e88edb190c8dd4483c4d3a9baa9be23dcb35a52b51f9b05180493ef7422",
+      "size": 5855
+    },
+    {
+      "path": "tests/test_seaweedfs_buckets.py",
+      "sha256": "d835f41f1ce5fd91d464767ddc819c17f6833bc64ecfc853bf85e02738be6b6d",
+      "size": 1233
+    },
+    {
+      "path": "tests/test_source_package.py",
+      "sha256": "7deb3f558d41df4e7eaf1e3c38495d155790ae1469d4f38380c177069f4dbb3d",
+      "size": 4076
+    },
+    {
+      "path": "tests/test_storage.py",
+      "sha256": "d113cb6f7f7615db5c05b2bbc71fc6a25f7e6484eed88b1fe771e822db4eaf57",
+      "size": 2997
+    },
+    {
+      "path": "tests/test_timeline.py",
+      "sha256": "7437627ce4b184d6b0e3d584cc030a67747d7c4d725759c1787da3ae1b215cde",
+      "size": 1397
+    },
+    {
+      "path": "tests/test_v15_task_guard.py",
+      "sha256": "8661bf06677fb83803156542aa33871814729686d5073d2967db4b6cbd13bf8a",
+      "size": 3711
+    },
+    {
+      "path": "tests/test_v16_baseline.py",
+      "sha256": "4951276f7f87f634c98a07d487a331590cb5c871584df327b5a370e0659e8189",
+      "size": 2935
+    },
+    {
+      "path": "tests/test_vertical.py",
+      "sha256": "4d1378dbf2371951393c85b416a8bf1c1b6b9ebd448b278e997ef640548e732c",
+      "size": 3390
+    },
+    {
+      "path": "tests/test_vocabulary.py",
+      "sha256": "15675de71c79dc9e1c4aae7abd063c80d51155d76f34b213d5dc0a918014d374",
+      "size": 2764
+    },
+    {
+      "path": "tests/test_workflows.py",
+      "sha256": "ff2745b21dd3ae1c4ffa14ea60259e6cb60d43030ca6581ea8e357888a12ce20",
+      "size": 3498
+    },
+    {
+      "path": "tools/eval-harness/AGENTS.md",
+      "sha256": "72611322c5c3d2f4cb8c0417463a0e60edaf0aae8b0d80e929e6cbbb1a708613",
+      "size": 319
+    },
+    {
+      "path": "tools/eval-harness/pyproject.toml",
+      "sha256": "3d21de79d94c1a97c1f05c059530a75049b173afec6270da1037b973d86cfe10",
+      "size": 184
+    },
+    {
+      "path": "tools/eval-harness/src/eval_harness/__init__.py",
+      "sha256": "0d9b6128ef33792321d47ced53c2b3af52509c067f153db4e896b83c63a6507e",
+      "size": 934
+    },
+    {
+      "path": "tools/eval-harness/src/eval_harness/exchange.py",
+      "sha256": "684b7738e271c93400922daf186370f8ca13f0984b19372258447f83098623e9",
+      "size": 13660
+    },
+    {
+      "path": "tools/eval-harness/src/eval_harness/runner.py",
+      "sha256": "a97ecab87ca0f9823b4d7995e43e153a84878903f2ca68872a38cd6be240a552",
+      "size": 33181
+    },
+    {
+      "path": "tools/eval-harness/src/eval_harness/specs.py",
+      "sha256": "493d35991f324e5d0f26943f7d2ae5c3e1e70957518751901a1df49896880e51",
+      "size": 3542
+    },
+    {
+      "path": "uv.lock",
+      "sha256": "72592287bf62e19605bbd26ce135fd9a53e55ba08cb95a24b0ec5aa3e19463e3",
+      "size": 260733
+    },
+    {
+      "path": "verticals/burmese-music/AGENTS.md",
+      "sha256": "670b1e219932ee14b3822d760aa65e7eb74709e184b563164dd77be9be5b83e9",
+      "size": 507
+    },
+    {
+      "path": "verticals/burmese-music/pyproject.toml",
+      "sha256": "31a0b3a6f0510f5187644e81c7a7cfba9e767b17186b11ee1ebffc475248abb7",
+      "size": 235
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/__init__.py",
+      "sha256": "44785c6b085322dd32a37aca7db66e31c542089b8bf49212291fafcc04d60f28",
+      "size": 345
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/analysis/__init__.py",
+      "sha256": "116b11b9193b22e436eff5bc22d15c29f3eddd44fc8afe14f99477ec415c643b",
+      "size": 605
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/analysis/mix.py",
+      "sha256": "b7775aa6f8a2ac66fd8400951c4439314309a91733267375ff2b0314ae40e8bc",
+      "size": 3391
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/analysis/skeleton.py",
+      "sha256": "e443107ca288f03e5555249e844d668d9f87d7efd2ed8b26e047081262401021",
+      "size": 1204
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/analysis/structure.py",
+      "sha256": "8e778005d18135e69f1f345c75e6e4e0b75b8176f91a564ee71716c61442a092",
+      "size": 6105
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/AGENTS.md",
+      "sha256": "11ff660e797963e0d3478ad738d8d5ec521833aab71403568b14a5e4828da4ac",
+      "size": 450
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/__init__.py",
+      "sha256": "a5394ff0ef3d730951483d1afbb8c249e607513624d59ae50c985d22153d680d",
+      "size": 2113
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/analysis/__init__.py",
+      "sha256": "033eb7c8870296e4297abbbd009ea37340c4c72cce0617d59eff74d55318b34b",
+      "size": 250
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/analysis/run.py",
+      "sha256": "cd210740382ff240e2134aab2b77b26cce2e49451626a71d5ad4fc6a11acc6ff",
+      "size": 14152
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/cancel_analysis.py",
+      "sha256": "e4a63308be3331d41ace25f10031c9572dfeafb5ad237f0b9b0cf3e30dad3fc6",
+      "size": 1253
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/close_eval_run.py",
+      "sha256": "f34dab22d27b59814f06150afce5d407f46ae4ef1883690fc7adab240530ba5b",
+      "size": 654
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/complete_analysis.py",
+      "sha256": "f026d7f34f1cdf291753fe50f311a43a55696f38122a1854db8a84afeddc6a9d",
+      "size": 1122
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/create_eval_run.py",
+      "sha256": "9fcc22efd392fb90e8d18f0d652b906ab8b21f2f828ea278e9fbe1c7bfc95855",
+      "size": 1126
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/create_song.py",
+      "sha256": "a1bb8af64c5bfe35fc7a339ed799810650691c17a2fd91ed5a917d537482219f",
+      "size": 1010
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/diagnose_version.py",
+      "sha256": "964a51b1d63b15dbdb97e210144a96ed64f9218debbbb847a65e12c3dea99997",
+      "size": 611
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/enqueue_analysis.py",
+      "sha256": "dfc066061920556200f640c5eec1c666dc59fe28e59611b3e20f5a36cf2b6fc4",
+      "size": 1101
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/enqueue_generation.py",
+      "sha256": "61c098bdeb5b2cd6cdf8835fa51dcd6214a051a3f86da67b68297af07b6afacc",
+      "size": 2517
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/errors.py",
+      "sha256": "b33cec7a04704ed7cfa1d19994b226e90bcea3c59430d9704c3596ef36be2e50",
+      "size": 2400
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/export_asset.py",
+      "sha256": "6e547f46a79610c20c1f8439b55de54b5fa71a25aaa03573329f9b2242e44e27",
+      "size": 1294
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/finalize_version.py",
+      "sha256": "4d1d3d5e7a0edb59a9596e557a3063fd47a9774e2fae0433a8940841ac113f87",
+      "size": 653
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/generation/__init__.py",
+      "sha256": "a23ce06abb9003ebe97b28dc15a481cef72fa0c5f3e8fbc172c6819cfc61e708",
+      "size": 156
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/generation/run.py",
+      "sha256": "4ec96a93a145f5043b9c3c09db817dcf5a462470674a684b54db584cca9b88ee",
+      "size": 9584
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/import_asset.py",
+      "sha256": "eb95a15f5b4f64e6a05102e3c4b809f30ab14e2c31a3b1bdf16b2c29b96ab593",
+      "size": 1157
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/ingestion/__init__.py",
+      "sha256": "8aea5e2f8e0229a0272a18077eee0b59722de467d574378f3b401f0a6e799d2a",
+      "size": 700
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/ingestion/_common.py",
+      "sha256": "7f5143634c7076a0dc40b617a7413cce9e413c7f7ce01b54075655d42e4e04bf",
+      "size": 5626
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/ingestion/complete_import.py",
+      "sha256": "ab5fab35f3190df1c70214cbb92a6935bb0cf833cf2b07353c9b8420d89b7b4e",
+      "size": 11475
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/ingestion/create_session.py",
+      "sha256": "ab736fb9d76ba743521e90e400eb8403dc4cbf6b3536b259fa414e4380474661",
+      "size": 12995
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/ingestion/upload_parts.py",
+      "sha256": "c191e2584400c016929b0ca9ab4b0ea4cc060e0bfb3794c75f724a54de2ee9e1",
+      "size": 11464
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/job_states.py",
+      "sha256": "fa688e8e2913b3cc424e4a7561f6340480066bf9ab155d1734f3367bcbe9457d",
+      "size": 3016
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/jobs/__init__.py",
+      "sha256": "493a2751ba8a694f6ef039b9d43cbee961923e50c4682666a494522c7969934b",
+      "size": 369
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/jobs/transitions.py",
+      "sha256": "1ad96867e0f2f4744e7c1cd03bade9eb773fd3f67692bae803425e50f10f10a2",
+      "size": 7296
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/library.py",
+      "sha256": "e208791dac4afba2ecbb02d31fb3eff73d3870ed8694bd3a5961e1312df340ae",
+      "size": 94003
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/paid_retry_policy.py",
+      "sha256": "f91b9f1abc2cf0672f3e4e6a0b5b879cfcec707502c48192df443da74aa2c021",
+      "size": 1203
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/performance_orders.py",
+      "sha256": "11dffaf8fab8e755648c5bc3f676e9367bf48a8c879e896db05c3e715f400490",
+      "size": 1206
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/performer_tasks.py",
+      "sha256": "09313d23528ea347acdac1fe5c1bdd240f0198c5653f63e39b8dd8efed96abba",
+      "size": 1105
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/ports/__init__.py",
+      "sha256": "7b8593b7e3ca49061b9868154de8b3a6cdd0188bf8936a5a66a23c7295ae62d5",
+      "size": 6994
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/ports/artifacts.py",
+      "sha256": "e3faac3561475390619ceecf6bc7ea2588f3b5b8d10d0bc02077b7fd049ad659",
+      "size": 395
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/ports/assets.py",
+      "sha256": "322e3b058a1f783caabd33731ab3f1c562bd54e6f7fa4b5458b918b6992f8d03",
+      "size": 464
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/ports/audit.py",
+      "sha256": "222b8beec0b6be3ff9c2de4722e7a13aee90d68e20f6fcd4aa30853a7a0ce425",
+      "size": 246
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/ports/evals.py",
+      "sha256": "d6969e5c1e0c77dc4b539b661e6337134e94575ba28e83486e4cb20c7c3695e4",
+      "size": 713
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/ports/jobs.py",
+      "sha256": "92b9876a7e9e34c0f30883e719334921965f0372aad523bf57cacec3a5acdf38",
+      "size": 1230
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/ports/operators.py",
+      "sha256": "36c7a5195d269d5ef31003b9aef1121aa5292e316c6350ca967055f9c72db8ef",
+      "size": 663
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/ports/qc.py",
+      "sha256": "990c1d051f168fe793b818459f97a682bbd7f229d33d0b778f75840335ed6ca8",
+      "size": 485
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/ports/songs.py",
+      "sha256": "8b050e0bf4a4cbc6841eb72b36e2bc40ee690d9793ae161285ba6f637e437dc2",
+      "size": 641
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/ports/transform_operations.py",
+      "sha256": "a544a8bf9dc8333cad8b440b54301c9e41afcc6d1007c8591556376e2745694c",
+      "size": 696
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/ports/unit_of_work.py",
+      "sha256": "e1e28208a5a553ec5ca412f05cd10d4c28be2a1ff4bb105f62cc893be4306d8f",
+      "size": 115
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/ports/upload_sessions.py",
+      "sha256": "a96992192e383c95259b241a393fe54c099ee1f5ddc49b023e1a15da45f21458",
+      "size": 561
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/ports/versions.py",
+      "sha256": "c552e5fdd488d140b1607a53756bb64c21ae158a90fc7a1a7da17a47dd578ab7",
+      "size": 620
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/ports.py",
+      "sha256": "a23026c839da4e583e20c2cc706256b62a931a6e78a58f79d0a400d9790aaee7",
+      "size": 2416
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/query_activities.py",
+      "sha256": "8c6fa734e7c2dfeb3c3e450df9fa8ba1789704b87a52eccb9cd3f19cf5577d41",
+      "size": 969
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/query_benchmarks.py",
+      "sha256": "964c03416f48ef1847251ef063fe7f0d8858c42c29118a23324ca73851059dab",
+      "size": 768
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/query_evidence.py",
+      "sha256": "fe01d5a6b564f9e263dd268516a33331b5ed29265e389a4cfcf72dc63d2686c1",
+      "size": 1144
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/query_operators.py",
+      "sha256": "0a24bec1250c7b53ab6e81493b3c251557967d7159cd18f4b8901936c72a16fd",
+      "size": 908
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/query_transform_operations.py",
+      "sha256": "1ad5f278a4413e7963a35e9e192adad1f692f3f96a15e29d1fe8a3bda8afc842",
+      "size": 1002
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/query_waveform.py",
+      "sha256": "248181b07b649ccb95935804041fdb7257760988590c17472f87e4e94a63f133",
+      "size": 740
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/recover_analysis.py",
+      "sha256": "b8382eb2bae8166b7cde71756384923450acb4b4c546924990d1cc1fbd3fd09e",
+      "size": 1214
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/request_analysis.py",
+      "sha256": "9d44f0e059af1cfa1ba2c9727a425a5672b34da84d081dd54027753b2fe2290d",
+      "size": 1140
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/request_generation.py",
+      "sha256": "af828bbb278b5c1dea8b6d186263c91ea25e0eb2e6213267f832b09746406f73",
+      "size": 1310
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/select_active_version.py",
+      "sha256": "44519fc55e43acbdc1748b173008adf7812e4e64121d3fd869b8ed030dd838fe",
+      "size": 956
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/submit_eval_rating.py",
+      "sha256": "d7f6f1f522220ae1983a597ba26068f9b8e50a70f313785f12aa1b04d4861af6",
+      "size": 848
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/submit_qc.py",
+      "sha256": "9c2e1dc48c3462b34d017e3e276e533a5cdf27e4b5d3492b1295779a970f7393",
+      "size": 885
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/diagnosis.py",
+      "sha256": "df03a7b0f887c466ddbc7128d3cec256e19871be9c9a6039b53313437f9ec823",
+      "size": 8689
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/domain/__init__.py",
+      "sha256": "b06eea3f4395191e03d457a7f397e7a1956682df9933f789e25410df873ba35a",
+      "size": 853
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/domain/catalog.py",
+      "sha256": "a91c56030f4699af6b9c7acc6e2e31af7aa898d14dc0a1f8fedcd5a1f643ee32",
+      "size": 1501
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/domain/performance.py",
+      "sha256": "b990910555f7d3ea3c892288e9ed0ad56ee6157a1d424a2c0703785a2d0887c0",
+      "size": 3008
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/domain/rights.py",
+      "sha256": "7451f9be79be7b200dc8d4b3e7c56760c2b5d5d4430f01b5a43fc36f0f5e004f",
+      "size": 3272
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/domain/song.py",
+      "sha256": "b30a66f994e6f6b00c4a2fe37ee7463fd98287809d9262dd6c1b613060592f0a",
+      "size": 785
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/fingerprint.py",
+      "sha256": "add848b42e88283ccf08b3e5f0a1b95196677d9e1267cbb1f6728fc871cf6262",
+      "size": 7206
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/AGENTS.md",
+      "sha256": "b9873621380f5cebc8019c812599f6f867f835dcd12057b59b97730bbd8d0827",
+      "size": 478
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/__init__.py",
+      "sha256": "88c0a17f53d715f07be0e2a8d9c40a365a5ed8ca91add7e08a7ed033d95760ac",
+      "size": 215
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/execution_context.py",
+      "sha256": "b0eb4c538c664b08c755b1cb2f2dad14af4708245f5312248cfa641666e6f456",
+      "size": 1153
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/models/__init__.py",
+      "sha256": "1807018bf7afc843a3b65860e941f85eede3a8e141ae7472f78b414568a6c002",
+      "size": 1221
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/models/artifacts.py",
+      "sha256": "b21bcd3f83cc5fc3fc6f2847a763dcd4f69a106bc31671938bb32aa1ef6d8d13",
+      "size": 332
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/models/assets.py",
+      "sha256": "bacdab9db3d840aca314df4969810e742147f97c41d6971b2f3cd4f217c7bc84",
+      "size": 555
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/models/audit.py",
+      "sha256": "ab0a78a3a64e099e29b0db238f1a60da44be2b07d3fda48418ef6af12842845f",
+      "size": 401
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/models/evals.py",
+      "sha256": "bbb50de49cfc8b3affe7f173950d38286c302b8afe49e8dd5783ba14e5cec9b2",
+      "size": 733
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/models/jobs.py",
+      "sha256": "cbd11d0b1e886505ba27d54e1785b8056b4b0d2b5313625f6f1d1543e1928dce",
+      "size": 533
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/models/operators.py",
+      "sha256": "db11f65008e1d740ca50fa35d38345af9cdf184ae777174070d9946102061f2d",
+      "size": 320
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/models/performance_orders.py",
+      "sha256": "b3244cec2d5a464a7a953846c8d0609f1cf08a6006b7bb53c7d2e21079662e3a",
+      "size": 861
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/models/performer_tasks.py",
+      "sha256": "ebe966cf6d091dcfb57bd72a5befce8d067c91da247ddabdc730331c8bb9b0bf",
+      "size": 478
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/models/qc.py",
+      "sha256": "b8119d304689c24102ae1dd7679560a3650fe1efb730dcfff21024587da60e3e",
+      "size": 401
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/models/ratings.py",
+      "sha256": "0905c84156546f62b15cc7f8c7788eb4137182799f10b5d68399a0ca0687a3c6",
+      "size": 287
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/models/songs.py",
+      "sha256": "2a48ec2b9a0fecc945a5fb51d3d476d4885c62f6fd935101fc33cc2aea25d026",
+      "size": 340
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/models/transform_operations.py",
+      "sha256": "dedc4c9549070428a079035b69e502ae1b3be17b5b0226bb0b4da6f215ecf1ea",
+      "size": 888
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/models/upload_sessions.py",
+      "sha256": "08042b8a8db849cf8cba0e39e9b7faeca82b428f9464995c3e002ff9aff561a2",
+      "size": 570
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/models/versions.py",
+      "sha256": "87599d44dc33c04bd0a0391f33cd7429d966db3de195b374e73d970172276729",
+      "size": 425
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/read_models/__init__.py",
+      "sha256": "2effa91a6b5126b4fe373a3151d182d3969eb3fa4cf147db36be3d1f318966c0",
+      "size": 4609
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/repositories/__init__.py",
+      "sha256": "5022cb0dea69f96bc0eb528460e9d2d58b06b04cc031c5fafd941cf91d5e10e0",
+      "size": 974
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/repositories/artifacts.py",
+      "sha256": "8e055fbc2caeedee69aae108ca2e2b61fea160bed71c467f244e3200c3b50ca3",
+      "size": 1228
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/repositories/assets.py",
+      "sha256": "bdfe8118851a3281d9ca70f206896b3c5a6d88cf6f19357c7c0558be1eebf081",
+      "size": 780
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/repositories/audit.py",
+      "sha256": "697e8724d4b8b7cc3e035545b0de5fb4c8bf5949febf0940fccdcb124b136840",
+      "size": 344
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/repositories/evals.py",
+      "sha256": "7dcfd75b6e8acc9ea9be25b2b3c05d6e3ce4435e458d69f61f4cc7f29a499801",
+      "size": 1217
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/repositories/jobs.py",
+      "sha256": "900b6ce1b0f7feb4b71146c2188421bbc542c7725e3b6eeaeea6b10ce6978880",
+      "size": 1368
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/repositories/jobs_sql.py",
+      "sha256": "7c006af6ee9e98c1d3b45adf622a5aea39e361c91dd946102a01a19a1675ad3a",
+      "size": 10069
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/repositories/operators.py",
+      "sha256": "d8ca6433c30acb99a572deebdfbacc83f1ac3a0a6f67b46b7a86f5a39f85e66a",
+      "size": 2718
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/repositories/performance_orders.py",
+      "sha256": "7b5fb24d85c53953c6264573b4c929710696f7fe75d71945e38d8aa4c7854116",
+      "size": 1132
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/repositories/performer_tasks.py",
+      "sha256": "00cc4214e317970cd91e6edf36950aab5b99507b6eed7695184c9889248e9d30",
+      "size": 1036
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/repositories/qc.py",
+      "sha256": "502fee9961e8ae4c0684361472a23da733fb767ea20d0bdafa4d2f02f39ab29d",
+      "size": 770
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/repositories/songs.py",
+      "sha256": "c5c629b7d0ea73d1400d21e05410f0fb302846485d7332707f06cc92b68e0709",
+      "size": 2950
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/repositories/transform_operations.py",
+      "sha256": "72113db36f840b8f8a2b34ab4eaa3c8bd331bacce43059006ceac8415cba33dc",
+      "size": 1402
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/repositories/upload_sessions.py",
+      "sha256": "5ec9292fb3a4ad78fce304feda257cae6cc10620168e8760b9c479f1b0850f62",
+      "size": 1512
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/repositories/versions.py",
+      "sha256": "aacd4590bee67bc340a85d63e19640965afccfd3df707b3cbe43634e65e8edee",
+      "size": 1714
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/repository.py",
+      "sha256": "8cafe1c9f3a0bf2f39abe72b58eb357167fcb8e56c46ca8fb4aa60a2345ac334",
+      "size": 131117
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/unit_of_work.py",
+      "sha256": "b707b2a646ff2bc612bdc8b96cfbec717c895bdbf3eab6e73738731d9d0e7688",
+      "size": 9506
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/profiles.py",
+      "sha256": "f19dc9c677464cbabed210b5bd52c41ab0e704f005bf9788840aae03af2aeb20",
+      "size": 2590
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/qc/__init__.py",
+      "sha256": "1ed57b3ced9cc2b367ceafd1b50f6854e948ca9ba1d605b1d6a968f82acffe4b",
+      "size": 377
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/qc/delivery_precheck.py",
+      "sha256": "1a9d803eb344609222c77ff26bc3996ff786fbf26533a3f66fcef8a7df93c49d",
+      "size": 2961
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/qc/thresholds.py",
+      "sha256": "28d921a1f94da2380eab71e3f83c616531e1d370e1ec4120cdd9a10a9bd2e5a1",
+      "size": 3217
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/services/__init__.py",
+      "sha256": "89550dfa20ba52ede15cc87be48663e2409590cfb31f75298eb2c3ab874b71d2",
+      "size": 274
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/services/synthetic_voice.py",
+      "sha256": "01f28cbeeaac1943c0bbe9c6527e4e2d773530f40a447b913d360d8c8ba62f41",
+      "size": 6040
+    }
+  ]
+}

@@ -1,0 +1,2213 @@
+{
+  "commands": [
+    {
+      "command": "make preflight",
+      "exit_code": 1,
+      "output": "make is unavailable on the Windows host; exact PowerShell equivalent executed"
+    },
+    {
+      "command": "uv --version",
+      "exit_code": 0,
+      "output": "uv 0.11.23"
+    },
+    {
+      "command": "git status --short",
+      "exit_code": 0,
+      "output": "160 porcelain lines captured; existing staged/untracked scaffold preserved"
+    },
+    {
+      "command": "uv lock --check",
+      "exit_code": 0,
+      "output": "lockfile is consistent"
+    },
+    {
+      "command": "uv sync --locked",
+      "exit_code": 0,
+      "output": "workspace dependencies are synchronized"
+    },
+    {
+      "command": "uv run python -c \"import sys; print('python:', sys.version.split()[0])\"",
+      "exit_code": 0,
+      "output": "python: 3.14.3"
+    },
+    {
+      "command": "uv run apx status",
+      "exit_code": 0,
+      "output": "readiness report completed"
+    },
+    {
+      "command": "uv run apx specs",
+      "exit_code": 0,
+      "output": "eval specs listed; human protocols remain pending"
+    }
+  ],
+  "observed_at": "2026-08-27T09:58:39.608048+00:00",
+  "schema": "audio-platform.current-baseline/v1",
+  "sources": [
+    {
+      "path": "README.md",
+      "sha256": "8fd8e98ab6bddb64d4c5d35b90ed3768b7fb71fb723842ab8e5ebcd997c0eb6d"
+    },
+    {
+      "path": "ARCHITECTURE.md",
+      "sha256": "35d7250928baf587425877f48e7344d0f2780c62fda3b09339ac26266a04d7fa"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "049904dc5cee56ea7fd509b0a20cea5377cf6cce9680ddd33cc872a5f2198d7d"
+    },
+    {
+      "path": "docs/product-specs/phase-boundaries.md",
+      "sha256": "a0421f77a47336849e571a88d1c4b1b30bf58aec4abc1fc3e65d9f470c4361ee"
+    },
+    {
+      "path": "docs/exec-plans/active/0003-internal-app-luna-work-packages.md",
+      "sha256": "55104dbcc6a59d9d32abd5fbb2c68252e3da1b7132630834b761401cfd38fdd0"
+    }
+  ],
+  "tools": {
+    "pyright": "1.1.411",
+    "pytest": "9.1.1",
+    "python": "3.14.3",
+    "ruff": "0.16.4",
+    "uv": "0.11.23"
+  },
+  "worktree": {
+    "status": [
+      "A  .github/pull_request_template.md",
+      "A  .github/workflows/ci.yml",
+      "AM .gitignore",
+      "A  AGENTS.md",
+      "AM ARCHITECTURE.md",
+      "A  CODEX_START.md",
+      "A  Makefile",
+      "AM README.md",
+      "A  adr/0001-platform-vertical-boundary.md",
+      "A  adr/0002-canonical-timeline.md",
+      "A  adr/0003-version-immutability.md",
+      "A  adr/0004-measurement-validity.md",
+      "A  adr/0005-orchestration.md",
+      "A  adr/0006-benchmark-phasing.md",
+      "A  adr/0007-synthetic-voice-gate.md",
+      "A  adr/0008-performance-recommendation.md",
+      "A  adr/0009-capture-cadence-floor.md",
+      "A  adr/0010-deep-immutability.md",
+      "A  adr/0011-diagnostic-policy.md",
+      "A  adr/0012-eval-gates.md",
+      "A  adr/0013-canonical-data.md",
+      "A  adr/0014-evidence.md",
+      "A  adr/0015-synthetic-voice-policy-placement.md",
+      "A  adr/AGENTS.md",
+      "AM adr/README.md",
+      "A  apps/cli/AGENTS.md",
+      "A  apps/cli/pyproject.toml",
+      "A  apps/cli/src/audio_platform_cli/__init__.py",
+      "AM apps/cli/src/audio_platform_cli/main.py",
+      "A  docs/PLANS.md",
+      "A  docs/README.md",
+      "A  docs/design-docs/core-beliefs.md",
+      "A  docs/exec-plans/AGENTS.md",
+      "AM docs/exec-plans/active/0001-phase0-real-evals.md",
+      "A  docs/exec-plans/completed/.gitkeep",
+      "AM docs/exec-plans/tech-debt.md",
+      "A  docs/product-specs/phase-boundaries.md",
+      "AM eval/burmese-music/AGENTS.md",
+      "AM eval/burmese-music/manifests/README.md",
+      "AM packages/adapters/AGENTS.md",
+      "A  packages/adapters/pyproject.toml",
+      "AM packages/adapters/src/adapters/__init__.py",
+      "A  packages/adapters/src/adapters/generation/__init__.py",
+      "A  packages/adapters/src/adapters/generation/base.py",
+      "A  packages/adapters/src/adapters/llm/__init__.py",
+      "A  packages/adapters/src/adapters/llm/base.py",
+      "AM packages/adapters/src/adapters/storage/__init__.py",
+      "AM packages/adapters/src/adapters/storage/base.py",
+      "A  packages/adapters/src/adapters/tts/__init__.py",
+      "AM packages/adapters/src/adapters/tts/base.py",
+      "AM packages/audio-kernel/AGENTS.md",
+      "A  packages/audio-kernel/pyproject.toml",
+      "AM packages/audio-kernel/src/audio_kernel/__init__.py",
+      "A  packages/audio-kernel/src/audio_kernel/canonical.py",
+      "A  packages/audio-kernel/src/audio_kernel/estimators.py",
+      "A  packages/audio-kernel/src/audio_kernel/loudness.py",
+      "AM packages/audio-kernel/src/audio_kernel/registry.py",
+      "A  packages/audio-kernel/src/audio_kernel/separation.py",
+      "A  packages/audio-kernel/src/audio_kernel/timebase.py",
+      "A  packages/media-core/AGENTS.md",
+      "A  packages/media-core/pyproject.toml",
+      "AM packages/media-core/src/media_core/__init__.py",
+      "A  packages/media-core/src/media_core/artifacts.py",
+      "A  packages/media-core/src/media_core/assets.py",
+      "A  packages/media-core/src/media_core/canonical_data.py",
+      "AM packages/media-core/src/media_core/evidence.py",
+      "AM packages/media-core/src/media_core/freezing.py",
+      "A  packages/media-core/src/media_core/graph.py",
+      "A  packages/media-core/src/media_core/measurement.py",
+      "A  packages/media-core/src/media_core/names.py",
+      "A  packages/media-core/src/media_core/operations.py",
+      "A  packages/media-core/src/media_core/provenance.py",
+      "A  packages/media-core/src/media_core/timeline.py",
+      "A  packages/media-core/src/media_core/versions.py",
+      "AM pyproject.toml",
+      "A  scripts/codex-check.sh",
+      "A  scripts/codex-preflight.sh",
+      "A  tests/AGENTS.md",
+      "AM tests/test_boundary.py",
+      "AM tests/test_codex_harness.py",
+      "A  tests/test_graph.py",
+      "AM tests/test_phase1.py",
+      "AM tests/test_regressions.py",
+      "A  tests/test_timeline.py",
+      "AM tests/test_vertical.py",
+      "A  tests/test_vocabulary.py",
+      "AM tools/eval-harness/AGENTS.md",
+      "A  tools/eval-harness/pyproject.toml",
+      "AM tools/eval-harness/src/eval_harness/__init__.py",
+      "AM tools/eval-harness/src/eval_harness/runner.py",
+      "AM tools/eval-harness/src/eval_harness/specs.py",
+      "AM uv.lock",
+      "AM verticals/burmese-music/AGENTS.md",
+      "A  verticals/burmese-music/pyproject.toml",
+      "A  verticals/burmese-music/src/burmese_music/__init__.py",
+      "A  verticals/burmese-music/src/burmese_music/analysis/__init__.py",
+      "A  verticals/burmese-music/src/burmese_music/analysis/mix.py",
+      "A  verticals/burmese-music/src/burmese_music/analysis/skeleton.py",
+      "A  verticals/burmese-music/src/burmese_music/analysis/structure.py",
+      "AM verticals/burmese-music/src/burmese_music/diagnosis.py",
+      "A  verticals/burmese-music/src/burmese_music/domain/__init__.py",
+      "A  verticals/burmese-music/src/burmese_music/domain/catalog.py",
+      "A  verticals/burmese-music/src/burmese_music/domain/performance.py",
+      "AM verticals/burmese-music/src/burmese_music/domain/rights.py",
+      "A  verticals/burmese-music/src/burmese_music/domain/song.py",
+      "A  verticals/burmese-music/src/burmese_music/fingerprint.py",
+      "AM verticals/burmese-music/src/burmese_music/profiles.py",
+      "A  verticals/burmese-music/src/burmese_music/qc/__init__.py",
+      "A  verticals/burmese-music/src/burmese_music/qc/delivery_precheck.py",
+      "AM verticals/burmese-music/src/burmese_music/qc/thresholds.py",
+      "A  verticals/burmese-music/src/burmese_music/services/__init__.py",
+      "AM verticals/burmese-music/src/burmese_music/services/synthetic_voice.py",
+      "?? adr/0016-phase0-eval-persistence.md",
+      "?? adr/0017-eval-identity-hardening.md",
+      "?? adr/0018-content-bound-eval-protocol.md",
+      "?? adr/0019-exact-evidence-authorization.md",
+      "?? adr/0020-synthetic-voice-preflight-and-project-scope.md",
+      "?? adr/0021-loaded-eval-protocol-content.md",
+      "?? adr/0022-deterministic-private-eval-snapshots.md",
+      "?? adr/0023-phase2-3-foundation-boundaries.md",
+      "?? adr/0024-api-tenant-quota-boundary.md",
+      "?? apps/api/AGENTS.md",
+      "?? apps/api/README.md",
+      "?? apps/api/pyproject.toml",
+      "?? apps/api/src/audio_platform_api/__init__.py",
+      "?? apps/api/src/audio_platform_api/__main__.py",
+      "?? apps/api/src/audio_platform_api/app.py",
+      "?? apps/api/src/audio_platform_api/static/index.html",
+      "?? docs/CODEX-INTERNAL-APP-UPGRADE.md",
+      "?? docs/exec-plans/active/0002-phase2-3-technical-debt.md",
+      "?? docs/exec-plans/active/0003-internal-app-gates.toml",
+      "?? docs/exec-plans/active/0003-internal-app-luna-work-packages.md",
+      "?? docs/exec-plans/results/0003/README.md",
+      "?? docs/product-specs/internal-app/CONTRACT-SCHEMA.md",
+      "?? eval/burmese-music/protocols/README.md",
+      "?? infra/AGENTS.md",
+      "?? infra/README.md",
+      "?? infra/compose.yaml",
+      "?? infra/postgres/001_phase2_foundation.sql",
+      "?? packages/adapters/src/adapters/identity.py",
+      "?? packages/adapters/src/adapters/quota.py",
+      "?? packages/adapters/src/adapters/storage/filesystem.py",
+      "?? packages/adapters/src/adapters/storage/postgres.py",
+      "?? packages/adapters/src/adapters/storage/s3.py",
+      "?? packages/adapters/src/adapters/workflows.py",
+      "?? packages/media-core/src/media_core/references.py",
+      "?? scripts/phase2-db-smoke.ps1",
+      "?? scripts/phase2-postgres-adapter-smoke.py",
+      "?? tests/fixtures/eval-protocol-v1.json",
+      "?? tests/test_api.py",
+      "?? tests/test_cli.py",
+      "?? tests/test_eval_coverage.py",
+      "?? tests/test_eval_evidence.py",
+      "?? tests/test_eval_exchange.py",
+      "?? tests/test_identity_quota.py",
+      "?? tests/test_postgres_storage.py",
+      "?? tests/test_s3_storage.py",
+      "?? tests/test_storage.py",
+      "?? tests/test_workflows.py",
+      "?? tools/eval-harness/src/eval_harness/exchange.py"
+    ]
+  },
+  "write_targets": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "porcelain_status": "A ",
+      "sha256": "039f6c89c85fe7c0a11e3b2d468fa044b54862e6392fd81f2b154a8d55c4ca0d",
+      "state": "present"
+    },
+    {
+      "path": "AGENTS.md",
+      "porcelain_status": "A ",
+      "sha256": "049904dc5cee56ea7fd509b0a20cea5377cf6cce9680ddd33cc872a5f2198d7d",
+      "state": "present"
+    },
+    {
+      "path": "ARCHITECTURE.md",
+      "porcelain_status": "AM",
+      "sha256": "35d7250928baf587425877f48e7344d0f2780c62fda3b09339ac26266a04d7fa",
+      "state": "present"
+    },
+    {
+      "path": "Makefile",
+      "porcelain_status": "A ",
+      "sha256": "0bec2c6e6b216d1d76d6a5e0940417897ee65d3c2b29978dace027e18550131d",
+      "state": "present"
+    },
+    {
+      "path": "alembic.ini",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-api/AGENTS.md",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-api/openapi.json",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-api/pyproject.toml",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/__init__.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/app.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/audit.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/dependencies.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/logging.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/routes/__init__.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/routes/activities.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/routes/analysis.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/routes/assets.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/routes/benchmarks.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/routes/diagnosis.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/routes/eval_runs.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/routes/evidence.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/routes/generation.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/routes/jobs.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/routes/operations.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/routes/operators.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/routes/performer_tasks.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/routes/qc.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/routes/ratings.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/routes/songs.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/routes/system.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/routes/upload_sessions.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/routes/versions.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-api/src/audio_platform_ops_api/security.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/AGENTS.md",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/e2e/fixtures.ts",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/e2e/harness.spec.ts",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/e2e/thin-slice.spec.ts",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/index.html",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/package.json",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/playwright.config.ts",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/pnpm-lock.yaml",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/scripts/generate-api-client.mjs",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/scripts/verify-toolchain.mjs",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/scripts/verify-toolchain.test.mjs",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/api/generated-generation.test.ts",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/api/generated.test.ts",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/api/generated.ts",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/app/App.test.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/app/App.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/activities/Activities.test.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/activities/Activities.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/analysis/RequestAnalysis.test.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/analysis/RequestAnalysis.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/assets/AssetInspector.test.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/assets/AssetInspector.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/assets/Waveform.test.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/assets/Waveform.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/benchmarks/BenchmarkStatus.test.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/benchmarks/BenchmarkStatus.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/diagnosis/DiagnosisView.test.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/diagnosis/DiagnosisView.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/evals/EvalRuns.test.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/evals/EvalRuns.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/evals/RatingForm.test.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/evals/RatingForm.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/evidence/EvidenceView.test.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/evidence/EvidenceView.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/generation/RequestGeneration.test.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/generation/RequestGeneration.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/jobs/JobDetail.test.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/jobs/JobDetail.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/jobs/JobList.test.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/jobs/JobList.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/operations/Operations.test.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/operations/Operations.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/operators/Operators.test.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/operators/Operators.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/performers/PerformerTasks.test.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/performers/PerformerTasks.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/qc/QcWorkbench.test.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/qc/QcWorkbench.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/session/SessionGate.test.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/session/SessionGate.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/songs/SongDetail.test.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/songs/SongDetail.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/songs/SongList.test.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/songs/SongList.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/system/SystemStatus.test.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/system/SystemStatus.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/uploads/CompleteImport.test.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/uploads/CompleteImport.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/uploads/UploadSession.test.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/uploads/UploadSession.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/uploads/UploadTransfer.test.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/uploads/UploadTransfer.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/versions/VersionDag.test.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/features/versions/VersionDag.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/main.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/security/security-regressions.test.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/tsconfig.json",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/vite.config.ts",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/worker/AGENTS.md",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/worker/pyproject.toml",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/worker/src/audio_platform_worker/__init__.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/worker/src/audio_platform_worker/config.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/worker/src/audio_platform_worker/logging.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/worker/src/audio_platform_worker/main.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/worker/src/audio_platform_worker/tasks/__init__.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/worker/src/audio_platform_worker/tasks/analysis.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/worker/src/audio_platform_worker/tasks/generation.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "docs/evidence/internal-app/baseline.json",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "docs/evidence/internal-app/current-api.json",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "docs/evidence/internal-app/current-execution-storage.json",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "docs/evidence/internal-app/current-persistence.json",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "docs/product-specs/phase-boundaries.md",
+      "porcelain_status": "A ",
+      "sha256": "a0421f77a47336849e571a88d1c4b1b30bf58aec4abc1fc3e65d9f470c4361ee",
+      "state": "present"
+    },
+    {
+      "path": "docs/runbooks/internal-app-deploy.md",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "docs/runbooks/internal-app-rollback.md",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "infra/postgres/alembic/env.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "infra/postgres/alembic/script.py.mako",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "infra/postgres/alembic/versions/0001_phase2_foundation_baseline.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "infra/postgres/alembic/versions/0002_operators.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "infra/postgres/alembic/versions/0003_songs.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "infra/postgres/alembic/versions/0004_asset_version_graph.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "infra/postgres/alembic/versions/0005_transform_operations.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "infra/postgres/alembic/versions/0006_artifact_links.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "infra/postgres/alembic/versions/0007_jobs_audit.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "infra/postgres/alembic/versions/0008_eval_runs_evidence.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "infra/postgres/alembic/versions/0009_eval_ratings.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "packages/adapters/src/adapters/queues/__init__.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "packages/adapters/src/adapters/queues/progress.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "packages/adapters/src/adapters/queues/rq.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "packages/adapters/src/adapters/runtime/__init__.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "packages/adapters/src/adapters/runtime/health.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "packages/adapters/src/adapters/runtime/settings.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "packages/adapters/src/adapters/storage/base.py",
+      "porcelain_status": "AM",
+      "sha256": "13677090840848fb927ad41e70a8937ad5a007ea46811e3d4a4df08ad8b85f3f",
+      "state": "present"
+    },
+    {
+      "path": "packages/adapters/src/adapters/storage/filesystem.py",
+      "porcelain_status": "??",
+      "sha256": "f49e2934bb56818cf2bca48576103630b989a7181d8b4f5ee507ba1e6483385c",
+      "state": "present"
+    },
+    {
+      "path": "packages/adapters/src/adapters/storage/keys.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "packages/adapters/src/adapters/storage/orphans.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "packages/adapters/src/adapters/storage/policies.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "packages/adapters/src/adapters/storage/s3.py",
+      "porcelain_status": "??",
+      "sha256": "c21216702af6643513df5bd9a106043088cf109fd314787971ffc5bc934fb064",
+      "state": "present"
+    },
+    {
+      "path": "pyproject.toml",
+      "porcelain_status": "AM",
+      "sha256": "480bb2b1fb1ecffdffd7dd979ede643ca4c722c6b15e2da133a7346dff076375",
+      "state": "present"
+    },
+    {
+      "path": "scripts/check_internal_app_gates.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "scripts/check_internal_app_write_state.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "scripts/check_ops_openapi.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "scripts/export_pilot_evidence.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "scripts/generate_ops_openapi.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "scripts/import_pilot_manifest.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "scripts/internal_app_backup_restore_drill.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "scripts/internal_app_infra_smoke.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "scripts/rehearse_internal_app_rollback.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "scripts/report_pilot_operations.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "scripts/seaweedfs_capability_probe.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "scripts/validate_pilot_manifest.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/e2e/conftest.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/e2e/test_api_restart.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/e2e/test_backend_harness.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/e2e/test_backend_thin_slice_docker.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/e2e/test_backend_thin_slice_fake.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/e2e/test_log_correlation.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/e2e/test_orphan_recovery.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/e2e/test_redis_execution_loss.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/e2e/test_worker_restart.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/fixtures/fake_analysis_result.json",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/integration/test_duplicate_analysis_delivery.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/integration/test_postgres18_foundation_migration.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/integration/test_redis_execution_loss_recovery.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/integration/test_worker_restart_recovery.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/security/test_ops_api_security.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_alembic_baseline_bridge.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_alembic_scaffold.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_analysis_progress.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_analysis_worker_task.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_application_agents.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_application_boundary.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_artifact_repository.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_asset_version_repositories.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_audit_repository.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_backup_restore_drill.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_baseline_evidence.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_cancel_analysis.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_close_eval_run.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_complete_analysis.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_compose_contract_conformance.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_compose_postgres.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_compose_redis.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_compose_seaweedfs.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_create_eval_run.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_create_song.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_current_api_evidence.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_current_execution_storage_evidence.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_current_persistence_evidence.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_diagnose_version.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_enqueue_analysis.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_enqueue_generation.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_eval_repository.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_export_asset.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_filesystem_copy.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_filesystem_exists.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_filesystem_head.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_filesystem_range.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_finalize_version.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_generation_worker_task.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_import_asset.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_infra_smoke_guardrails.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_infra_smoke_make_target.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_internal_app_deploy_runbook.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_internal_app_gates.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_internal_app_rollback_runbook.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_internal_app_write_state.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_job_repository.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_job_states.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_multipart_abort_contract.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_multipart_contract.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_object_copy_contract.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_object_exists_contract.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_object_head_contract.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_object_keys.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_object_policies.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_object_range_contract.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_openapi_drift.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_openapi_generation_extension.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_openapi_snapshot.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_operator_repository.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_ops_api_activities.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_ops_api_agents.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_ops_api_analysis.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_ops_api_asset_import.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_ops_api_audit.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_ops_api_auth.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_ops_api_benchmarks.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_ops_api_dependencies.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_ops_api_diagnosis.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_ops_api_eval_runs.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_ops_api_evidence.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_ops_api_generation.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_ops_api_generation_registry.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_ops_api_job_actions.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_ops_api_jobs_query.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_ops_api_logging.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_ops_api_operations.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_ops_api_operators.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_ops_api_performer_tasks.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_ops_api_qc.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_ops_api_ratings.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_ops_api_router_registry.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_ops_api_scaffold.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_ops_api_songs.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_ops_api_system.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_ops_api_upload_session.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_ops_api_versions.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_ops_web_agents.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_orphan_cleanup.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_orphan_inventory.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_paid_retry_policy.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_performer_tasks.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_persistence_agents.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_persistence_dependencies.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_pilot_evidence_export.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_pilot_import.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_pilot_manifest.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_pilot_report.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_postgres_health.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_presign_contract.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_query_activities.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_query_benchmarks.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_query_evidence.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_query_operators.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_query_transform_operations.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_recover_analysis.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_redis_health.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_request_analysis.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_request_generation.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_rollback_rehearsal.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_runtime_settings.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_s3_copy.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_s3_exists.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_s3_head.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_s3_health.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_s3_multipart.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_s3_multipart_abort.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_s3_presign_get.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_s3_presign_put.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_s3_range.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_schema_artifact_links.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_schema_asset_version_graph.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_schema_eval_ratings.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_schema_eval_runs_evidence.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_schema_jobs_audit.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_schema_operators.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_schema_qc.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_schema_songs.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_schema_transform_operations.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_seaweedfs_probe_abort.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_seaweedfs_probe_copy.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_seaweedfs_probe_metadata.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_seaweedfs_probe_multipart.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_seaweedfs_probe_presign_get.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_seaweedfs_probe_presign_put.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_seaweedfs_probe_range.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_select_active_version.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_song_repository.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_submit_eval_rating.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_submit_qc.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_transform_operation_repository.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_unit_of_work.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_worker_agents.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_worker_dependencies.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_worker_logging.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_worker_scaffold.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/test_boundary.py",
+      "porcelain_status": "AM",
+      "sha256": "383e8b05b62f6488c2eb2c15f699f52b4c43ba846d2e0926e52679250912d1e6",
+      "state": "present"
+    },
+    {
+      "path": "uv.lock",
+      "porcelain_status": "AM",
+      "sha256": "45b79b38703d277752f6ccef1bb6690be4bd3f70f2ce83b13c29e3c0903fcbc9",
+      "state": "present"
+    },
+    {
+      "path": "verticals/burmese-music/pyproject.toml",
+      "porcelain_status": "A ",
+      "sha256": "de3d2e6c7f91173b705450795ad34f7d50e197cc9ae70641c16e345ca24139f7",
+      "state": "present"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/AGENTS.md",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/__init__.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/cancel_analysis.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/close_eval_run.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/complete_analysis.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/create_eval_run.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/create_song.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/diagnose_version.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/enqueue_analysis.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/enqueue_generation.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/export_asset.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/finalize_version.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/import_asset.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/job_states.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/paid_retry_policy.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/performer_tasks.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/ports/__init__.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/ports/artifacts.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/ports/assets.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/ports/audit.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/ports/evals.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/ports/jobs.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/ports/operators.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/ports/qc.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/ports/songs.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/ports/transform_operations.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/ports/unit_of_work.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/ports/versions.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/query_activities.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/query_benchmarks.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/query_evidence.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/query_operators.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/query_transform_operations.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/recover_analysis.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/request_analysis.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/request_generation.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/select_active_version.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/submit_eval_rating.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/submit_qc.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/AGENTS.md",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/__init__.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/models/__init__.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/models/artifacts.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/models/assets.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/models/audit.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/models/evals.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/models/jobs.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/models/operators.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/models/performer_tasks.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/models/qc.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/models/ratings.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/models/songs.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/models/transform_operations.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/models/versions.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/repositories/__init__.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/repositories/artifacts.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/repositories/assets.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/repositories/audit.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/repositories/evals.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/repositories/jobs.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/repositories/operators.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/repositories/qc.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/repositories/songs.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/repositories/transform_operations.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/repositories/versions.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/unit_of_work.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "apps/ops-web/src/app/routes.tsx",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "infra/postgres/alembic/versions/0010_upload_sessions.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "infra/postgres/alembic/versions/0011_qc_results.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "infra/postgres/alembic/versions/0012_performer_tasks.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_ops_api_system_providers.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_ops_api_system_storage.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_ops_api_waveform.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_query_waveform.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_upload_session_repository.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "tests/internal_app/test_worker_health.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/ports/upload_sessions.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/application/query_waveform.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/models/upload_sessions.py",
+      "porcelain_status": "",
+      "state": "absent"
+    },
+    {
+      "path": "verticals/burmese-music/src/burmese_music/persistence/repositories/upload_sessions.py",
+      "porcelain_status": "",
+      "state": "absent"
+    }
+  ]
+}
