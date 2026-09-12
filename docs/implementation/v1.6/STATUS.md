@@ -19,3 +19,4 @@ Date: 2026-09-12
 - Default SQLite runtime: READY.
 - Optional PostgreSQL/S3: supported by adapter boundary; local evidence required before deployment.
 - Heavy ML providers: NOT production-bound until Local Task Pack evidence passes.
+- License decisions recorded (run 20260912-2340): Pedalboard (GPL-3.0-only) and Essentia (AGPL-3.0-only) both NOT_ADOPTED; default registry keeps both license-gated (LOCAL-08 / LOCAL-12).

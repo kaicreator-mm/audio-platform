@@ -106,7 +106,12 @@
       "depends_on": [
         "LOCAL-07"
       ],
-      "status": "TODO"
+      "status": "DONE",
+      "run_id": "20260912-2340",
+      "verdict": "PASS",
+      "decision": "NOT_ADOPTED",
+      "evidence": "runtime/v1.6-local-evidence/20260912-2340/LOCAL-08.json",
+      "evidence_index": "docs/implementation/v1.6/local-validation/EVIDENCE-INDEX.md"
     },
     {
       "id": "LOCAL-09",
@@ -142,7 +147,12 @@
       "depends_on": [
         "LOCAL-07"
       ],
-      "status": "TODO"
+      "status": "DONE",
+      "run_id": "20260912-2340",
+      "verdict": "PASS",
+      "decision": "NOT_ADOPTED",
+      "evidence": "runtime/v1.6-local-evidence/20260912-2340/LOCAL-12.json",
+      "evidence_index": "docs/implementation/v1.6/local-validation/EVIDENCE-INDEX.md"
     },
     {
       "id": "LOCAL-13",

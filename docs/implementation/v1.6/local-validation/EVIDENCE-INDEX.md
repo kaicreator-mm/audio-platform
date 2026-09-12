@@ -94,6 +94,63 @@ Note: `LOCAL-07/cleanenv/` is an isolated throwaway virtualenv (thousands of
 third-party files) and is intentionally not itemized here; its identity is
 captured by `LOCAL-07/evidence/pip-freeze.txt` above.
 
+## LOCAL-08 — Pedalboard license decision (DONE / PASS — decision NOT_ADOPTED)
+
+License verified from retrieved metadata: PyPI `pedalboard` 0.9.25 license field
+carries the full GNU GPL v3 text + classifier `License :: OSI Approved :: GNU
+General Public License v3 (GPLv3)`; upstream `spotify/Pedalboard` LICENSE is
+GPL v3 (0.7.0/0.6.0 already carried the GPLv3 classifier). Gating verified
+executable: default registry never registers PedalboardProvider; provider
+defaults to LICENSE_GATED; `execute` without opt-in raises RuntimeError;
+explicit `license_accepted=True` works only inside the evidence cleanenv.
+
+| Artifact | sha256 | Verdict |
+| --- | --- | --- |
+| LOCAL-08.json | 269bd757cbd38254bdc15250d60bf3d2a876f2eeea14e7aefded08e49cf1fecf | PASS (NOT_ADOPTED) |
+| LOCAL-08.log | 9824c9f95e96d0e304406452b09147eaea86b61bc9a8d4dbb05397d5f8d46a41 | transcript (ALL_CHECKS PASS, exit 0) |
+| LOCAL-08/run_local08.py | 998820684553ab788abebc0e9a8a587fca6c5b07e5f19159deae958c9d637c1d | harness |
+| LOCAL-08/evidence/results.json | f03805c7ea5e2a2bd1cafaa6f2660d3a41626f596013c39cc0bfe69167d0a8fb | 6/6 checks PASS |
+| LOCAL-08/pypi-pedalboard.json | 17e18d7544614ab82ce54b556ed1ef5b425ba3b9a03e844d2495fc43f9fe8b25 | license source (PyPI) |
+| LOCAL-08/upstream-Pedalboard-LICENSE.txt | 3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986 | license source (upstream) |
+| LOCAL-08/pypi-pedalboard-0.7.0.json | e4fe7713b4d82eae438fc84f14174b5fbf696ae9fc479d095b704e5db3cc6b70 | heritage metadata check |
+| LOCAL-08/tone_in.wav | aa95bc8ff57dbf5b951aa6e4d250bae7d9bba3bd9b0b07ac93441a84f591bf45 | opt-in render input |
+| LOCAL-08/tone_gain_minus6.wav | 6bfb4490d9ae9c5bf2c62777ebfaa81c8d404545b431fbfb4f970ef0f9d20a97 | opt-in render output (isolated venv only) |
+
+Note: `LOCAL-08/cleanenv/` (uv venv --python 3.14, pedalboard 0.9.25 + numpy
+2.5.3 + soundfile 0.14.0) is an isolated throwaway virtualenv, not itemized
+here. Repo `.venv` / `pyproject.toml` / `uv.lock` untouched; no product code
+modified.
+
+## LOCAL-12 — Essentia license decision (DONE / PASS — decision NOT_ADOPTED)
+
+License verified from retrieved metadata: PyPI `essentia` 2.1b6.dev1438
+`license_expression` = `AGPL-3.0-only`; upstream `MTG/essentia` COPYING.txt is
+GNU AGPL v3; official docs state it "is also available under a proprietary
+license upon request" (none in place). Installability evidence: 0 of 218 wheels
+across all 23 PyPI releases are Windows wheels; `uv pip install essentia` fails
+on Python 3.14.7 and on the 3.12.14 fallback (sdist waf build fails:
+`ModuleNotFoundError: No module named 'imp'`). Gating verified executable:
+`audio.analysis.essentia` is LICENSE_GATED in the default registry, registry
+execute raises CapabilityUnavailable, and no opt-in execution path exists.
+
+| Artifact | sha256 | Verdict |
+| --- | --- | --- |
+| LOCAL-12.json | 58c091d59b6894bdab7198493cc3612837ce146e4b05c3e980a9f08b57d97979 | PASS (NOT_ADOPTED) |
+| LOCAL-12.log | a5fc273aa6a2b23e9fa23a3549db0e509b6b8a15c4f0a3e3fb285b2244c8b418 | transcript (ALL_CHECKS PASS, exit 0) |
+| LOCAL-12/run_local12.py | 20efad39f95d8380240a6b1bc27b72cc1ee71abf21e0c4018fbaa5401706c993 | harness |
+| LOCAL-12/evidence/results.json | 4cfd041eaca7292d90db11a65eaceb9623d9431eda50c32a71fbe7ce85359aae | 5/5 checks PASS |
+| LOCAL-12/pypi-essentia.json | a365fa86ae54247419084eeceeb18fb2906aa6f506e0e07503449d8766eb8945 | license + wheel census (PyPI) |
+| LOCAL-12/upstream-essentia-COPYING.txt | 857d4e8afe59718161905db0295c7e09d00674e0be844c2a0500465afbe06521 | license source (upstream AGPL v3) |
+| LOCAL-12/upstream-essentia-README.md | 39f559194a4f6055a5daeb34699033216e86771ff55563b033953df932c9d420 | upstream license statement |
+| LOCAL-12/essentia-upf-docs.html | f829f4c0731ef11b5141fd79a4af62c0c5a3658dad9fbb03fff6cef6b8023f13 | official dual-licensing statement |
+| LOCAL-12/install-python314.log | 6e2e7821e4d45047101f18fe975ea1e363d4579a143bfbc05a372cc1fd61bbcf | install failure (verbatim, exit 1) |
+| LOCAL-12/install-python312.log | 6f997a7ab58711d0d6abf9327bcb5883e524b8ac68703ff140376d0aa1ba6572 | install failure, py3.12 fallback (verbatim, exit 1) |
+
+Note: `LOCAL-12/cleanenv/` and `LOCAL-12/cleanenv312/` are isolated throwaway
+virtualenvs, not itemized here. Metadata discrepancy recorded in LOCAL-12.json:
+`models.py` advertises "AGPL-3.0-or-later / commercial" while PyPI SPDX is
+"AGPL-3.0-only"; product code left unmodified.
+
 ## History note
 
 The audit-baseline history rebuild (see LOCAL-01-FIX.json) rewrote commit SHAs.
