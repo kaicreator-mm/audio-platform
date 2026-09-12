@@ -665,6 +665,10 @@ product change made or needed. Summary: `FINAL-REGRESSION.json` (`"result": "PAS
 
 ## POSTFREEZE-TRUNCATION — LOCAL-07 fail-open closure (post-freeze change, base HEAD `008fde3`)
 
+Content commit: `40730c7` — Hidden Validation run 3 (recorded below) executed at exactly this
+committed state. The final branch HEAD is the immediate docs-only follow-up commit recording this
+line (self-reference prevents embedding its own SHA); verify with `git log -2 --oneline`.
+
 Provider read paths fail closed on truncated audio (`AudioTruncationError`); valid
 WAV/FLAC/MP3/OGG loading preserved. Design + gate numbers: "Post-freeze change — truncation
 fail-closed (LOCAL-07 finding)" in `VALIDATION_REPORT-20260912-2340.md`. Gates: ruff clean,
@@ -688,7 +692,7 @@ Base path: `runtime/v1.6-local-evidence/20260912-2340/POSTFREEZE-TRUNCATION/evid
 | measure_extended.py | 7167185cc493232f5c1108ec0748af2a1de8028fae71c1b1d1574e796e6f1ac5 | harness (near-end/estimator/AIFF/ffprobe) |
 | run_postfreeze_matrix.py | afe7093d5dc744ed92892edd9514c28794c082c4c91e8c2c7d244a9275d90dbd | harness (LOCAL-07 cleanenv, provider layer) |
 | hidden-run3/summary.json | 9f5fbd4b041c25d61e6d91c0a2c46ba8e7656952196b2c9c53c22d03a7ad0d55 | result: PASS |
-| hidden-run3/pytest.log | fa1211d6041863fc90bb9badc1ec12beb98ef85673ddbd7bad78fb4d68b875ec | 22 passed, 0 skipped |
+| hidden-run3/pytest.log | f37625bd53e90389ac9b5439574bc9918f46cf1e08a68935e0af3a2cfbeb7548 | 22 passed, 0 skipped |
 | hidden-run3/migration.log | 37ef513fd2bc52d816219161eabdf063a14249e16aaf77948e42b6d71fa2b15b | HV-MIG-001 PASS |
-| hidden-run3/environment.txt | e84f98ff45454b31e40c36ec938a0b94400e7057fb706ce974d7b83b4da59bfd | runner environment record (HEAD 008fde3) |
-| hidden-run3/run3-postfreeze.log | 4608d6997da08ecad80ca1a254a866b1e1d7591625b7dd3a62f44cde1d3be584 | full runner transcript (copy; original at C:\Dev\vCode\hidden_validation\audio-platform\v1.6.0\runs\run3-postfreeze.log) |
+| hidden-run3/environment.txt | 83fff3dab65e821db3af54dbac1a29c24bda6d15d675a19da28beec9d2b2f013 | runner environment record (HEAD 40730c7) |
+| hidden-run3/run3-postfreeze.log | 04fd371f15ac0c1fa4b0f34abbc1132f5c412a8e0310c53c03f7ec99d2b1d342 | full runner transcript (copy; original at C:\Dev\vCode\hidden_validation\audio-platform\v1.6.0\runs\run3-postfreeze.log) |
