@@ -267,6 +267,46 @@ arguments"); browser scenarios run by default — flag-free equivalent used.
 | LOCAL-06/screenshots/05-operators.png | 2236c5b2e961048c6c83a7483bf64ee529feffed1840000687bd794e23b810e1 | uncommitted screenshot |
 | LOCAL-06/screenshots/06-session-reset.png | cc66b461136e8539a02e163944c9bcd824bdfd53fc0c82dab40071b9db8fba99 | uncommitted (byte-identical to 01 = reset-to-landing proof) |
 
+## LOCAL-05 — S3-compatible optional backend (DONE / PASS)
+
+Shared SeaweedFS instance at `http://localhost:8333` was found **not running**
+at task start (`docker ps`: only postgres-18; no seaweedfs container in
+`docker ps -a`); it was restored with the exact documented command from
+`C:\Dev\Docker\seaweedfs\run.txt` reusing the existing volume `seaweedfs_data`
+(same shared instance, not a new/per-app one; `MaxVolumeId` confirms persisted
+state). Driver: boto3 is deliberately not in the locked dev group (pyproject
+comment), so validation used an isolated cleanenv venv
+(`LOCAL-05/cleanenv`, `uv venv --python 3.12` + `boto3==1.43.81` pinned to the
+uv.lock version; repo `.venv`/`pyproject.toml`/`uv.lock` untouched — `import
+boto3` in the repo venv still ModuleNotFoundError, `git status` on
+pyproject.toml/uv.lock clean). Validation drove the repo storage port
+(`adapters.storage.build_object_store` -> `BucketMappedObjectStore` ->
+`S3ObjectStore`, boto3 s3v4 path-style). Gates: connectivity+auth (health=ready,
+backend=s3-compatible, fingerprint `s3:d82f68b9bae972f3`); wrong secret fails
+closed (`SignatureDoesNotMatch`); put/get/head/exists/list round-trip on all 4
+logical buckets hash-verified (payload 132168 B, sha256
+`006e64c379b9f97c8f932101424c70ba1362fe6126ff940b2f5b97ee665d56c2`; port-level
+sha256 == raw provider sha256), put_file round-trip same hash, idempotent
+re-put, different bytes on versioned bucket -> `ObjectConflict` (fail closed),
+presign_get capability, hard_delete x4 with 4 deletion-audit records and
+`ObjectNotFound` on read-back/missing probes; default backend independence
+(no endpoint -> `backend=filesystem`, `filesystem://primary/...` URI, bytes on
+local disk hash-verified, S3 asset-bucket object count unchanged before/after);
+fail-closed: endpoint without credentials -> `ValueError` from factory;
+unreachable endpoint (`http://127.0.0.1:59999`) -> `EndpointConnectionError`
+with **zero** files written to the local data dir (no silent local fallback).
+Harness exit 0, 14/14 checks PASS. Cleanup: every object under the `local05/`
+prefix deleted (0 remaining in all buckets); buckets retained empty. Buckets:
+`audio-platform-local05-{ingestion,assets,artifacts,training}`. No product
+source changed.
+
+| Artifact | sha256 | Verdict |
+| --- | --- | --- |
+| LOCAL-05.json | 9354d245858d85416bc3e63e96e27fce1a4be52ce18bdd88ff434f7c8777bbae | PASS (14/14 checks) |
+| LOCAL-05.log | 236d9925eb41b3aa4d5bbf358764f65e4ca542937a2a43e96c4c70a8156f59c8 | transcript (harness + infra identity, exit 0) |
+| LOCAL-05/run_local05.py | c0dd6af78994d11353eaec3ded65e6e99d7d9d89150d22218d996d82c19d617b | validation harness (untracked) |
+| LOCAL-05/cleanenv/ | — | isolated driver venv (boto3 1.43.81 / botocore 1.43.93, py 3.12.14; not listed per-file) |
+
 ## History note
 
 The audit-baseline history rebuild (see LOCAL-01-FIX.json) rewrote commit SHAs.
