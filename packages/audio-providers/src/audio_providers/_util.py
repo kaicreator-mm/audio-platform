@@ -34,7 +34,7 @@ def require_source(source_uri: str | None) -> Path:
     return path
 
 
-def json_scalar(value: Any) -> object:
+def json_scalar(value: Any) -> Any:
     item = getattr(value, "item", None)
     if callable(item):
         return item()

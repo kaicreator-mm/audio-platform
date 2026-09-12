@@ -32,7 +32,8 @@ def recover_pending(container: Any, *, limit: int = 100) -> int:
     finder = getattr(container.repository, "list_dispatchable_jobs", None)
     if not callable(finder):
         return 0
-    jobs = finder(limit=limit)
+    # The repository protocol is duck-typed; the finder returns job rows.
+    jobs: Any = finder(limit=limit)
     submitted = 0
     for job in jobs:
         container.submit(dispatch_job, container, job["id"])

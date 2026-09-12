@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from pathlib import Path
+from typing import Any
 
 from audio_kernel.capabilities import (
     AudioCapability,
@@ -54,7 +55,8 @@ class NoiseReduceProvider:
     ) -> CapabilityResult:
         if capability_id != "audio.repair.spectral_gate":
             raise KeyError(capability_id)
-        params = dict(parameters or {})
+        # Parameters are opaque JSON-style values; consumers coerce with float()/int().
+        params: dict[str, Any] = dict(parameters or {})
         output_uri = params.get("output_uri")
         if not isinstance(output_uri, str) or not output_uri:
             raise ValueError("output_uri is required")

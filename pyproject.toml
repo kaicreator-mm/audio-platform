@@ -65,6 +65,15 @@ select = ["E", "F", "I", "UP", "B"]
 
 [tool.pyright]
 include = ["packages", "verticals", "tools", "apps"]
+# The optional provider stack (numpy/torch/torchaudio/soundfile/soxr/pedalboard/
+# librosa/boto3) is deliberately NOT part of the locked dev group: PostgreSQL/S3/
+# ML stacks are optional adapters. Minimal stubs under typings/ (pyright's
+# stubPath mechanism) let those optional imports resolve to Any instead of
+# reportMissingImports, without blanket-disabling import checking.
+stubPath = "typings"
+# Stubs above resolve to modules with no installable source in this environment;
+# only that diagnostic is disabled (reportMissingImports stays on).
+reportMissingModuleSource = false
 exclude = ["**/__pycache__", ".venv"]
 pythonVersion = "3.11"
 # Core and the adapter contracts carry the weight: Protocols, DTOs, a generic

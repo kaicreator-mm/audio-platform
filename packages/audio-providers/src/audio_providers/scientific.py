@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 from collections.abc import Mapping
 from pathlib import Path
+from typing import Any
 
 from audio_kernel.capabilities import (
     AudioCapability,
@@ -126,7 +127,8 @@ class ScientificAudioProvider:
         source_uri: str | None = None,
         parameters: Mapping[str, object] | None = None,
     ) -> CapabilityResult:
-        params = dict(parameters or {})
+        # Parameters are opaque JSON-style values; consumers coerce with float()/int().
+        params: dict[str, Any] = dict(parameters or {})
         if capability_id == "audio.pcm.info":
             path = require_source(source_uri)
             import soundfile as sf

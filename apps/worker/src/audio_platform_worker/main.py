@@ -135,6 +135,7 @@ def main() -> int:
         return 0
     finally:
         worker.close()
+    return 0
 
 
 __all__ = ["DatabaseWorker", "create_worker", "dispatch_job", "main", "run_job"]

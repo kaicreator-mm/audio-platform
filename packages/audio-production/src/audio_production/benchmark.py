@@ -28,8 +28,12 @@ class BenchmarkResult:
     details: str = ""
 
 
+class StepLike(Protocol):
+    capability_id: str
+
+
 class PlanLike(Protocol):
-    steps: tuple[object, ...]
+    steps: tuple[StepLike, ...]
 
 
 class PlannerLike(Protocol):
