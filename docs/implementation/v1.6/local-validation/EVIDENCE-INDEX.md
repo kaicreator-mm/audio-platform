@@ -350,3 +350,40 @@ blocked deps -> missing_dependency (no auto-promotion).
 
 Note: `LOCAL-10/cleanenv/` is an isolated throwaway virtualenv, intentionally not
 itemized; identity captured by `pip-freeze.txt` above.
+
+## LOCAL-14 — AI Runtime live integration smoke (PASS)
+
+Live backend: DeepSeek Anthropic-compatible endpoint
+(`https://api.deepseek.com/anthropic/v1/messages`), auth via `DEEPSEEK_API_KEY`
+from the environment (value never written to any artifact; transcripts store
+`x-api-key: ***REDACTED***`; byte-scan of all LOCAL-14 files found no key).
+Wiring: an evidence-local stdlib-urllib adapter (no provider SDK, no
+routing/fallback/critic/judge/consensus) implements
+`audio_harness.ai_runtime.AIExecutionPort` and is injected into
+`audio_production.AIRuntimePlanner`. Zero product code / dependency changes
+(`git diff HEAD -- pyproject.toml uv.lock packages apps` empty).
+
+Checklist (all PASS): (1) `audio.production.plan` issued as a structured
+`HarnessOperationRequest` through the port; (2) no model name in the port
+request (model requested runtime-side as `deepseek-chat`; the server itself
+resolved and served `deepseek-v4-flash`, proving model choice stays on the
+runtime side); (3) `ai_runtime_operation_id` `86027fd9-0b27-4900-8c6e-64e7f2ec7328`
+echoed from the live response id; (4) all returned steps are registry-validated
+ids (`audio.effect.highpass/gain/compressor.ffmpeg`); (5) invented
+`audio.quantum.hologram` -> `CapabilityNotRegistered`; (6) disallowed
+(registered-but-not-requested) `audio.analysis.essentia` -> ValueError
+"AI Runtime selected disallowed capability"; (7) operation -> runtime op id ->
+steps trace recorded in `live-summary.json`; (8) no AI-provider SDK added.
+Live timings: valid 1282.6 ms (299/121 tokens), invented 1228.1 ms (300/90),
+disallowed 1076.1 ms (299/59); zero 5xx retries. Offline: port + production
+contract suites 57 passed, exit 0.
+
+| Artifact | sha256 | Verdict |
+| --- | --- | --- |
+| LOCAL-14.json | 46ba073c6c99accf317c8c81e6f71d47fec28e7e63dbd38be3ba46ff8da9f44e | PASS |
+| LOCAL-14.log | 0c87979cccccf1aeb0d4a0fe6cf4ba7f00f4ccb546ae9f8401974322fd7fa9dc | PASS (exit 0) |
+| LOCAL-14/live_smoke.py | 12f0e036607732f4937d85fcabcf5fc1346e44fc8f744642496b3e64c2738818 | PASS |
+| LOCAL-14/live-summary.json | 99e3e7db56c0a78ba1d0add44b9ea34c3380474b0ed4487c0dbc7888326f0d4f | PASS |
+| LOCAL-14/transcripts/valid-attempt1.json | 50ed48b2fc4cd7db11122dda446505aa181260bea7d1f9e8e171c0fbac189d23 | PASS (HTTP 200, redacted) |
+| LOCAL-14/transcripts/invented-attempt1.json | 93e7e762091feaf84874e3c77a2ce2770e09a8595db451e5a8308af70e17eb5c | PASS (HTTP 200, redacted) |
+| LOCAL-14/transcripts/disallowed-attempt1.json | 1eba61e9211310e10fcc7875254d44f837908c22d0382d34974fabb9b4dcd24b | PASS (HTTP 200, redacted) |
