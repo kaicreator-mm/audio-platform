@@ -583,3 +583,39 @@ PENDING. Nothing above claims a listening judgment.
 | LOCAL-15/SCORECARD.md | 0813a20492b1e326b6d9cb237411ef7e400857724fce10c96ddbd9aaab8f8478 | human scorecard (human cols PENDING) |
 | LOCAL-15/local15-summary.json | 00237118fc285abd508f1e3296f5774f2f600e16e4d0d3ba7d4921aaf0ced9bb | full measured metrics |
 | LOCAL-15/corpus/corpus.json | fa6a7d5adf6d108a5202122526bc314f8541d0298754db3b5dd9ec5a69a233b7 | corpus provenance/licenses/hashes |
+
+## LOCAL-16 — Final local closeout (DONE / PASS)
+
+All 11 closeout gates exit 0 (run 20260912-2340, base HEAD 3526fe1):
+`uv lock --check`; `uv sync --locked --group dev`; `ruff check .`; `ruff format --check .`
+(650 files); `pyright packages verticals tools apps` (0 errors); full pytest
+**969 passed / 0 failed / 27 skipped** (84.97s; 27 vs LOCAL-01's 28 skips — one
+conditionally-skipped test varies with optional browser-group env, consistent with
+LOCAL-04's 969/27/0 sanity run); `pnpm install --frozen-lockfile`; vitest 8 files /
+63 tests passed; `pnpm build`; `api:check` (client in sync); fresh-SQLite
+`alembic upgrade head` to `0021_standalone_job_runtime`. Optional PG/S3 re-verify
+not mandated by tasks/LOCAL-16.md — LOCAL-04/05 evidence stands.
+
+**Evidence archive** (frozen before Hidden Validation):
+`runtime/v1.6-local-evidence/audio-platform-v1.6.0-local-evidence-20260912-2340.tar.xz`
+sha256 `e9bc0a15beb233a25cc81d233ff541932c6ee27162c57a573e13338cd8cfc6f3`
+(1.1 MB; exclusions listed in the ARCHIVE-MANIFEST.txt inside the archive:
+cleanenv venvs, model checkpoints, fixture/corpus/rendered audio — all hash-recorded
+in this index).
+
+| Artifact | sha256 | Verdict |
+| --- | --- | --- |
+| LOCAL-16.json | 1349adc5b34c7f410cff83d3c230eb6eca63e1dcfa34c755c6ee3cf5ca59aabd | PASS |
+| LOCAL-16.log | 93d7914aff9dd15f4e35578b409cc21203d75da4119e64e668a2d9e016861576 | transcript |
+| LOCAL-16/evidence/gate01-uv-lock-check.txt | b2b2738cc66da219fedbc622b3d307e27e6e7df22daf0146262fb76ad6a50d22 | PASS |
+| LOCAL-16/evidence/gate02-uv-sync.txt | 5e3381b793a5b6478a2790cacbcee9beb8d6edcd101ff57976f07f9f91364067 | PASS |
+| LOCAL-16/evidence/gate03-ruff-check.txt | 82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18 | PASS |
+| LOCAL-16/evidence/gate04-ruff-format-check.txt | 927ca86a3e01ce167dbc0e69796d40b2b12263e3ab1587c6d79a1123cb34d892 | PASS |
+| LOCAL-16/evidence/gate05-pyright.txt | 409bc8d9797bc7e7def87688b2db69573b00762f489cbd34c52af51c1a293815 | PASS (0 errors) |
+| LOCAL-16/evidence/gate06-pytest.txt | 2a73a372f081ac39de933cbf1322a055d51b5fa8eb15619e5983487c8b73a74e | PASS (969/0/27) |
+| LOCAL-16/evidence/gate07-pnpm-install.txt | f014fc337876f983a9cecd7fd76bb70c34f385d79a38097d213840ea894a371c | PASS |
+| LOCAL-16/evidence/gate08-vitest.txt | 9cb478b797b474f7a60ce5e7f010def6581817d823787e17bf53e1512f23a140 | PASS (63/63) |
+| LOCAL-16/evidence/gate09-build.txt | b492f9f7753e40d108ab578dfbe0a392a5a7b2dad26f2bded60a17e542ff5053 | PASS |
+| LOCAL-16/evidence/gate10-api-check.txt | 10a211c32fb40b032004e3ae89852e784ed128c0378ca41034c62d4e314245b2 | PASS |
+| LOCAL-16/evidence/gate11-alembic-fresh-sqlite.txt | d36dacf5d24a2d720761280990795ca62b4f8dfe77ef907264a912015bb95177 | PASS (0021 head) |
+| ARCHIVE-MANIFEST.txt | f57efd3fb99dca398ac932f8451f187c02caa93268bdf9f6fd0cc70ba4bd5882 | archive exclusion list |

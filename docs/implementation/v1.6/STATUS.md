@@ -8,7 +8,7 @@ Date: 2026-09-12
 | P1 Professional Execution Core | DONE (foundation) | AudioOperation, typed planner/executor, DecisionPacket, professional workflow contracts |
 | P2 Benchmark & Governed Evolution | DONE (foundation) | benchmark contracts/runner, Cairn/dx ports + deterministic fakes, shadow comparison |
 | P3 Creative Harness Foundation | DONE (foundation) | creative semantics/alternatives/diversity/replayable plan contracts |
-| External/local validation | OPEN | GPU/models, licenses, PostgreSQL/S3, browser, frontend toolchain |
+| External/local validation | CLOSED (run 20260912-2340) | LOCAL-00..16 executed; outcomes below |
 
 `DONE (foundation)` 表示 PRD v1.6 明确的 foundation exit scope 已实现；不表示专业模型 benchmark、
 专家 calibration、完整 creative generation 或所有外部 provider 已 production-certified。
@@ -20,3 +20,19 @@ Date: 2026-09-12
 - Optional PostgreSQL/S3: supported by adapter boundary; local evidence required before deployment.
 - Heavy ML providers: NOT production-bound until Local Task Pack evidence passes.
 - License decisions recorded (run 20260912-2340): Pedalboard (GPL-3.0-only) and Essentia (AGPL-3.0-only) both NOT_ADOPTED; default registry keeps both license-gated (LOCAL-08 / LOCAL-12).
+
+## Local validation closeout (run 20260912-2340)
+
+| Task | Verdict | Note |
+|---|---|---|
+| LOCAL-00..07, 09, 10, 13, 14 | PASS | identity/baseline, locked deps + static gates, frontend toolchain, SQLite release profile, PG optional backend, S3 optional backend, Playwright smoke, scientific clean-room, Demucs / singing-F0 / torch-matrix benchmarks, AI Runtime live smoke |
+| LOCAL-08 / LOCAL-12 | PASS — decision NOT_ADOPTED | Pedalboard GPL-3.0-only; Essentia AGPL-3.0-only (+ no Windows wheels); registries stay fail-closed |
+| LOCAL-11 | PASS_WITH_BLOCKED_PROVIDER | allin1 uninstallable on Windows (natten/madmom chain); librosa model-free reference PASS; `music.structure.allin1` stays MISSING_DEPENDENCY |
+| LOCAL-15 | BLOCKED_ON_HUMAN_EVAL | automated calibration complete (real licensed corpus, 13 runs, 0 invalid/0 unnecessary); engineer/musician listening scorecard PENDING — not claimable autonomously |
+| LOCAL-16 | PASS | all 11 closeout gates exit 0 (see below) |
+
+Known gaps, honestly recorded: GPU (CUDA/ROCm/MPS) axes unmeasured — no hardware present (LOCAL-13); demucs/torchcrepe/basic-pitch capabilities stay `requires_model` — no promotion on synthetic fixtures (LOCAL-09/10); LOCAL-04 product-divergence finding F-LOCAL-04-1 (PG idempotent re-create raises InFailedSqlTransaction) open for product fix.
+
+LOCAL-16 closeout gates (all exit 0): `uv lock --check`; `uv sync --locked --group dev`; `ruff check .`; `ruff format --check .`; `pyright packages verticals tools apps` (0 errors); full pytest 969 passed / 0 failed / 27 skipped; `pnpm install --frozen-lockfile`; vitest 63/63; `build`; `api:check`; fresh-SQLite `alembic upgrade head` to `0021_standalone_job_runtime`. Evidence archive: `runtime/v1.6-local-evidence/audio-platform-v1.6.0-local-evidence-20260912-2340.tar.xz` (sha256 in EVIDENCE-INDEX.md). Final closeout HEAD: recorded post-commit below.
+
+Closeout commit HEAD: PENDING_FINAL_COMMIT

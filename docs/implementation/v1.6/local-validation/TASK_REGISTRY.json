@@ -157,7 +157,12 @@
       "title": "Scientific audio provider clean-room",
       "class": "required",
       "depends_on": [],
-      "status": "DONE"
+      "status": "DONE",
+      "run_id": "20260912-2340",
+      "verdict": "PASS",
+      "evidence": "runtime/v1.6-local-evidence/20260912-2340/LOCAL-07.json",
+      "evidence_index": "docs/implementation/v1.6/local-validation/EVIDENCE-INDEX.md",
+      "notes": "Clean-room scientific stack on py3.14.7 isolated venv (numpy 2.5.3, scipy 1.18.1, soundfile 0.14.0, librosa 1.0.0, pyloudnorm 0.2.0, soxr 1.1.0, noisereduce 3.0.3; versions/licenses in LOCAL-07/evidence/versions-licenses.json). Coverage matrix over 10 fixtures x 7 libraries; garbage/not-audio inputs fail closed. Fail-open findings recorded for follow-up (see LOCAL-07.json)."
     },
     {
       "id": "LOCAL-08",
@@ -171,7 +176,8 @@
       "verdict": "PASS",
       "decision": "NOT_ADOPTED",
       "evidence": "runtime/v1.6-local-evidence/20260912-2340/LOCAL-08.json",
-      "evidence_index": "docs/implementation/v1.6/local-validation/EVIDENCE-INDEX.md"
+      "evidence_index": "docs/implementation/v1.6/local-validation/EVIDENCE-INDEX.md",
+      "notes": "NOT_ADOPTED because pedalboard is GPL-3.0-only (PyPI 0.9.25 license field + upstream LICENSE, both verified verbatim) and no GPL adoption authorization exists; equivalent capabilities (gain/compressor/limiter/filters) already AVAILABLE via FFmpeg. Registry stays fail-closed (provider not registered; execute without explicit license_accepted=True raises). Task process itself PASS (license + gating verified executable, 6/6 checks)."
     },
     {
       "id": "LOCAL-09",
@@ -227,7 +233,8 @@
       "verdict": "PASS",
       "decision": "NOT_ADOPTED",
       "evidence": "runtime/v1.6-local-evidence/20260912-2340/LOCAL-12.json",
-      "evidence_index": "docs/implementation/v1.6/local-validation/EVIDENCE-INDEX.md"
+      "evidence_index": "docs/implementation/v1.6/local-validation/EVIDENCE-INDEX.md",
+      "notes": "NOT_ADOPTED because essentia is AGPL-3.0-only (PyPI SPDX + upstream COPYING.txt; proprietary dual-license not obtained) and additionally uninstallable on Windows (0 of 218 wheels; sdist build fails on py3.14 and py3.12). Registry stays LICENSE_GATED with no opt-in path. Task process itself PASS (license + installability + gating verified, 5/5 checks)."
     },
     {
       "id": "LOCAL-13",
@@ -294,7 +301,12 @@
         "LOCAL-14",
         "LOCAL-15"
       ],
-      "status": "TODO"
+      "status": "DONE",
+      "run_id": "20260912-2340",
+      "verdict": "PASS",
+      "evidence": "runtime/v1.6-local-evidence/20260912-2340/LOCAL-16.json",
+      "evidence_index": "docs/implementation/v1.6/local-validation/EVIDENCE-INDEX.md",
+      "notes": "All 11 closeout gates exit 0 (uv lock/sync, ruff check/format, pyright 0 errors, pytest 969/0/27, pnpm install/vitest 63/63/build/api:check, fresh-SQLite alembic to 0021). Registry swept with per-task run_id/verdict/evidence + reasons for 08/12 NOT_ADOPTED, 11 PASS_WITH_BLOCKED_PROVIDER, 15 BLOCKED_ON_HUMAN_EVAL. Evidence archive audio-platform-v1.6.0-local-evidence-20260912-2340.tar.xz frozen (sha256 e9bc0a15beb233a25cc81d233ff541932c6ee27162c57a573e13338cd8cfc6f3) before Hidden Validation. Prerequisite LOCAL-15 remains BLOCKED_ON_HUMAN_EVAL per its own gate (automated phase complete); recorded, not overridden."
     }
   ]
 }

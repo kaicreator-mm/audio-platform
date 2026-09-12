@@ -74,6 +74,8 @@ Provider 缺失、模型缺失、许可证未接受必须显式显示 availabili
 
 Skipped 项主要是明确 opt-in 的 PostgreSQL / browser / environment gates。
 
+v1.6 本地验证（run `20260912-2340`，LOCAL-00..16）已在本地完成闭环：全量 `pytest -q` **969 passed / 0 failed / 27 skipped**，Vitest 63/63，全部 closeout 门通过；Pedalboard/Essentia 判 NOT_ADOPTED（GPL/AGPL），allin1 在 Windows 上 BLOCKED（`music.structure.allin1` 保持 MISSING_DEPENDENCY），demucs/torchcrepe/basic-pitch 保持 `requires_model`，GPU 轴无硬件未测，LOCAL-15 人工听评 scorecard 仍 PENDING（详见 `docs/implementation/v1.6/STATUS.md` 与 local-validation/EVIDENCE-INDEX.md）。
+
 当前容器无法联网且没有 ruff/pnpm 可执行环境，因此以下必须在本地完成：
 
 - `uv sync --locked`；
