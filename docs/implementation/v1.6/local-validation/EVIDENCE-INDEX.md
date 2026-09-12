@@ -221,6 +221,52 @@ invariant in `create_operation`); same-job retries are idempotent.
 | LOCAL-03/evidence/gate4-uvicorn.log | 7f20039ff4733b3916b820bd7d50c75d45b91f5f54517dfe466a69108f3ed82d | uvicorn transcript |
 | LOCAL-03/evidence/results.json | 09adddd50295234d991f722130751d89bafabb1cd4781c3b43adc9dae72b73e7 | PASS (machine-readable, per-step) |
 
+## LOCAL-06 — Playwright optional browser smoke (DONE / PASS)
+
+Browser group installed exactly per task pack (`uv sync --locked --group browser`:
+playwright 1.62.0 + pyee 13.0.1; `playwright install chromium` exit 0 — Chrome for
+Testing 151.0.7922.34 / playwright build v1234 already cached in
+`%LOCALAPPDATA%\ms-playwright` from earlier machine use, 0 bytes downloaded this
+task, provenance recorded). Production frontend rebuilt (tsc clean, vite 376 ms).
+Real release smoke (`scripts/internal_app_release_gate.py --web-dist-dir
+apps/ops-web/dist`): uvicorn + fresh SQLite + dist served, headless Chromium —
+`browser_authentication` (token -> "Enter studio" -> "Studio pulse"),
+`browser_browse_views` (Library/Jobs/Operators to networkidle),
+`browser_session_reset` (intercepted 401 on `/api/songs*` -> client resets to
+"listen closer" landing): 12 passed / 1 not_configured (schema_signature,
+PostgreSQL-only by design) / 0 failed, exit 0. Evidence capture over the same
+minimal flow: 6/6 steps, 0 console errors/warnings, 0 page errors, 0
+requestfailed, 0 unexpected HTTP >= 400; screenshots 01 and 06 byte-identical
+(independent corroboration of reset-to-landing). Optionality proven both ways:
+default env (no browser group, `import playwright` ModuleNotFoundError) still
+runs the gate 9 passed / 0 failed / exit 0 with browser_* not_configured, and
+the default vitest suite passes 63/63 (jsdom, no browser). Finding recorded
+(DOCS/TOOLCHAIN, no product impact): LOCAL_TASK_PACK's literal command passes
+`--browser`, which the gate parser does not define (exit 2, "unrecognized
+arguments"); browser scenarios run by default — flag-free equivalent used.
+
+| Artifact | sha256 | Verdict |
+| --- | --- | --- |
+| LOCAL-06.json | 71fc1bc404269c350975dcbe8b481236732b53ab9b9a4c5809a8192616c35bab | PASS |
+| LOCAL-06.log | 039a96bc1c0cbc9ae9061facadeb6bdc1e667936bd27a833c31b32f3c57e4c50 | transcript (env identity + all gates) |
+| LOCAL-06/evidence/env-identity.txt | e1811c669abca5175de7d446d653e87788208694b731de6edcaa04e5e8e28a40 | env identity (playwright-absent probe, pre-existing cache listing) |
+| LOCAL-06/evidence/gate0-optional-default-env.log | d4ee67371fd8e8f5e5565780b6730c65b2a3c0ffb98b77bd7c185f6afb7153e7 | PASS (optionality A: not_configured, exit 0) |
+| LOCAL-06/evidence/gate1-frontend-build.log | b92605b74923286de88c020bff60ad55a331c1dc856655edf26d9b03d0f70414 | PASS (exit 0, 376ms) |
+| LOCAL-06/evidence/gate2-browser-install.log | 9301a8e91e10ba08184cb4c8a98bfc19dc4c22597186744e16297f30729cad34 | PASS (playwright 1.62.0, install exit 0) |
+| LOCAL-06/evidence/gate2b-chromium-dryrun.log | 462492562d51cd17a604add0141d939142a67ac0f93a2cba4b74bb0e5085a653 | build/version/location proof (151.0.7922.34, v1234) |
+| LOCAL-06/evidence/gate3-browser-smoke.log | 8696c61bcb0d6208c25a72f582f069eb7d89e5accdd3fd539059a01a3d148837 | PASS (12/1/0, exit 0) + literal --browser exit 2 (doc drift) |
+| LOCAL-06/evidence/gate3-gate-summary.json | d3a9f98ad96ebaf80ddb48c8b3903bf599a080cf933967d4d39363b17715a979 | PASS (13 scenarios, machine-readable) |
+| LOCAL-06/evidence/gate4-evidence-capture.log | 80274f58ac42b684bb14162d753568c1ab31eb1e4b7ceb8933c414dc3321d2f2 | PASS (6/6 steps, console/network clean) |
+| LOCAL-06/evidence/gate5-vitest-no-browser.log | 1fcab231ec904659465572091c85cbf428be359aa1f49d14a1fb0dc2072f020c | PASS (optionality B: 63/63, no browser) |
+| LOCAL-06/browser-evidence.json | a8550059cabafea603995171fd9e8a76f947d336213359809ffc3c3bc6226962 | PASS (steps/timings/observations, Chromium 151.0.7922.34) |
+| LOCAL-06/capture_smoke_evidence.py | 080c4dbf9ff9bd8a292b506dfec48a664015354fb74e4df06a342687a0ab81f4 | throwaway capture harness (untracked) |
+| LOCAL-06/screenshots/01-landing-login.png | cc66b461136e8539a02e163944c9bcd824bdfd53fc0c82dab40071b9db8fba99 | uncommitted screenshot |
+| LOCAL-06/screenshots/02-studio-pulse.png | f708d66e18f257d4fa8c9d31a5fe7cf8be4eb70da278f468dcb0a422f3a7561a | uncommitted screenshot |
+| LOCAL-06/screenshots/03-library.png | 5cb55bca9679d248277c485730f5289548f5310d53f2f8d35f20ee1514da0768 | uncommitted screenshot |
+| LOCAL-06/screenshots/04-jobs.png | fdb6aea8e4781fa37b29b31d5a921e24df4f26a8034c2af00b33d856f852695a | uncommitted screenshot |
+| LOCAL-06/screenshots/05-operators.png | 2236c5b2e961048c6c83a7483bf64ee529feffed1840000687bd794e23b810e1 | uncommitted screenshot |
+| LOCAL-06/screenshots/06-session-reset.png | cc66b461136e8539a02e163944c9bcd824bdfd53fc0c82dab40071b9db8fba99 | uncommitted (byte-identical to 01 = reset-to-landing proof) |
+
 ## History note
 
 The audit-baseline history rebuild (see LOCAL-01-FIX.json) rewrote commit SHAs.

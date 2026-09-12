@@ -101,7 +101,12 @@
       "depends_on": [
         "LOCAL-01"
       ],
-      "status": "TODO"
+      "status": "DONE",
+      "run_id": "20260912-2340",
+      "verdict": "PASS",
+      "evidence": "runtime/v1.6-local-evidence/20260912-2340/LOCAL-06.json",
+      "evidence_index": "docs/implementation/v1.6/local-validation/EVIDENCE-INDEX.md",
+      "notes": "Minimal optional smoke only: playwright 1.62.0 (uv group browser) + Chromium 151.0.7922.34 (build v1234, already cached, 0 bytes downloaded); production dist + FastAPI + headless Chromium gate 12 passed / 1 not_configured (schema_signature, PostgreSQL-only by design) / exit 0. Optionality proven: default env reports browser_* not_configured with exit 0 and vitest passes 63/63 without browsers. Doc-drift finding recorded: LOCAL_TASK_PACK's literal `--browser` flag is not defined by the gate parser (exit 2); browser scenarios run by default."
     },
     {
       "id": "LOCAL-07",
