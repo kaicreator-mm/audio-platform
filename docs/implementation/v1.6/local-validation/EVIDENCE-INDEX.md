@@ -538,3 +538,48 @@ running.
 | LOCAL-04/evidence/step7-uv-sync-restore.txt | 153d20bf6a288e0888dde6d80f64cef5f1eca434a9cd2c4efbadf3cec910b228 | locked venv restored (psycopg removed) |
 | LOCAL-04/evidence/step8-full-suite-sanity.txt | a6b180e8eefeb7bd009366ea189fa0cec1f427a30680f2e723223d63016d881b | PASS (969 passed / 0 failed, 84.67s) |
 | LOCAL-04/evidence/step8b-ruff.txt | 82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18 | PASS (ruff check clean) |
+
+## LOCAL-15 — Professional audio calibration & expert evidence (DONE automated phase / BLOCKED_ON_HUMAN_EVAL)
+
+Held-out REAL corpus of 11 license-verified archive.org recordings (6 LibriVox
+speech PD-mark, 2 music CC-BY-4.0, 3 CC-BY-SA-3.0; licenseurl quoted verbatim per
+item in corpus/corpus.json, sha256 per file) plus 5 CLEARLY LABELLED derived
+items (documented ffmpeg defect injections: hard-clip, DC-offset, white-noise
+mix, corrupt truncation; and one loudnorm-derived already-compliant no-op
+probe). Wikimedia upload endpoints were unreachable from this network
+(verified timeouts); archive.org metadata licensing was used instead. Corpus
+audio files are intentionally uncommitted; hashes recorded.
+
+Production stack driven end-to-end (LOCAL-07 cleanenv interpreter +
+repo package src): canonicalisation via `audio.transform.ffmpeg`
+(48 kHz/pcm_s24le), typed planning via `audio_production.DeterministicPlanner`
+/ `AIRuntimePlanner`, capability registry via `audio_providers.default_registry`
+(17 available / 25 registered), execution via `CapabilityExecutor`.
+
+Results across 13 workflow runs covering all 5 workflows: 0 invalid actions,
+0 unnecessary actions, 8 correct NO_ACTION decisions (incl. MS-03
+already-compliant mastering no-op and AR-01 real-archive noise assessed as
+not warranting repair), 12/13 evidence-complete DecisionPackets (AR-03
+correctly blocked on corrupt input), 4 A/B render pairs with real measurement
+deltas (mastering to -14.0 LUFS / TP -1.2 dBTP; DC 0.12 -> 1.5e-5 via 10 Hz
+highpass; spectral-gate noise reduction), 0 human interventions during the
+run. Fail-closed probes all REJECTED as designed: essentia license_gated,
+demucs/torchcrepe/allin1 missing_dependency/requires_model, unknown id
+CapabilityNotRegistered; AI-port contract rejected an uppercase operation_id
+on first attempt. Live DeepSeek planning (evidence-local curl adapter over
+AIExecutionPort, key redacted): 2 successful plans, ~1.1-1.2 s, 205+~300/102+~90
+tokens.
+
+Verdict BLOCKED_ON_HUMAN_EVAL: the task gate requires an engineer/musician
+scorecard and states automated tests do not replace listening evaluation; no
+human listener was available in this autonomous session, so all human columns
+(A/B preference, listening notes, engineer sign-off) in SCORECARD.md remain
+PENDING. Nothing above claims a listening judgment.
+
+| artifact | sha256 | note |
+|---|---|---|
+| LOCAL-15/LOCAL-15.json | e30bc48f1e1baf3800505024d7d687c0edc5fa18f904412cd62c0780dc10b4a2 | evidence record (BLOCKED_ON_HUMAN_EVAL) |
+| LOCAL-15/LOCAL-15.log | 40b7a5302f282eff96a6d7f15490c8821340415728b50607516f1876a6ce0491 | run log (exit 0) |
+| LOCAL-15/SCORECARD.md | 0813a20492b1e326b6d9cb237411ef7e400857724fce10c96ddbd9aaab8f8478 | human scorecard (human cols PENDING) |
+| LOCAL-15/local15-summary.json | 00237118fc285abd508f1e3296f5774f2f600e16e4d0d3ba7d4921aaf0ced9bb | full measured metrics |
+| LOCAL-15/corpus/corpus.json | fa6a7d5adf6d108a5202122526bc314f8541d0298754db3b5dd9ec5a69a233b7 | corpus provenance/licenses/hashes |

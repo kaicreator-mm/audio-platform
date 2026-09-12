@@ -264,7 +264,13 @@
       "title": "Professional audio calibration & expert evidence",
       "class": "manual",
       "depends_on": [],
-      "status": "TODO"
+      "status": "BLOCKED_ON_HUMAN_EVAL",
+      "run_id": "20260912-2340",
+      "verdict": "BLOCKED_ON_HUMAN_EVAL",
+      "evidence": "runtime/v1.6-local-evidence/20260912-2340/LOCAL-15/LOCAL-15.json",
+      "evidence_index": "docs/implementation/v1.6/local-validation/EVIDENCE-INDEX.md",
+      "scorecard": "runtime/v1.6-local-evidence/20260912-2340/LOCAL-15/SCORECARD.md",
+      "notes": "Automated phase complete over a held-out REAL corpus (11 license-verified archive.org items + 5 clearly labelled derived defect/no-op items): 13 workflow runs across all 5 workflows, 0 invalid actions, 0 unnecessary actions, 8 correct NO_ACTION decisions, 12/13 evidence-complete DecisionPackets, 4 A/B render pairs with measured deltas, 5 fail-closed probes all rejecting as designed, 2 live DeepSeek-planned operations, 0 human interventions. Verdict is BLOCKED_ON_HUMAN_EVAL because the acceptance gate requires an engineer/musician scorecard and states automated tests do not replace listening evaluation; no human listener was available in this autonomous session, so all human columns in SCORECARD.md are honestly PENDING and no listening judgments are claimed."
     },
     {
       "id": "LOCAL-16",
