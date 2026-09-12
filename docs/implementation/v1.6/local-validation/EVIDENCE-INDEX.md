@@ -151,6 +151,40 @@ virtualenvs, not itemized here. Metadata discrepancy recorded in LOCAL-12.json:
 `models.py` advertises "AGPL-3.0-or-later / commercial" while PyPI SPDX is
 "AGPL-3.0-only"; product code left unmodified.
 
+## LOCAL-09 — Demucs source-separation benchmark (DONE / PASS; capability stays REQUIRES_MODEL)
+
+CPU-only cleanenv (py3.12.14, demucs==4.0.1, torch==2.4.1+cpu, OMP/torch threads=8).
+Model pin: htdemucs bag, checkpoint `955717e8-8726e21a.th` sha256
+`8726e21a993978c7ba086d3872e7608d7d5bfca646ca4aca459ffda844faa8b4` from
+`https://dl.fbaipublicfiles.com/demucs/hybrid_transformer/955717e8-8726e21a.th`
+(demucs 4.0.1 pinned remote manifest). Code license MIT; no separately published
+weights license (upstream archived 2025-01-01). 7/7 fixtures separated,
+bit-deterministic x3, garbage input + unknown model sig fail closed.
+Promotion NOT performed (synthetic fixtures, weights license unverified).
+
+| Artifact | sha256 | Verdict |
+| --- | --- | --- |
+| LOCAL-09.json | 6a6cb2e50b90a45c479e5d7d8524225f727ab94c829db93faff2cec4ae057f82 | PASS |
+| LOCAL-09.log | 8f0b80fc1c2de6b8581f4985347d0a5180b15f5c400390ecfe2d1fb0ef90b3b6 | PASS (exit 0) |
+| LOCAL-09/run_local09.py | b80b0ece2532f7a9c697b2e6084c04f5d60d212a4d5d12303e79abf38c25e225 | PASS |
+| LOCAL-09/evidence/results.json | 5abee43237ebad2ff489adf24c43d2a41011f0e4f9e1e78409ed68679f2881f6 | PASS |
+| LOCAL-09/evidence/residual.json | af316cdcbfe6671af7a3b82fc883b7e47cecabaf75d0dcb2c5a00be6ed1a999c | PASS |
+| LOCAL-09/evidence/adapter_probe.py | 0849c503b0ffcaee5ad8a6e86a7e2eb1ea071445cd91326bd4ba8abbcb5f1870 | PASS |
+| LOCAL-09/evidence/adapter_probe.json | 29741c093c4b1daf3674c11397de7b53e58cc933098bc10848db0d665d580cb9 | PASS (fail_closed_check=true) |
+| LOCAL-09/evidence/pip-freeze.txt | 591b621877fbada21ce23f26e586e53fb8ef3bf95e6a6667a6a57171d63f75be | env identity |
+| LOCAL-09/fixtures/vocal_heavy.wav | f9ce10b40c210f8fe4ed8d2445cb1dd1bda05647553f7c3afca89f3e3bdd8295 | fixture |
+| LOCAL-09/fixtures/overlap.wav | d285061e28a9c7403a4e4cc0b38e16bcd86690a9ef300171b7ff866c56da601b | fixture |
+| LOCAL-09/fixtures/mono.wav | 610ed889ba0a182598fc10003a7221f9013c366342e7a310ad97a1361b91df8e | fixture |
+| LOCAL-09/fixtures/stereo.wav | 8d2d559eeba8c3692572bb1c7ac8c00a95b2b592e92d09eca72f335d727cc971 | fixture |
+| LOCAL-09/fixtures/noisy_live.wav | cd5902a6141231534e5d3785c8c13bb594699387bc51435ee26c7f515e56f6c9 | fixture |
+| LOCAL-09/fixtures/burmese_standin.wav | b07d9f7f39422a61306750e8d1000f0b8ac212f23c0fc2641092ae587ae2506b | fixture (SYNTHETIC stand-in) |
+| LOCAL-09/fixtures/noisy_local07.wav | 0229600b77d52c55ccd63d5b906c754331ead3725cc3588ef0950295296b58e2 | fixture (reused LOCAL-07, hash matches) |
+| LOCAL-09/checkpoints/955717e8-8726e21a.th | 8726e21a993978c7ba086d3872e7608d7d5bfca646ca4aca459ffda844faa8b4 | uncommitted (80 MB) |
+| LOCAL-09/out/ (9 runs x 4 stem WAVs) | per-file sha256 inside evidence/results.json | PASS |
+
+Note: `LOCAL-09/cleanenv/` is an isolated throwaway virtualenv, intentionally not
+itemized; identity captured by `pip-freeze.txt` above.
+
 ## History note
 
 The audit-baseline history rebuild (see LOCAL-01-FIX.json) rewrote commit SHAs.

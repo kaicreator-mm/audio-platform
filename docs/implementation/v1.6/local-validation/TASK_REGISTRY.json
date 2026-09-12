@@ -120,7 +120,12 @@
       "depends_on": [
         "LOCAL-07"
       ],
-      "status": "TODO"
+      "status": "DONE",
+      "run_id": "20260912-2340",
+      "verdict": "PASS",
+      "evidence": "runtime/v1.6-local-evidence/20260912-2340/LOCAL-09/LOCAL-09.json",
+      "evidence_index": "docs/implementation/v1.6/local-validation/EVIDENCE-INDEX.md",
+      "notes": "CPU-only benchmark (demucs==4.0.1, torch 2.4.1+cpu, py3.12.14 cleanenv, 8 threads): 7/7 fixtures separated; checkpoint htdemucs 955717e8-8726e21a.th sha256 8726e21a9939...aa8b4 pinned from dl.fbaipublicfiles.com per demucs 4.0.1 remote manifest; bit-deterministic across 3 runs; garbage input and unknown model sig fail closed. Capability audio.separation.demucs remains availability=requires_model per task gate: weights license not separately published and fixtures were synthetic stand-ins (incl. Burmese), so promotion to AVAILABLE was NOT performed — benchmark evidence exists for a future governance decision. Note: docs/implementation/v1.6/LOCAL_TASK_PACK.md lists a different LOCAL-09 (music structure/all-in-1); tasks/LOCAL-09.md (Demucs) treated as authoritative per instructions."
     },
     {
       "id": "LOCAL-10",
