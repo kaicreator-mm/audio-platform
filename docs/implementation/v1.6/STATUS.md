@@ -37,3 +37,10 @@ Known gaps, honestly recorded: GPU (CUDA/ROCm/MPS) axes unmeasured — no hardwa
 LOCAL-16 closeout gates (all exit 0): `uv lock --check`; `uv sync --locked --group dev`; `ruff check .`; `ruff format --check .`; `pyright packages verticals tools apps` (0 errors); full pytest 969 passed / 0 failed / 27 skipped; `pnpm install --frozen-lockfile`; vitest 63/63; `build`; `api:check`; fresh-SQLite `alembic upgrade head` to `0021_standalone_job_runtime`. Evidence archive: `runtime/v1.6-local-evidence/audio-platform-v1.6.0-local-evidence-20260912-2340.tar.xz` (sha256 in EVIDENCE-INDEX.md). Final closeout HEAD: recorded post-commit below.
 
 Closeout content commit: `1bd7a08a822a2cb0fc07c02c5a383e086a7c88a0` (LOCAL-16 verdict, docs sync, evidence-index hashes). The final branch HEAD is the immediate follow-up commit recording this line (self-reference prevents embedding its own SHA); verify with `git log -2 --oneline`.
+
+Final validation report for this run: `docs/implementation/v1.6/VALIDATION_REPORT-20260912-2340.md`
+(run identity, LOCAL-00..16 verdicts, Hidden Validation PASS run 2, final gate numbers — post-hidden
+pytest 973 passed / 0 failed / 23 skipped, frontend quartet re-verified exit 0 — adoption state,
+unresolved risks; "VALIDATED" label withheld pending LOCAL-15 human sign-off). Final regression
+touch-up evidence: `runtime/v1.6-local-evidence/20260912-2340/FINAL-REGRESSION/` (indexed in
+EVIDENCE-INDEX.md).

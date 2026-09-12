@@ -640,3 +640,25 @@ Windows Python).
 | HIDDEN-VALIDATION/migration.log | 37ef513fd2bc52d816219161eabdf063a14249e16aaf77948e42b6d71fa2b15b | HV-MIG-001 PASS |
 | HIDDEN-VALIDATION/environment.txt | 3c8a5afbfbfaf747ce2346d0a112e3d837cd188a25ac3d95535d45fd24909eea | runner environment record |
 | HIDDEN-VALIDATION/audio-platform-v1.6-hidden-validation-20260913-052704.tar.gz | 174a1ea8884d9742e985c8b141da7cd8408c48eb29caf00db261c82ae4cb47ff | pack's own result report |
+
+## FINAL-REGRESSION — post-hidden final regression touch-up (DONE / PASS)
+
+Frontend quartet re-run at pre-closeout HEAD `a303048` (it had not been re-executed since
+LOCAL-16); supplementary ruff pair + full pytest re-run archived to pin the post-hidden numbers.
+All gates exit 0; the single first-run pytest failure
+(`test_harness_alias_pinning.py::test_concurrent_moves_have_exactly_one_winner`) is a
+toolchain/timing flake — passed isolated in 0.11 s, full-suite re-run green
+973 passed / 0 failed / 23 skipped (matches the post-hidden re-verification exactly). No
+product change made or needed. Summary: `FINAL-REGRESSION.json` (`"result": "PASS"`).
+
+| Artifact | sha256 | Verdict |
+| --- | --- | --- |
+| FINAL-REGRESSION.json | 378bd16ca5cee448cec58a71a17c90e10406a7682bbe0dc47f2dae255dc4128d | PASS |
+| FINAL-REGRESSION/evidence/gate1-install.log | c56080fe9771aeff4267dbaea53bd81801a3bfd84918627b847f82e139c4b798 | PASS |
+| FINAL-REGRESSION/evidence/gate2-test.log | d84bf6b7416baa845ac6e6cd8c1c204571f3e4b7d2ac5c25da2d31c3e8e13427 | PASS (63/63) |
+| FINAL-REGRESSION/evidence/gate3-build.log | 6dc3612c9641a6a0367d8dc8d3bb9f4107c95d114914417057756f16f5785d04 | PASS |
+| FINAL-REGRESSION/evidence/gate4-apicheck.log | e469a1f1ecb5b47fafc8e54cdfe8b1d5775d8d3e9467cb4a655ec81391f157b7 | PASS (no drift) |
+| FINAL-REGRESSION/evidence/gate5-ruff.txt | 84191c67dae6119fe66131812ffb106f8553ce11d38421ae4458b3f4f6717643 | PASS (check + format clean) |
+| FINAL-REGRESSION/evidence/gate6-pytest.txt | 5c3145256eaedb0eb2d10ee907913ed9a9c1983f668b4ea168fb962269809dcc | 972/1/23 — flake-classified |
+| FINAL-REGRESSION/evidence/gate6b-pytest-isolated-rerun.txt | 32c96487ddb738e4e188072975f99f9a81ce36c5902059704cd2e86061b12f7f | PASS (flake proof, 0.11 s) |
+| FINAL-REGRESSION/evidence/gate6c-pytest-rerun.txt | 0b4768a284c9e11597aa2640dd5f0ae223bfc072cd707489eaf903a8e2e548b6 | PASS (973/0/23) |
