@@ -21,19 +21,20 @@
       "depends_on": [
         "LOCAL-00"
       ],
-      "status": "BLOCKED",
+      "status": "DONE",
       "run_id": "20260912-2340",
-      "verdict": "BLOCKED",
-      "evidence": "runtime/v1.6-local-evidence/20260912-2340/LOCAL-01.json",
+      "verdict": "PASS",
+      "evidence": "runtime/v1.6-local-evidence/20260912-2340/LOCAL-01-FIX.json",
+      "evidence_index": "docs/implementation/v1.6/local-validation/EVIDENCE-INDEX.md",
       "gate_exit_codes": {
         "uv sync --locked --group dev": 0,
         "uv lock --check": 0,
-        "ruff check .": 1,
-        "ruff format --check .": 1,
-        "pyright packages verticals tools apps": 1,
-        "pytest -q": 1
+        "ruff check .": 0,
+        "ruff format --check .": 0,
+        "pyright packages verticals tools apps": 0,
+        "pytest -q": 0
       },
-      "blocked_reason": "4 of 6 gates failed: 74 ruff lint errors + 30 unformatted files (baseline code debt); 46 pyright errors (27 missing optional-dependency imports, 19 baseline type errors); pytest 4 failed/964 passed (1 architecture-audit baseline-rev issue from re-initialized repo history + 3 source-package gate failures caused by tracked runtime/ evidence paths from LOCAL-00 commit dc7e272)."
+      "fix_record": "First run BLOCKED (4/6 gates failed; see LOCAL-01.json). Unblocked by: git history rebuild with orphan v1.4 baseline root cbe7a18 (audit fallback now measures 106 new production files; old chain kept on pre-rebuild-backup); git rm -r --cached runtime/ + tracked EVIDENCE-INDEX.md with sha256 per artifact; ruff debt cleared (74 errors + 30 format files, zero noqa); pyright 46 errors resolved (typings/ stubs for the 11 optional-stack modules via stubPath + 8 real behavior-preserving source fixes). Final: pytest 968 passed / 0 failed / 28 skipped."
     },
     {
       "id": "LOCAL-02",
