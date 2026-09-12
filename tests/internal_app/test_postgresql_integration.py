@@ -328,6 +328,163 @@ def test_worker_reconciliation_requeues_stale_running(repository) -> None:
     assert repository.get_job(job_id)["state"] == "queued"
 
 
+def _idempotency_fixture(repository) -> tuple[str, str]:
+    """Create the song -> asset -> version chain used by the re-create tests.
+
+    Every id is deterministic and ``PREFIX``-branded so re-runs stay idempotent
+    and cleanup covers all rows (including ``track_versions``, whose key would
+    otherwise be system-generated and unprefixed).
+    """
+    repository.seed_operator()
+    repository.create_song("pg int idempotency", "operator_local", song_id=f"{PREFIX}idem_song")
+    repository.create_asset(
+        asset_id=f"{PREFIX}idem_asset",
+        kind="audio.source",
+        object_uri="file:///pg-int-idem.wav",
+        content_hash="c" * 64,
+        size_bytes=1,
+        media_type="audio/wav",
+        operator_id="operator_local",
+    )
+    version = repository.create_version(
+        song_id=f"{PREFIX}idem_song",
+        asset_id=f"{PREFIX}idem_asset",
+        role="audio.source",
+        operator_id="operator_local",
+        version_id=f"{PREFIX}idem_version",
+    )
+    return f"{PREFIX}idem_song", str(version["id"])
+
+
+@pytest.fixture
+def append_only_safe_cleanup(clean_rows):
+    """Remove the re-create tests' rows including append-only track_versions.
+
+    ``create_version`` writes ``track_versions``, which the foundation schema
+    guards with ``reject_immutable_update_or_delete()`` (BEFORE UPDATE OR
+    DELETE).  The plain-DELETE ``clean_rows`` fixture cannot remove rows
+    there, so these tests delete their own rows with
+    ``session_replication_role = replica`` first (superuser, disposable
+    database only — the same bypass the LOCAL-04 validation harness uses).
+    Afterwards ``clean_rows`` matches zero rows and cannot trip the trigger.
+    """
+    yield
+    engine = sa.create_engine(str(TEST_URL))
+    with engine.begin() as conn:
+        conn.execute(sa.text("SET session_replication_role = replica"))
+        for table, key_column in CLEANUP_TABLES.items():
+            conn.execute(sa.text(f"DELETE FROM {table} WHERE {key_column} LIKE '{PREFIX}%'"))
+        conn.execute(sa.text("DELETE FROM jobs WHERE id LIKE 'job\\_%'"))
+    engine.dispose()
+
+
+def test_idempotent_recreate_returns_existing_row_on_postgresql(
+    repository, append_only_safe_cleanup
+) -> None:
+    """F-LOCAL-04-1: the failed-INSERT fallback must stay usable on PostgreSQL.
+
+    A failed INSERT aborts the whole PostgreSQL transaction, so the
+    idempotent re-create fallback (which re-SELECTs the existing row) used to
+    raise ``InternalError(InFailedSqlTransaction)`` for
+    ``create_performer_task`` / ``create_performance_order`` /
+    ``create_qc_result`` while SQLite returned the existing row.
+    """
+    song_id, version_id = _idempotency_fixture(repository)
+    task = repository.create_performer_task(
+        id=f"{PREFIX}idem_task",
+        song_id=song_id,
+        performer_ref="performer-idem",
+        rights_evidence_ref="evidence/idem",
+    )
+    order = repository.create_performance_order(
+        id=f"{PREFIX}idem_order",
+        version_id=version_id,
+        performer_task_id=task["id"],
+        created_by="operator_local",
+        assignments=[{"part": "part1", "performer_ref": "performer-idem"}],
+    )
+    qc = repository.create_qc_result(
+        id=f"{PREFIX}idem_qc",
+        version_id=version_id,
+        checks={"loudness_ok": True},
+        submitted_by="operator_local",
+    )
+    song_again = repository.create_song(
+        "pg int idempotency", "operator_local", song_id=f"{PREFIX}idem_song"
+    )
+    task_again = repository.create_performer_task(
+        id=f"{PREFIX}idem_task",
+        song_id=song_id,
+        performer_ref="performer-idem",
+        rights_evidence_ref="evidence/idem",
+    )
+    order_again = repository.create_performance_order(
+        id=f"{PREFIX}idem_order",
+        version_id=version_id,
+        performer_task_id=task["id"],
+        created_by="operator_local",
+        assignments=[{"part": "part1", "performer_ref": "performer-idem"}],
+    )
+    qc_again = repository.create_qc_result(
+        id=f"{PREFIX}idem_qc",
+        version_id=version_id,
+        checks={"loudness_ok": True},
+        submitted_by="operator_local",
+    )
+    assert song_again["id"] == f"{PREFIX}idem_song"
+    assert task_again["id"] == task["id"]
+    assert order_again["id"] == order["id"]
+    assert qc_again["id"] == qc["id"]
+
+
+def test_idempotent_recreate_conflict_is_content_conflict_on_postgresql(
+    repository, append_only_safe_cleanup
+) -> None:
+    """Re-create with different content stays a transport-neutral conflict."""
+    song_id, version_id = _idempotency_fixture(repository)
+    task = repository.create_performer_task(
+        id=f"{PREFIX}idem_task_conflict",
+        song_id=song_id,
+        performer_ref="performer-idem",
+        rights_evidence_ref="evidence/idem",
+    )
+    repository.create_performance_order(
+        id=f"{PREFIX}idem_order_conflict",
+        version_id=version_id,
+        performer_task_id=task["id"],
+        created_by="operator_local",
+        assignments=[{"part": "part1", "performer_ref": "performer-idem"}],
+    )
+    repository.create_qc_result(
+        id=f"{PREFIX}idem_qc_conflict",
+        version_id=version_id,
+        checks={"loudness_ok": True},
+        submitted_by="operator_local",
+    )
+    with pytest.raises(RuntimeError, match="content_conflict"):
+        repository.create_performer_task(
+            id=f"{PREFIX}idem_task_conflict",
+            song_id=song_id,
+            performer_ref="performer-other",
+            rights_evidence_ref="evidence/idem",
+        )
+    with pytest.raises(RuntimeError, match="content_conflict"):
+        repository.create_performance_order(
+            id=f"{PREFIX}idem_order_conflict",
+            version_id=version_id,
+            performer_task_id=task["id"],
+            created_by="operator_local",
+            assignments=[{"part": "part2", "performer_ref": "performer-other"}],
+        )
+    with pytest.raises(RuntimeError, match="content_conflict"):
+        repository.create_qc_result(
+            id=f"{PREFIX}idem_qc_conflict",
+            version_id=version_id,
+            checks={"loudness_ok": False},
+            submitted_by="operator_local",
+        )
+
+
 def test_worker_restart_preserves_durable_pending_job() -> None:
     """A fresh worker process view must discover the durable pending job."""
     first = SqlAlchemyLibraryRepository(str(TEST_URL))

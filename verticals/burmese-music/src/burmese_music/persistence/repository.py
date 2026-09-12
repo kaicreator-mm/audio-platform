@@ -1680,6 +1680,20 @@ class SqlAlchemyLibraryRepository:
             for row in rows
         ]
 
+    def _existing_after_failed_insert(self, table: Table, row_id: str) -> Any:
+        """Re-read a row on a fresh connection after a failed INSERT.
+
+        PostgreSQL aborts the whole transaction on a failed statement, so an
+        idempotent re-create fallback cannot reuse the failed INSERT's
+        connection: the follow-up SELECT would raise
+        ``InternalError(InFailedSqlTransaction)``.  SQLite only rolls back the
+        failed statement, which previously hid the divergence.  This is the
+        same fresh-connection fallback ``create_song`` uses via ``get_song``.
+        """
+
+        with self.engine.connect() as fallback_conn:
+            return fallback_conn.execute(select(table).where(table.c.id == row_id)).first()
+
     def create_qc_result(self, **values: Any) -> Mapping[str, Any]:
         row = {
             "id": str(values.get("id") or _id("qc")),
@@ -1692,9 +1706,7 @@ class SqlAlchemyLibraryRepository:
             try:
                 conn.execute(insert(self.qc_results).values(**row))
             except Exception as exc:
-                found = conn.execute(
-                    select(self.qc_results).where(self.qc_results.c.id == row["id"])
-                ).first()
+                found = self._existing_after_failed_insert(self.qc_results, row["id"])
                 if found is None:
                     raise
                 existing = _row(found)
@@ -1770,9 +1782,7 @@ class SqlAlchemyLibraryRepository:
             try:
                 conn.execute(insert(self.performer_tasks).values(**row))
             except Exception as exc:
-                found = conn.execute(
-                    select(self.performer_tasks).where(self.performer_tasks.c.id == row["id"])
-                ).first()
+                found = self._existing_after_failed_insert(self.performer_tasks, row["id"])
                 if found is None:
                     raise
                 existing = _row(found)
@@ -1858,9 +1868,7 @@ class SqlAlchemyLibraryRepository:
             try:
                 conn.execute(insert(self.performance_orders).values(**row))
             except Exception as exc:
-                found = conn.execute(
-                    select(self.performance_orders).where(self.performance_orders.c.id == row["id"])
-                ).first()
+                found = self._existing_after_failed_insert(self.performance_orders, row["id"])
                 if found is None:
                     raise
                 existing = _row(found)
