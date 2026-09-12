@@ -63,7 +63,18 @@
       "depends_on": [
         "LOCAL-01"
       ],
-      "status": "TODO"
+      "status": "DONE",
+      "run_id": "20260912-2340",
+      "verdict": "PASS",
+      "evidence": "runtime/v1.6-local-evidence/20260912-2340/LOCAL-03.json",
+      "evidence_index": "docs/implementation/v1.6/local-validation/EVIDENCE-INDEX.md",
+      "gate_exit_codes": {
+        "alembic upgrade head (fresh sqlite db)": 0,
+        "run_local03.py (durable jobs + recovery + concurrency + local-files flow)": 0,
+        "pytest -q (sqlite job/recovery/concurrency suites, 51 passed)": 0,
+        "uvicorn release-profile startup + /api/system/ready probes": 0
+      },
+      "migration_head": "0021_standalone_job_runtime"
     },
     {
       "id": "LOCAL-04",

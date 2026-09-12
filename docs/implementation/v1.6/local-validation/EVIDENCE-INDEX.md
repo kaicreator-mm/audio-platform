@@ -185,6 +185,42 @@ Promotion NOT performed (synthetic fixtures, weights license unverified).
 Note: `LOCAL-09/cleanenv/` is an isolated throwaway virtualenv, intentionally not
 itemized; identity captured by `pip-freeze.txt` above.
 
+## LOCAL-03 — SQLite release profile (DONE / PASS)
+
+Fresh isolated SQLite DB migrated `alembic upgrade head` to
+`0021_standalone_job_runtime` (28 tables; broker-era job columns absent).
+Live scenario script: 14/14 steps PASS — local-files import -> canonicalize
+job lifecycle (48 kHz content-addressed output, hash-verified local object);
+subprocess hard-kill crash (exit 1, row left running) recovered by
+`reconcile_jobs` requeue (`worker_lost`) then retry succeeded (attempt 2/2);
+retry-budget exhaustion fails closed; fresh-container restart recovered 1
+committed row; 8-thread claim race yields exactly 1 winner; transition CAS
+1 committed / 1 `state_conflict`; overlapping dispatch executes once
+(attempt_count 1). Pytest SQLite job/recovery/concurrency suites: 51 passed.
+Real uvicorn release-profile startup with no PostgreSQL/Redis/S3:
+`/api/status`, `/api/system/live`, `/api/system/ready` all HTTP 200
+(`database ready`, `object_storage ready`, `worker ready`);
+`import redis` = ModuleNotFoundError, 0 redis/rq references in pyproject.toml.
+No PostgreSQL/Redis/S3/SeaweedFS started. Finding recorded (no product change):
+a distinct duplicate canonicalization job over an already-canonicalized input
+fails `handler_failed/content_conflict` (one-producer-per-output-version
+invariant in `create_operation`); same-job retries are idempotent.
+
+| Artifact | sha256 | Verdict |
+| --- | --- | --- |
+| LOCAL-03.json | 87c496993f30f06b4159fdefd3b2a0ee663f81f8ede2f10219627ead6b5f06ed | PASS |
+| LOCAL-03.log | 48c0bceef4af2665060d8f8246956b2cdd58c430ae9ffc386fe31a9cd8126985 | transcript (all gates) |
+| LOCAL-03/run_local03.py | a222165a3809c66cb606dee591fd55b1f08e32c2df0569145bbe7eaad6df90f1 | live scenario harness |
+| LOCAL-03/crash_child.py | 2d423269ffce5d4297b8466186ea3b3cde6326b07a39b9268fbb26f46815842a | crash simulator (os._exit(1) after claim) |
+| LOCAL-03/run_local03.out.txt | f55f5d0c24ba3f159e45952569e27a6e8132c62ff7cb64ef6e357253c94a1285 | PASS (14/14 steps, exit 0) |
+| LOCAL-03/local03.sqlite3 | 9510ff9a2f3eb5ce04e49311e747994b25ea53ceb3671c56b6076bbe5360bf8c | final durable state (6 succeeded / 2 expected failed, 9 attempts) |
+| LOCAL-03/evidence/gate1-alembic.txt | d7a4ecec8cbc33eceeeafe31b93b088cfbd17c0ea087770049fdf14c59ccccdf | PASS (upgrade/current/heads exit 0, head 0021) |
+| LOCAL-03/evidence/gate1-schema-inspect.txt | 6d70b7061307dd9f0cc82cd37a4dc1c99a2d051df663d39d9c67f8bb2136d810 | PASS (28 tables, alembic_version 0021) |
+| LOCAL-03/evidence/gate2-pytest-sqlite.txt | ad103fd08bc4e419cb07fcd3b14804f5b6c86881943a6fe7f6b3a7b85d38411e | PASS (51 passed in 20.78s) |
+| LOCAL-03/evidence/gate4-server-startup.txt | 8b67ff42390d057f92b55ce487fb563b7193e6b51a4c6a761d283a0f51e6a3ec | PASS (200s + no-redis check) |
+| LOCAL-03/evidence/gate4-uvicorn.log | 7f20039ff4733b3916b820bd7d50c75d45b91f5f54517dfe466a69108f3ed82d | uvicorn transcript |
+| LOCAL-03/evidence/results.json | 09adddd50295234d991f722130751d89bafabb1cd4781c3b43adc9dae72b73e7 | PASS (machine-readable, per-step) |
+
 ## History note
 
 The audit-baseline history rebuild (see LOCAL-01-FIX.json) rewrote commit SHAs.
