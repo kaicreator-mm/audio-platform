@@ -102,6 +102,22 @@ class AudioTruncationError(ValueError):
     pass
 
 
+class AudioNonFiniteError(ValueError):
+    """Audio contains non-finite samples (NaN/Inf) at a validated boundary.
+
+    Checked at two boundaries: decoded input (a FLOAT container can carry
+    NaN/Inf verbatim) and processed output before any artifact is written —
+    noisereduce 3.0.3 returns an all-NaN result for pure-silence input
+    (LOCAL-07 fail-open finding: the NaN was quantized by sf.write into a
+    full-scale garbage artifact and reported as success). Providers raise
+    this instead of processing or persisting such audio; the message names
+    the failed check and carries the observed counts. Subclasses ValueError
+    because non-finite audio is invalid data, not an infrastructure fault.
+    """
+
+    pass
+
+
 class CapabilityRegistry:
     """Provider-neutral registry with fail-loud duplicate handling."""
 
@@ -206,6 +222,7 @@ def validate_parameters(
 __all__ = [
     "AudioCapability",
     "AudioCapabilityProvider",
+    "AudioNonFiniteError",
     "AudioTruncationError",
     "Availability",
     "CapabilityCategory",
