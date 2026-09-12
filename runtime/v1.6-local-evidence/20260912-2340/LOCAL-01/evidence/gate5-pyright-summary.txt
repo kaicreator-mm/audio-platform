@@ -1,0 +1,14 @@
+--- by rule ---
+  27  reportMissingImports
+  17  reportArgumentType
+   1  reportGeneralTypeIssues
+   1  reportReturnType
+--- by file ---
+  25  packages/audio-providers/src/audio_providers/scientific.py
+  11  packages/audio-providers/src/audio_providers/pedalboard.py
+   3  packages/audio-providers/src/audio_providers/repair.py
+   3  packages/audio-providers/src/audio_providers/torch_audio.py
+   2  packages/adapters/src/adapters/storage/boto3_client.py
+   1  apps/ops-api/src/audio_platform_ops_api/jobs.py
+   1  apps/worker/src/audio_platform_worker/main.py
+total errors: 46

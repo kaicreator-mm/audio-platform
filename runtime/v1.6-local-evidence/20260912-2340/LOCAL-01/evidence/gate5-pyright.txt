@@ -1,0 +1,201 @@
+=== [Gate 5] uv run pyright packages verticals tools apps ===
+2026-09-12T23:53:29+08:00
+c:\Dev\vCode\projects\audio-platform\apps\ops-api\src\audio_platform_ops_api\jobs.py
+  c:\Dev\vCode\projects\audio-platform\apps\ops-api\src\audio_platform_ops_api\jobs.py:36:16 - error: "object" is not iterable
+    "__iter__" method not defined (reportGeneralTypeIssues)
+c:\Dev\vCode\projects\audio-platform\apps\worker\src\audio_platform_worker\main.py
+  c:\Dev\vCode\projects\audio-platform\apps\worker\src\audio_platform_worker\main.py:130:15 - error: Function with declared return type "int" must return value on all code paths
+    "None" is not assignable to "int" (reportReturnType)
+c:\Dev\vCode\projects\audio-platform\packages\adapters\src\adapters\storage\boto3_client.py
+  c:\Dev\vCode\projects\audio-platform\packages\adapters\src\adapters\storage\boto3_client.py:38:16 - error: Import "boto3" could not be resolved (reportMissingImports)
+  c:\Dev\vCode\projects\audio-platform\packages\adapters\src\adapters\storage\boto3_client.py:39:14 - error: Import "botocore.config" could not be resolved (reportMissingImports)
+c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\pedalboard.py
+  c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\pedalboard.py:74:16 - error: Import "soundfile" could not be resolved (reportMissingImports)
+  c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\pedalboard.py:75:14 - error: Import "pedalboard" could not be resolved (reportMissingImports)
+  c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\pedalboard.py:81:41 - error: Argument of type "object" cannot be assigned to parameter "x" of type "ConvertibleToFloat" in function "__new__"
+    Type "object" is not assignable to type "ConvertibleToFloat"
+      "object" is not assignable to "str"
+      "object" is incompatible with protocol "Buffer"
+        "__buffer__" is not present
+      "object" is incompatible with protocol "SupportsFloat"
+        "__float__" is not present
+      "object" is incompatible with protocol "SupportsIndex"
+        "__index__" is not present (reportArgumentType)
+  c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\pedalboard.py:84:36 - error: Argument of type "object" cannot be assigned to parameter "x" of type "ConvertibleToFloat" in function "__new__"
+    Type "object" is not assignable to type "ConvertibleToFloat"
+      "object" is not assignable to "str"
+      "object" is incompatible with protocol "Buffer"
+        "__buffer__" is not present
+      "object" is incompatible with protocol "SupportsFloat"
+        "__float__" is not present
+      "object" is incompatible with protocol "SupportsIndex"
+        "__index__" is not present (reportArgumentType)
+  c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\pedalboard.py:85:29 - error: Argument of type "object" cannot be assigned to parameter "x" of type "ConvertibleToFloat" in function "__new__"
+    Type "object" is not assignable to type "ConvertibleToFloat"
+      "object" is not assignable to "str"
+      "object" is incompatible with protocol "Buffer"
+        "__buffer__" is not present
+      "object" is incompatible with protocol "SupportsFloat"
+        "__float__" is not present
+      "object" is incompatible with protocol "SupportsIndex"
+        "__index__" is not present (reportArgumentType)
+  c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\pedalboard.py:86:33 - error: Argument of type "object" cannot be assigned to parameter "x" of type "ConvertibleToFloat" in function "__new__"
+    Type "object" is not assignable to type "ConvertibleToFloat"
+      "object" is not assignable to "str"
+      "object" is incompatible with protocol "Buffer"
+        "__buffer__" is not present
+      "object" is incompatible with protocol "SupportsFloat"
+        "__float__" is not present
+      "object" is incompatible with protocol "SupportsIndex"
+        "__index__" is not present (reportArgumentType)
+  c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\pedalboard.py:87:34 - error: Argument of type "object" cannot be assigned to parameter "x" of type "ConvertibleToFloat" in function "__new__"
+    Type "object" is not assignable to type "ConvertibleToFloat"
+      "object" is not assignable to "str"
+      "object" is incompatible with protocol "Buffer"
+        "__buffer__" is not present
+      "object" is incompatible with protocol "SupportsFloat"
+        "__float__" is not present
+      "object" is incompatible with protocol "SupportsIndex"
+        "__index__" is not present (reportArgumentType)
+  c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\pedalboard.py:91:36 - error: Argument of type "object" cannot be assigned to parameter "x" of type "ConvertibleToFloat" in function "__new__"
+    Type "object" is not assignable to type "ConvertibleToFloat"
+      "object" is not assignable to "str"
+      "object" is incompatible with protocol "Buffer"
+        "__buffer__" is not present
+      "object" is incompatible with protocol "SupportsFloat"
+        "__float__" is not present
+      "object" is incompatible with protocol "SupportsIndex"
+        "__index__" is not present (reportArgumentType)
+  c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\pedalboard.py:92:34 - error: Argument of type "object" cannot be assigned to parameter "x" of type "ConvertibleToFloat" in function "__new__"
+    Type "object" is not assignable to type "ConvertibleToFloat"
+      "object" is not assignable to "str"
+      "object" is incompatible with protocol "Buffer"
+        "__buffer__" is not present
+      "object" is incompatible with protocol "SupportsFloat"
+        "__float__" is not present
+      "object" is incompatible with protocol "SupportsIndex"
+        "__index__" is not present (reportArgumentType)
+  c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\pedalboard.py:95:63 - error: Argument of type "object" cannot be assigned to parameter "x" of type "ConvertibleToFloat" in function "__new__"
+    Type "object" is not assignable to type "ConvertibleToFloat"
+      "object" is not assignable to "str"
+      "object" is incompatible with protocol "Buffer"
+        "__buffer__" is not present
+      "object" is incompatible with protocol "SupportsFloat"
+        "__float__" is not present
+      "object" is incompatible with protocol "SupportsIndex"
+        "__index__" is not present (reportArgumentType)
+  c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\pedalboard.py:97:62 - error: Argument of type "object" cannot be assigned to parameter "x" of type "ConvertibleToFloat" in function "__new__"
+    Type "object" is not assignable to type "ConvertibleToFloat"
+      "object" is not assignable to "str"
+      "object" is incompatible with protocol "Buffer"
+        "__buffer__" is not present
+      "object" is incompatible with protocol "SupportsFloat"
+        "__float__" is not present
+      "object" is incompatible with protocol "SupportsIndex"
+        "__index__" is not present (reportArgumentType)
+c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\repair.py
+  c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\repair.py:62:16 - error: Import "noisereduce" could not be resolved (reportMissingImports)
+  c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\repair.py:63:16 - error: Import "soundfile" could not be resolved (reportMissingImports)
+  c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\repair.py:72:33 - error: Argument of type "object" cannot be assigned to parameter "x" of type "ConvertibleToFloat" in function "__new__"
+    Type "object" is not assignable to type "ConvertibleToFloat"
+      "object" is not assignable to "str"
+      "object" is incompatible with protocol "Buffer"
+        "__buffer__" is not present
+      "object" is incompatible with protocol "SupportsFloat"
+        "__float__" is not present
+      "object" is incompatible with protocol "SupportsIndex"
+        "__index__" is not present (reportArgumentType)
+c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\scientific.py
+  c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\scientific.py:127:20 - error: Import "soundfile" could not be resolved (reportMissingImports)
+  c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\scientific.py:143:20 - error: Import "soundfile" could not be resolved (reportMissingImports)
+  c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\scientific.py:157:20 - error: Import "pyloudnorm" could not be resolved (reportMissingImports)
+  c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\scientific.py:158:20 - error: Import "soundfile" could not be resolved (reportMissingImports)
+  c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\scientific.py:178:20 - error: Import "librosa" could not be resolved (reportMissingImports)
+  c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\scientific.py:179:20 - error: Import "numpy" could not be resolved (reportMissingImports)
+  c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\scientific.py:180:20 - error: Import "soundfile" could not be resolved (reportMissingImports)
+  c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\scientific.py:185:23 - error: Argument of type "object" cannot be assigned to parameter "x" of type "ConvertibleToInt" in function "__new__"
+    Type "object" is not assignable to type "ConvertibleToInt"
+      "object" is not assignable to "str"
+      "object" is incompatible with protocol "Buffer"
+        "__buffer__" is not present
+      "object" is incompatible with protocol "SupportsInt"
+        "__int__" is not present
+      "object" is incompatible with protocol "SupportsIndex"
+        "__index__" is not present
+    ... (reportArgumentType)
+  c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\scientific.py:185:23 - error: Argument of type "object" cannot be assigned to parameter "x" of type "ConvertibleToInt" in function "__new__"
+    Type "object" is not assignable to type "ConvertibleToInt"
+      "object" is not assignable to "str"
+      "object" is incompatible with protocol "Buffer"
+        "__buffer__" is not present
+      "object" is incompatible with protocol "SupportsInt"
+        "__int__" is not present
+      "object" is incompatible with protocol "SupportsIndex"
+        "__index__" is not present (reportArgumentType)
+  c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\scientific.py:204:20 - error: Import "librosa" could not be resolved (reportMissingImports)
+  c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\scientific.py:205:20 - error: Import "numpy" could not be resolved (reportMissingImports)
+  c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\scientific.py:206:20 - error: Import "soundfile" could not be resolved (reportMissingImports)
+  c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\scientific.py:214:36 - error: Argument of type "object" cannot be assigned to parameter "x" of type "ConvertibleToFloat" in function "__new__"
+    Type "object" is not assignable to type "ConvertibleToFloat"
+      "object" is not assignable to "str"
+      "object" is incompatible with protocol "Buffer"
+        "__buffer__" is not present
+      "object" is incompatible with protocol "SupportsFloat"
+        "__float__" is not present
+      "object" is incompatible with protocol "SupportsIndex"
+        "__index__" is not present (reportArgumentType)
+  c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\scientific.py:221:20 - error: Import "numpy" could not be resolved (reportMissingImports)
+  c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\scientific.py:222:20 - error: Import "soundfile" could not be resolved (reportMissingImports)
+  c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\scientific.py:248:20 - error: Import "librosa" could not be resolved (reportMissingImports)
+  c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\scientific.py:249:20 - error: Import "numpy" could not be resolved (reportMissingImports)
+  c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\scientific.py:250:20 - error: Import "soundfile" could not be resolved (reportMissingImports)
+  c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\scientific.py:255:26 - error: Argument of type "object | None" cannot be assigned to parameter "x" of type "ConvertibleToFloat" in function "__new__"
+    Type "object | None" is not assignable to type "ConvertibleToFloat"
+      Type "object" is not assignable to type "ConvertibleToFloat"
+        "object" is not assignable to "str"
+        "object" is incompatible with protocol "Buffer"
+          "__buffer__" is not present
+        "object" is incompatible with protocol "SupportsFloat"
+          "__float__" is not present
+        "object" is incompatible with protocol "SupportsIndex"
+    ... (reportArgumentType)
+  c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\scientific.py:255:26 - error: Argument of type "object | None" cannot be assigned to parameter "x" of type "ConvertibleToFloat" in function "__new__"
+    Type "object | None" is not assignable to type "ConvertibleToFloat"
+      Type "object" is not assignable to type "ConvertibleToFloat"
+        "object" is not assignable to "str"
+        "object" is incompatible with protocol "Buffer"
+          "__buffer__" is not present
+        "object" is incompatible with protocol "SupportsFloat"
+          "__float__" is not present
+        "object" is incompatible with protocol "SupportsIndex" (reportArgumentType)
+  c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\scientific.py:256:26 - error: Argument of type "object | None" cannot be assigned to parameter "x" of type "ConvertibleToFloat" in function "__new__"
+    Type "object | None" is not assignable to type "ConvertibleToFloat"
+      Type "object" is not assignable to type "ConvertibleToFloat"
+        "object" is not assignable to "str"
+        "object" is incompatible with protocol "Buffer"
+          "__buffer__" is not present
+        "object" is incompatible with protocol "SupportsFloat"
+          "__float__" is not present
+        "object" is incompatible with protocol "SupportsIndex"
+    ... (reportArgumentType)
+  c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\scientific.py:256:26 - error: Argument of type "object | None" cannot be assigned to parameter "x" of type "ConvertibleToFloat" in function "__new__"
+    Type "object | None" is not assignable to type "ConvertibleToFloat"
+      Type "object" is not assignable to type "ConvertibleToFloat"
+        "object" is not assignable to "str"
+        "object" is incompatible with protocol "Buffer"
+          "__buffer__" is not present
+        "object" is incompatible with protocol "SupportsFloat"
+          "__float__" is not present
+        "object" is incompatible with protocol "SupportsIndex" (reportArgumentType)
+  c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\scientific.py:280:20 - error: Import "soundfile" could not be resolved (reportMissingImports)
+  c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\scientific.py:281:20 - error: Import "soxr" could not be resolved (reportMissingImports)
+  c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\scientific.py:307:12 - error: Import "numpy" could not be resolved (reportMissingImports)
+c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\torch_audio.py
+  c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\torch_audio.py:58:16 - error: Import "soundfile" could not be resolved (reportMissingImports)
+  c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\torch_audio.py:59:16 - error: Import "torch" could not be resolved (reportMissingImports)
+  c:\Dev\vCode\projects\audio-platform\packages\audio-providers\src\audio_providers\torch_audio.py:60:16 - error: Import "torchaudio.functional" could not be resolved (reportMissingImports)
+46 errors, 0 warnings, 0 informations
+WARNING: there is a new pyright version available (v1.1.411 -> v1.1.414).
+Please install the new version or set PYRIGHT_PYTHON_FORCE_VERSION to `latest`
+
+EXIT_CODE=1

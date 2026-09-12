@@ -1,0 +1,98 @@
+=== [Gate 6] rtk uv run pytest -q ===
+2026-09-12T23:56:27+08:00
+assert result.returncode == 0, result.stdout + result.stderr
+report = json.loads(result.stdout)
+assert report["passed"] is True
+assert report["checks"]["facade_surface_did_not_grow"] is True
+assert report["checks"]["new_code_never_uses_the_compatibility_facade"] is True
+# the audit really measured something (57+ new production files in the
+# P0 batch; the facade has a large-but-frozen public surface)
+>       assert report["details"]["new_code"]["production_py_files_added_since_baseline"] > 0
+
+E       assert 0 > 0
+
+>       assert completed.returncode == 0, completed.stderr
+
+E       AssertionError: review package rejected; forbidden paths found:
+
+E           runtime/
+
+E           runtime/v1.6-local-evidence/
+
+E           runtime/v1.6-local-evidence/20260912-2340/
+
+E           runtime/v1.6-local-evidence/20260912-2340/LOCAL-00.json
+
+E           runtime/v1.6-local-evidence/20260912-2340/LOCAL-00.log
+
+E           runtime/v1.6-local-evidence/20260912-2340/LOCAL-00/
+
+E           runtime/v1.6-local-evidence/20260912-2340/LOCAL-00/evidence/
+
+E           runtime/v1.6-local-evidence/20260912-2340/LOCAL-00/evidence/baseline-manifest-verification.json
+
+E           runtime/v1.6-local-evidence/20260912-2340/LOCAL-00/evidence/environment.json
+
+E           runtime/v1.6-local-evidence/20260912-2340/LOCAL-00/evidence/git-status.txt
+
+E       assert 2 == 0
+
+E        +  where 2 = CompletedProcess(args=['C:\\Dev\\vCode\\projects\\audio-platform\\.venv\\Scripts\\python.exe', 'C:\\Dev\\vCode\\projec...40/LOCAL-00/evidence/environment.json\n  runtime/v1.6-...
+
+>       assert completed.returncode == 0, completed.stderr
+
+E       AssertionError: review package rejected; forbidden paths found:
+
+E           runtime/
+
+E           runtime/v1.6-local-evidence/
+
+E           runtime/v1.6-local-evidence/20260912-2340/
+
+E           runtime/v1.6-local-evidence/20260912-2340/LOCAL-00.json
+
+E           runtime/v1.6-local-evidence/20260912-2340/LOCAL-00.log
+
+E           runtime/v1.6-local-evidence/20260912-2340/LOCAL-00/
+
+E           runtime/v1.6-local-evidence/20260912-2340/LOCAL-00/evidence/
+
+E           runtime/v1.6-local-evidence/20260912-2340/LOCAL-00/evidence/baseline-manifest-verification.json
+
+E           runtime/v1.6-local-evidence/20260912-2340/LOCAL-00/evidence/environment.json
+
+E           runtime/v1.6-local-evidence/20260912-2340/LOCAL-00/evidence/git-status.txt
+
+E       assert 2 == 0
+
+E        +  where 2 = CompletedProcess(args=['C:\\Dev\\vCode\\projects\\audio-platform\\.venv\\Scripts\\python.exe', 'C:\\Dev\\vCode\\projec...40/LOCAL-00/evidence/environment.json\n  runtime/v1.6-...
+
+>       assert completed.returncode == 0, completed.stderr
+
+E       AssertionError: review package rejected; forbidden paths found:
+
+E           runtime/v1.6-local-evidence/20260912-2340/LOCAL-00.json
+
+E           runtime/v1.6-local-evidence/20260912-2340/LOCAL-00.log
+
+E           runtime/v1.6-local-evidence/20260912-2340/LOCAL-00/evidence/baseline-manifest-verification.json
+
+E           runtime/v1.6-local-evidence/20260912-2340/LOCAL-00/evidence/environment.json
+
+E           runtime/v1.6-local-evidence/20260912-2340/LOCAL-00/evidence/git-status.txt
+
+E       assert 2 == 0
+
+E        +  where 2 = CompletedProcess(args=['C:\\Dev\\vCode\\projects\\audio-platform\\.venv\\Scripts\\python.exe', 'C:\\Dev\\vCode\\projec...40/LOCAL-00/evidence/environment.json\n  runtime/v1.6-...
+
+FAILED tests/test_p0_architecture_gate.py::test_compatibility_surface_audit_passes
+
+FAILED tests/test_source_package.py::test_head_review_package_has_no_forbidden_paths
+
+FAILED tests/test_source_package.py::test_head_review_package_keeps_tracked_runtime_source
+
+FAILED tests/test_source_package.py::test_worktree_review_package_is_a_tracked_files_allowlist
+
+4 failed, 964 passed, 28 skipped, 1 warning in 89.11s (0:01:29)
+[full output: "$HOME/AppData/Local/rtk/tee/1789228681_uv.log"]
+EXIT_CODE=1

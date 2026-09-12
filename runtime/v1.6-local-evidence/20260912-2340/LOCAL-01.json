@@ -1,0 +1,94 @@
+{
+  "task_id": "LOCAL-01",
+  "title": "Locked dependencies + static verification",
+  "run_id": "20260912-2340",
+  "status": "BLOCKED",
+  "started_at": "2026-09-12T23:52:24+08:00",
+  "finished_at": "2026-09-13T00:01:10+08:00",
+  "environment": {
+    "workspace_root": "C:/Dev/vCode/projects/audio-platform",
+    "os": "Windows 11 Pro 10.0.26200 x64",
+    "python": "3.14.7 (CPython, C:\\Python314\\python.exe; venv created by uv at .venv)",
+    "uv": "0.12.9",
+    "pytest": "9.1.1",
+    "ruff": "0.16.4",
+    "pyright": "1.1.411",
+    "git_head_at_gate_start": "dc7e2724e792b805c526e5d462c1d1e4956d961c",
+    "branch": "v1.6-local-validation"
+  },
+  "artifact_hashes": {
+    "uv.lock_sha256": "72592287bf62e19605bbd26ce135fd9a53e55ba08cb95a24b0ec5aa3e19463e3",
+    "pyproject.toml_sha256": "ae49aa94315217b01e5cd0c5c65b1c7dc9a8e8def0c1ceb8be5e3e34bb2cd88f",
+    "note": "No model artifacts in this task. uv.lock and pyproject.toml unmodified by this task (verification-only)."
+  },
+  "gates": [
+    {
+      "name": "uv_sync_locked_group_dev",
+      "command": "uv sync --locked --group dev",
+      "exit_code": 0,
+      "verdict": "PASS",
+      "detail": "Fresh .venv created (CPython 3.14.7); resolved 63 packages exactly per lockfile; dev group installed (pytest 9.1.1, ruff 0.16.4, pyright 1.1.411); all 12 workspace member packages built from source."
+    },
+    {
+      "name": "uv_lock_check",
+      "command": "uv lock --check",
+      "exit_code": 0,
+      "verdict": "PASS",
+      "detail": "Resolved 63 packages in 6ms; lockfile is up to date and consistent with pyproject.toml."
+    },
+    {
+      "name": "ruff_check",
+      "command": "uv run ruff check .",
+      "exit_code": 1,
+      "verdict": "FAIL",
+      "detail": "74 errors (18 auto-fixable): 53 E501 line-too-long, 9 I001 unsorted-imports, 3 B009 get-attr-with-constant, 2 E401 multiple-imports-on-one-line, 2 UP037 quoted-annotation, 1 each B017 / E701 / E702 / F401 / F811. Spread across ~25 baseline files (worst: packages/audio-providers/src/audio_providers/models.py 7, tests/internal_app/test_worker_reconciliation.py 5, packages/adapters/src/adapters/runtime/settings.py 5, packages/adapters/src/adapters/runtime/health.py 5)."
+    },
+    {
+      "name": "ruff_format_check",
+      "command": "uv run ruff format --check .",
+      "exit_code": 1,
+      "verdict": "FAIL",
+      "detail": "30 files would be reformatted, 606 files already formatted."
+    },
+    {
+      "name": "pyright",
+      "command": "uv run pyright packages verticals tools apps",
+      "exit_code": 1,
+      "verdict": "FAIL",
+      "detail": "46 errors, 0 warnings. By rule: 27 reportMissingImports, 17 reportArgumentType, 1 reportGeneralTypeIssues, 1 reportReturnType. By file: audio_providers/scientific.py 25, audio_providers/pedalboard.py 11, audio_providers/repair.py 3, audio_providers/torch_audio.py 3, adapters/storage/boto3_client.py 2, ops_api/jobs.py 1, worker/main.py 1."
+    },
+    {
+      "name": "pytest",
+      "command": "rtk uv run pytest -q",
+      "exit_code": 1,
+      "verdict": "FAIL",
+      "detail": "4 failed, 964 passed, 28 skipped, 1 warning in 89.11s. Failures: tests/test_p0_architecture_gate.py::test_compatibility_surface_audit_passes; tests/test_source_package.py::test_head_review_package_has_no_forbidden_paths; tests/test_source_package.py::test_head_review_package_keeps_tracked_runtime_source; tests/test_source_package.py::test_worktree_review_package_is_a_tracked_files_allowlist."
+    }
+  ],
+  "failure_classification": {
+    "ruff_check": "BASELINE CODE DEBT: lint violations (mostly E501 >100-col lines and import sorting) present in the pinned baseline source at commit dc7e272; not environment-related; 18/74 auto-fixable, but fixing is out of scope for this verification task.",
+    "ruff_format_check": "BASELINE CODE DEBT: 30 files deviate from the repo's own ruff format style.",
+    "pyright": "MIXED. (a) MISSING OPTIONAL DEPENDENCY (27 errors, by architecture design): locked dev-group env intentionally excludes the optional provider stack (numpy, torch, torchaudio, soundfile, soxr, pedalboard, boto3), so their imports cannot be resolved by pyright; these imports live in optional adapter modules (audio-providers scientific/torch/pedalboard/repair, adapters boto3_client) consistent with 'PostgreSQL/S3/ML stacks are optional adapters'. (b) BASELINE CODE BUG (19 errors): real type errors concentrated in audio_providers/scientific.py (reportArgumentType around float(None)/object conversions, lines ~236-256), ops_api/jobs.py:36, worker/main.py:130.",
+    "pytest_audit": "ENVIRONMENT / VALIDATION-HARNESS ISSUE (not a baseline code bug): scripts/audit_p0_architecture.py hardcodes BASELINE_REV 0a70f20fa7546f1e40e9c719fc3bdff1cc7a3e98 from the original upstream history; that commit does not exist in this freshly re-initialized validation repo (git cat-file fatal), so resolve_baseline_rev falls back to root commit 794b3c0, which already contains the entire workspace. The audit then measures production_py_files_added_since_baseline = 0 and the test's assertion '> 0' (expecting the P0 batch's 57+ new files vs original v1.4 history) fails with 'assert 0 > 0'. The audit itself passes standalone (exit 0, passed=true, facade checks true). This gate structurally cannot pass in a re-initialized repo without the upstream ancestor commit.",
+    "pytest_source_package": "VALIDATION-PROCESS CONFLICT (introduced post-baseline by the validation run, not baseline code): tests/test_source_package.py builds review packages from git-tracked files and rejects root runtime/ paths per docs/development/SOURCE-PACKAGE-POLICY.md. LOCAL-00's evidence commit dc7e272 used 'git add -f' to track runtime/v1.6-local-evidence/20260912-2340/LOCAL-00.json, LOCAL-00.log and LOCAL-00/evidence/{baseline-manifest-verification.json,environment.json,git-status.txt}; at baseline commit 794b3c0 runtime/ was untracked (git ls-tree empty) so these tests would pass there. The evidence-commit policy for local validation (git add -f runtime/) directly collides with this repo gate. NOTE: this LOCAL-01 evidence commit will add further tracked runtime/ paths and therefore keeps the 3 source-package tests failing until the policy is reconciled (e.g. evidence stored outside the repo root runtime/ dir, or the gate allowlists runtime/v1.6-local-evidence/)."
+  },
+  "artifacts": [
+    { "path": "runtime/v1.6-local-evidence/20260912-2340/LOCAL-01.json", "role": "task evidence record (this file)" },
+    { "path": "runtime/v1.6-local-evidence/20260912-2340/LOCAL-01.log", "role": "full command transcript with exit codes and classification notes" },
+    { "path": "runtime/v1.6-local-evidence/20260912-2340/LOCAL-01/evidence/gate1-uv-sync.txt", "role": "uv sync --locked --group dev verbatim output (exit 0)" },
+    { "path": "runtime/v1.6-local-evidence/20260912-2340/LOCAL-01/evidence/gate2-uv-lock-check.txt", "role": "uv lock --check verbatim output (exit 0)" },
+    { "path": "runtime/v1.6-local-evidence/20260912-2340/LOCAL-01/evidence/gate3-ruff-check.txt", "role": "ruff check . verbatim output, 74 errors (exit 1)" },
+    { "path": "runtime/v1.6-local-evidence/20260912-2340/LOCAL-01/evidence/gate3-ruff-statistics.txt", "role": "ruff error counts by rule" },
+    { "path": "runtime/v1.6-local-evidence/20260912-2340/LOCAL-01/evidence/gate4-ruff-format-check.txt", "role": "ruff format --check . verbatim output, 30 files (exit 1)" },
+    { "path": "runtime/v1.6-local-evidence/20260912-2340/LOCAL-01/evidence/gate5-pyright.txt", "role": "pyright verbatim output, 46 errors (exit 1)" },
+    { "path": "runtime/v1.6-local-evidence/20260912-2340/LOCAL-01/evidence/gate5-pyright-summary.txt", "role": "pyright errors by rule and by file" },
+    { "path": "runtime/v1.6-local-evidence/20260912-2340/LOCAL-01/evidence/summarize_pyright.py", "role": "evidence helper used to produce the pyright summary" },
+    { "path": "runtime/v1.6-local-evidence/20260912-2340/LOCAL-01/evidence/gate6-pytest.txt", "role": "rtk-compressed pytest -q output, 4 failed / 964 passed / 28 skipped (exit 1); full raw log at %LOCALAPPDATA%/rtk/tee/1789228681_uv.log" }
+  ],
+  "notes": [
+    "Acceptance gate was 'all commands exit 0'; 4 of 6 gates failed, so the task is BLOCKED. No product source, pyproject.toml, or uv.lock was modified (failure policy: verification, not fixing).",
+    "Tool versions resolved from the locked dev group are newer than the minimums in pyproject dev group (pytest>=8.0 -> 9.1.1, ruff>=0.6 -> 0.16.4, pyright>=1.1.380 -> 1.1.411); all per lockfile.",
+    "Concurrency: LOCAL-07 clean-room ran in its own isolated venv under LOCAL-07/ and did not touch the repo .venv or uv.lock; repo-root env owned by LOCAL-01 as agreed.",
+    "A separate fix task is required for: (1) 74 ruff lint + 30 format debts, (2) 19 pyright type errors (baseline bugs), (3) pyright missing-import handling for the optional provider stack (e.g. pyright config for optional externals), (4) architecture-audit baseline rev strategy for re-initialized repos, (5) evidence-dir vs SOURCE-PACKAGE-POLICY conflict."
+  ]
+}

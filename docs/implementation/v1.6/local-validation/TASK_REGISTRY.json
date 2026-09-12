@@ -21,7 +21,19 @@
       "depends_on": [
         "LOCAL-00"
       ],
-      "status": "TODO"
+      "status": "BLOCKED",
+      "run_id": "20260912-2340",
+      "verdict": "BLOCKED",
+      "evidence": "runtime/v1.6-local-evidence/20260912-2340/LOCAL-01.json",
+      "gate_exit_codes": {
+        "uv sync --locked --group dev": 0,
+        "uv lock --check": 0,
+        "ruff check .": 1,
+        "ruff format --check .": 1,
+        "pyright packages verticals tools apps": 1,
+        "pytest -q": 1
+      },
+      "blocked_reason": "4 of 6 gates failed: 74 ruff lint errors + 30 unformatted files (baseline code debt); 46 pyright errors (27 missing optional-dependency imports, 19 baseline type errors); pytest 4 failed/964 passed (1 architecture-audit baseline-rev issue from re-initialized repo history + 3 source-package gate failures caused by tracked runtime/ evidence paths from LOCAL-00 commit dc7e272)."
     },
     {
       "id": "LOCAL-02",
@@ -73,7 +85,7 @@
       "title": "Scientific audio provider clean-room",
       "class": "required",
       "depends_on": [],
-      "status": "TODO"
+      "status": "DONE"
     },
     {
       "id": "LOCAL-08",
