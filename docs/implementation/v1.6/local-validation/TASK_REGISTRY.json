@@ -8,7 +8,11 @@
       "title": "Workspace identity & baseline integrity",
       "class": "required",
       "depends_on": [],
-      "status": "TODO"
+      "status": "DONE",
+      "run_id": "20260912-2340",
+      "verdict": "PASS",
+      "evidence": "runtime/v1.6-local-evidence/20260912-2340/LOCAL-00.json",
+      "git_baseline_head": "794b3c054da41c1e527abb5102c03ebcf6eba864"
     },
     {
       "id": "LOCAL-01",

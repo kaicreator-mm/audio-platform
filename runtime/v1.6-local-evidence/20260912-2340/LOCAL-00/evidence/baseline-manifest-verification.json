@@ -1,0 +1,89 @@
+{
+  "run_id": "20260912-2340",
+  "task_id": "LOCAL-00",
+  "verified_at": "2026-09-12T23:46:00+08:00",
+  "manifest_file": "BASELINE_PACKAGE_MANIFEST.json",
+  "manifest_sha256": "05f6de26c5b7b0b67b8379d6413f52ac2d9f7d1bb2f134f36bbab314822fff73",
+  "manifest_schema": "audio-platform.local-development-baseline/v1",
+  "manifest_version": "v1.6.0",
+  "declared_source_file_count": 729,
+  "manifest_entry_count": 729,
+  "verification_method": "python: per-file existence + byte size + sha256 (1 MiB chunked) against manifest entries",
+  "results": {
+    "verified_ok": 723,
+    "missing": 0,
+    "size_mismatch": 6,
+    "sha256_mismatch_verified": 0,
+    "tracked_but_not_in_manifest": 29
+  },
+  "size_mismatch_detail": [
+    {
+      "path": ".gitignore",
+      "expected_size": 429,
+      "actual_size": 458,
+      "actual_sha256": "59c14e8a793fb16faa76639de6096ab38e5820bff468926e617ead188ee7424b"
+    },
+    {
+      "path": "AGENTS.md",
+      "expected_size": 1587,
+      "actual_size": 1958,
+      "actual_sha256": "4efe3e9bb493e6bfa0e3c2bcd5bf16a4900440449795575307eb17088fdd4aa0"
+    },
+    {
+      "path": "CLAUDE.md",
+      "expected_size": 790,
+      "actual_size": 1161,
+      "actual_sha256": "7d4708c78018920d42cf517e90f7061d63f403cc899c5396f124e4b4d0e831dd"
+    },
+    {
+      "path": "README.md",
+      "expected_size": 2811,
+      "actual_size": 3313,
+      "actual_sha256": "0386a24faa527940f802e7ce81e0697c97b6ab5c311ef53a1844edb96cece74a"
+    },
+    {
+      "path": "packages/audio-providers/src/audio_providers/scientific.py",
+      "expected_size": 13229,
+      "actual_size": 13503,
+      "actual_sha256": "5dfa9b72e016bf08ea48ec1bb37a54438a5afaec94a257535b09747414d520b8"
+    },
+    {
+      "path": "tests/test_audio_capabilities.py",
+      "expected_size": 6571,
+      "actual_size": 7062,
+      "actual_sha256": "13122bc633fd713b2dfd6fc93201d29f70bc2d616baf7726441ab39ced67ad2a"
+    }
+  ],
+  "tracked_but_not_in_manifest_detail": [
+    "BASELINE_PACKAGE_MANIFEST.json",
+    "docs/development/prompts/V1.6-LOCAL-COMPLETION-AND-HIDDEN-VALIDATION-MASTER-PROMPT.md",
+    "docs/implementation/v1.6/BASELINE-REV2.md",
+    "docs/implementation/v1.6/DELIVERY-AND-VALIDATION-MODEL.md",
+    "docs/implementation/v1.6/local-validation/README.md",
+    "docs/implementation/v1.6/local-validation/TASK_DAG.md",
+    "docs/implementation/v1.6/local-validation/TASK_REGISTRY.json",
+    "docs/implementation/v1.6/local-validation/schemas/evidence.schema.json",
+    "docs/implementation/v1.6/local-validation/tasks/LOCAL-00.md",
+    "docs/implementation/v1.6/local-validation/tasks/LOCAL-01.md",
+    "docs/implementation/v1.6/local-validation/tasks/LOCAL-02.md",
+    "docs/implementation/v1.6/local-validation/tasks/LOCAL-03.md",
+    "docs/implementation/v1.6/local-validation/tasks/LOCAL-04.md",
+    "docs/implementation/v1.6/local-validation/tasks/LOCAL-05.md",
+    "docs/implementation/v1.6/local-validation/tasks/LOCAL-06.md",
+    "docs/implementation/v1.6/local-validation/tasks/LOCAL-07.md",
+    "docs/implementation/v1.6/local-validation/tasks/LOCAL-08.md",
+    "docs/implementation/v1.6/local-validation/tasks/LOCAL-09.md",
+    "docs/implementation/v1.6/local-validation/tasks/LOCAL-10.md",
+    "docs/implementation/v1.6/local-validation/tasks/LOCAL-11.md",
+    "docs/implementation/v1.6/local-validation/tasks/LOCAL-12.md",
+    "docs/implementation/v1.6/local-validation/tasks/LOCAL-13.md",
+    "docs/implementation/v1.6/local-validation/tasks/LOCAL-14.md",
+    "docs/implementation/v1.6/local-validation/tasks/LOCAL-15.md",
+    "docs/implementation/v1.6/local-validation/tasks/LOCAL-16.md",
+    "scripts/validation/check_v16_closeout.py",
+    "scripts/validation/probe_optional_providers.py",
+    "scripts/validation/run_v16_local_tasks.sh"
+  ],
+  "interpretation": "The workspace is Baseline Rev.2 (see docs/implementation/v1.6/BASELINE-REV2.md): Local Completion Task Pack v2 was integrated on top of the packaged Rev.1 content, adding 29 tracked files and locally editing 6 files. BASELINE_PACKAGE_MANIFEST.json documents the Rev.1 packaging state; no file is missing and all 729 paths exist. The 6 differing files were already in this state when the LOCAL-00 git baseline commit was created (the commit pins the received Rev.2 state). The 6 size-mismatched files were excluded from hash comparison by the size short-circuit; their actual working-copy sha256 values are recorded above.",
+  "archive_provenance": "Hidden validation archive at C:/Dev/vCode/projects/audio-platform was NOT opened, extracted, or inspected (forbidden until LOCAL-16). Provenance is established via BASELINE_PACKAGE_MANIFEST.json only."
+}

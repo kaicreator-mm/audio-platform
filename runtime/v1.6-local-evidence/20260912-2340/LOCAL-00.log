@@ -1,0 +1,135 @@
+LOCAL-00 — Workspace identity & baseline integrity
+run_id: 20260912-2340
+host: C:/Dev/vCode/projects/audio-platform (Windows 11 Pro 10.0.26200, Git Bash)
+started: 2026-09-12T23:40:00+08:00
+All outputs below are transcribed from actual command executions during this run.
+
+==================================================================
+[1] git init + local identity + branch
+==================================================================
+$ git init -b v1.6-local-validation
+Initialized empty Git repository in C:/Dev/vCode/projects/audio-platform/.git/
+exit=0
+$ git config user.name "audio-platform-validation"      # --local
+$ git config user.email "validation@local"              # --local
+$ git config core.autocrlf false                        # --local (prevent byte rewriting; global config untouched)
+$ git config --local --list | grep -E "user|autocrlf"
+core.autocrlf=false
+user.name=audio-platform-validation
+user.email=validation@local
+exit=0
+
+==================================================================
+[2] baseline commit
+==================================================================
+$ git add -A
+(757 files staged; git emitted CRLF normalization warnings for 14 files, caused by the repo's own .gitattributes; working-copy bytes unchanged)
+exit=0
+$ git status --porcelain | wc -l
+757
+$ git commit -m "LOCAL-00: baseline commit of v1.6.0 workspace (pre-validation state)"
+exit=0
+$ git rev-parse HEAD
+794b3c054da41c1e527abb5102c03ebcf6eba864
+$ git log --oneline
+794b3c0 LOCAL-00: baseline commit of v1.6.0 workspace (pre-validation state)
+$ git status --porcelain | wc -l
+0
+
+==================================================================
+[3] OS / CPU / RAM  (powershell Get-CimInstance)
+==================================================================
+os_caption=Microsoft Windows 11 专业版
+os_version=10.0.26200
+os_build=26200
+os_arch=64 位
+cpu_name=AMD Ryzen 7 7840HS w/ Radeon 780M Graphics
+cpu_cores=8
+cpu_logical=16
+ram_bytes=59262226432
+ram_gb=55.19
+exit=0
+(first attempt with unquoted $vars failed with PowerShell parser errors; rerun with bash single quotes succeeded — both attempts observed, only the successful run is evidence)
+
+==================================================================
+[4] toolchain versions
+==================================================================
+$ python --version    -> Python 3.14.7                                  exit=0
+$ uv --version        -> uv 0.12.9 (9f9286029 2026-09-01 x86_64-pc-windows-msvc)  exit=0
+$ node --version      -> v26.8.1                                        exit=0
+$ pnpm --version      -> 9.7.0                                          exit=0
+$ git --version       -> git version 2.55.0.windows.5                   exit=0
+$ ffmpeg -version | head -3
+ffmpeg version 9.0.1-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers
+built with gcc 16.1.0 (Rev2, Built by MSYS2 project)
+configuration: --enable-gpl --enable-version3 --enable-static ... --enable-cuda-llvm --enable-cuvid --enable-dxva2 --enable-d3d11va --enable-d3d12va --enable-ffnvcodec --enable-nvdec --enable-nvenc --enable-vaapi --enable-vulkan --enable-opencl  (build flags only; no GPU runtime present, see [5])
+exit=0
+$ ffprobe -version | head -1
+ffprobe version 9.0.1-full_build-www.gyan.dev Copyright (c) 2007-2026 the FFmpeg developers
+exit=0
+
+==================================================================
+[5] GPU presence
+==================================================================
+$ nvidia-smi
+/usr/bin/bash: nvidia-smi: command not found        (exit 127; also for nvidia-smi -L)
+$ rocm-smi
+/usr/bin/bash: rocm-smi: command not found          (exit 127)
+$ powershell Get-CimInstance Win32_VideoController
+Name          : AMD Radeon 780M Graphics
+AdapterRAM    : 536870912
+DriverVersion : 32.0.21030.2001
+MPS: not applicable (Apple-only technology; host is Windows).
+CONCLUSION: no NVIDIA/ROCm compute stack; CPU-only. Dispatch input for LOCAL-09/10/11/13.
+
+==================================================================
+[6] baseline manifest integrity  (python script, exit=0)
+==================================================================
+manifest: BASELINE_PACKAGE_MANIFEST.json
+manifest_sha256=05f6de26c5b7b0b67b8379d6413f52ac2d9f7d1bb2f134f36bbab314822fff73
+schema=audio-platform.local-development-baseline/v1  version=v1.6.0
+declared_source_file_count=729  manifest_entries=729
+verified_ok=723  missing=0  size_mismatch=6  sha256_mismatch(short-circuit victims hashed separately)=n/a
+size-mismatched files (already in this state at baseline commit; workspace = Baseline Rev.2 per docs/implementation/v1.6/BASELINE-REV2.md):
+  .gitignore                                              429 -> 458 bytes
+  AGENTS.md                                              1587 -> 1958
+  CLAUDE.md                                               790 -> 1161
+  README.md                                              2811 -> 3313
+  packages/audio-providers/src/audio_providers/scientific.py  13229 -> 13503
+  tests/test_audio_capabilities.py                        6571 -> 7062
+actual working-copy sha256 of the 6 (sha256sum, exit=0):
+  .gitignore = 59c14e8a793fb16faa76639de6096ab38e5820bff468926e617ead188ee7424b
+  AGENTS.md = 4efe3e9bb493e6bfa0e3c2bcd5bf16a4900440449795575307eb17088fdd4aa0
+  CLAUDE.md = 7d4708c78018920d42cf517e90f7061d63f403cc899c5396f124e4b4d0e831dd
+  README.md = 0386a24faa527940f802e7ce81e0697c97b6ab5c311ef53a1844edb96cece74a
+  packages/audio-providers/src/audio_providers/scientific.py = 5dfa9b72e016bf08ea48ec1bb37a54438a5afaec94a257535b09747414d520b8
+  tests/test_audio_capabilities.py = 13122bc633fd713b2dfd6fc93201d29f70bc2d616baf7726441ab39ced67ad2a
+tracked_but_not_in_manifest=29 (task pack v2 files, scripts/validation/*, master prompt, BASELINE-REV2.md, DELIVERY-AND-VALIDATION-MODEL.md, BASELINE_PACKAGE_MANIFEST.json itself)
+Full detail: LOCAL-00/evidence/baseline-manifest-verification.json
+
+==================================================================
+[7] no Redis/RQ runtime dependency
+==================================================================
+$ grep -niE "redis|[^a-z]rq[^a-z]" pyproject.toml            -> no matches, exit=1
+$ grep -niE '^name = "(redis|rq)"' uv.lock                   -> no matches, exit=1
+$ grep -nic "redis" uv.lock                                  -> 0
+$ grep -rnE "redis|import rq|from rq" apps/worker/pyproject.toml apps/api/pyproject.toml apps/ops-api/pyproject.toml packages/*/pyproject.toml
+                                                             -> no matches, exit=1
+PASS: zero redis/rq dependency declarations; zero 'redis' strings in uv.lock.
+
+==================================================================
+[8] acceptance gate files
+==================================================================
+LOCAL-00/evidence/environment.json  : written (env facts from [3][4][5])
+LOCAL-00/evidence/git-status.txt    : written from live `git status` at 2026-09-12T23:46:13+08:00
+                                      branch v1.6-local-validation, HEAD 794b3c054da41c1e527abb5102c03ebcf6eba864,
+                                      "nothing to commit, working tree clean"
+
+==================================================================
+[9] hidden validation pack
+==================================================================
+C:/Dev/vCode/validation_packs/audio-platform/v1.6.0/audio-platform-v1.6.0-hidden-validation-pack.tar.xz
+was NOT listed, opened, extracted, or inspected. Forbidden until LOCAL-16.
+
+finished: 2026-09-12T23:48:30+08:00
+verdict: PASS (see LOCAL-00.json)

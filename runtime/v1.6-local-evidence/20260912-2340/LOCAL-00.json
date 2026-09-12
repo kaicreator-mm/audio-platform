@@ -1,0 +1,127 @@
+{
+  "task_id": "LOCAL-00",
+  "title": "Workspace identity & baseline integrity",
+  "run_id": "20260912-2340",
+  "status": "PASS",
+  "started_at": "2026-09-12T23:40:00+08:00",
+  "finished_at": "2026-09-12T23:48:30+08:00",
+  "environment": {
+    "workspace_root": "C:/Dev/vCode/projects/audio-platform",
+    "os": "Microsoft Windows 11 专业版 10.0.26200 (build 26200), 64-bit",
+    "cpu": "AMD Ryzen 7 7840HS w/ Radeon 780M Graphics, 8 cores / 16 logical processors",
+    "ram_total_bytes": 59262226432,
+    "gpu_compute": "CPU-only: nvidia-smi absent, rocm-smi absent, MPS not applicable (Windows); display adapter AMD Radeon 780M Graphics (integrated, driver 32.0.21030.2001)",
+    "git": "git version 2.55.0.windows.5",
+    "python": "Python 3.14.7",
+    "uv": "uv 0.12.9 (9f9286029 2026-09-01 x86_64-pc-windows-msvc)",
+    "node": "v26.8.1",
+    "pnpm": "9.7.0",
+    "ffmpeg": "9.0.1-full_build-www.gyan.dev",
+    "ffprobe": "9.0.1-full_build-www.gyan.dev",
+    "detail_artifact": "LOCAL-00/evidence/environment.json"
+  },
+  "git_identity": {
+    "branch": "v1.6-local-validation",
+    "baseline_head_sha": "794b3c054da41c1e527abb5102c03ebcf6eba864",
+    "baseline_commit_files": 757,
+    "local_user_config": {
+      "user.name": "audio-platform-validation",
+      "user.email": "validation@local",
+      "core.autocrlf": "false"
+    },
+    "note": "Identity and core.autocrlf set with --local only; global git config untouched."
+  },
+  "checks": [
+    {
+      "name": "git_repository_initialized_and_baseline_committed",
+      "status": "PASS",
+      "command": "git init -b v1.6-local-validation && git config (local) user.name/user.email/core.autocrlf && git add -A && git commit -m \"LOCAL-00: baseline commit of v1.6.0 workspace (pre-validation state)\"",
+      "exit_code": 0,
+      "detail": "Initial commit 794b3c054da41c1e527abb5102c03ebcf6eba864 on branch v1.6-local-validation; 757 files tracked; working tree clean after commit. CRLF normalization warnings during git add originate from the repo's own .gitattributes and do not affect working-copy sha256 values."
+    },
+    {
+      "name": "os_cpu_ram_recorded",
+      "status": "PASS",
+      "command": "powershell Get-CimInstance Win32_OperatingSystem / Win32_Processor / Win32_ComputerSystem",
+      "exit_code": 0,
+      "detail": "Windows 11 Pro 10.0.26200 64-bit; AMD Ryzen 7 7840HS, 8C/16T; 59262226432 bytes total physical RAM."
+    },
+    {
+      "name": "toolchain_versions_recorded",
+      "status": "PASS",
+      "command": "python --version; uv --version; node --version; pnpm --version; ffmpeg -version; ffprobe -version; git --version",
+      "exit_code": 0,
+      "detail": "Python 3.14.7; uv 0.12.9; Node v26.8.1; pnpm 9.7.0; git 2.55.0.windows.5; ffmpeg 9.0.1-full_build-www.gyan.dev; ffprobe 9.0.1-full_build-www.gyan.dev."
+    },
+    {
+      "name": "gpu_presence_probed",
+      "status": "PASS",
+      "command": "nvidia-smi; nvidia-smi -L; rocm-smi; powershell Get-CimInstance Win32_VideoController",
+      "exit_code": 127,
+      "detail": "nvidia-smi and rocm-smi not found on PATH (exit 127 = command not found); MPS not applicable on Windows. Only display adapter: AMD Radeon 780M Graphics (integrated, reported AdapterRAM 536870912 shared, driver 32.0.21030.2001). Conclusion: no CUDA/ROCm GPU compute stack; model-class tasks (LOCAL-09/10/11/13) must assume CPU-only dispatch."
+    },
+    {
+      "name": "baseline_manifest_file_count",
+      "status": "PASS",
+      "command": "python: json.load(BASELINE_PACKAGE_MANIFEST.json); len(files) vs source_file_count",
+      "exit_code": 0,
+      "detail": "declared source_file_count=729, manifest entries=729 (consistent); all 729 manifest paths exist on disk; 0 missing."
+    },
+    {
+      "name": "baseline_manifest_sha256_integrity",
+      "status": "PASS",
+      "command": "python: per-file byte size + sha256 (1 MiB chunks) vs manifest entries",
+      "exit_code": 0,
+      "detail": "723/729 files byte-identical (size + sha256). 6 files differ in size vs manifest and were therefore not hash-comparable against manifest values: .gitignore, AGENTS.md, CLAUDE.md, README.md, packages/audio-providers/src/audio_providers/scientific.py, tests/test_audio_capabilities.py. The workspace is documented as Baseline Rev.2 (docs/implementation/v1.6/BASELINE-REV2.md): task pack v2 integrated on top of the packaged Rev.1 content. The 6-file delta predates this run and was pinned by the baseline commit; actual working-copy sha256 values for all 6 are recorded in LOCAL-00/evidence/baseline-manifest-verification.json. 29 additional tracked files (task pack v2, validation scripts, this manifest itself) are not in the Rev.1 manifest, consistent with Rev.2."
+    },
+    {
+      "name": "manifest_self_hash_recorded",
+      "status": "PASS",
+      "command": "sha256sum BASELINE_PACKAGE_MANIFEST.json",
+      "exit_code": 0,
+      "detail": "05f6de26c5b7b0b67b8379d6413f52ac2d9f7d1bb2f134f36bbab314822fff73"
+    },
+    {
+      "name": "archive_provenance",
+      "status": "PASS",
+      "command": "(no archive access performed — by design)",
+      "exit_code": null,
+      "detail": "Provenance established via BASELINE_PACKAGE_MANIFEST.json (schema audio-platform.local-development-baseline/v1, version v1.6.0). The external hidden validation pack at C:/Dev/vCode/validation_packs/audio-platform/v1.6.0/ was NOT opened, extracted, or inspected, per policy (forbidden until LOCAL-16)."
+    },
+    {
+      "name": "no_redis_rq_runtime_dependency",
+      "status": "PASS",
+      "command": "grep -niE \"redis|[^a-z]rq[^a-z]\" pyproject.toml; grep -niE '^name = \"(redis|rq)\"' uv.lock; grep -c redis uv.lock; grep -rnE \"redis|import rq|from rq\" apps/*/pyproject.toml packages/*/pyproject.toml",
+      "exit_code": 1,
+      "detail": "No matches (grep exit 1 = no lines selected). Occurrences of the string 'redis' anywhere in uv.lock: 0. No redis/rq in root or package pyproject.toml dependency sets. Workspace is free of Redis/RQ runtime dependencies."
+    },
+    {
+      "name": "acceptance_gate_evidence_environment_json",
+      "status": "PASS",
+      "command": "written",
+      "exit_code": null,
+      "detail": "LOCAL-00/evidence/environment.json present with OS/CPU/RAM/tool versions/GPU facts from actual command output."
+    },
+    {
+      "name": "acceptance_gate_evidence_git_status_txt",
+      "status": "PASS",
+      "command": "git status; git rev-parse HEAD; git branch --show-current; git log --oneline",
+      "exit_code": 0,
+      "detail": "LOCAL-00/evidence/git-status.txt captured from live git output: branch v1.6-local-validation, HEAD 794b3c054da41c1e527abb5102c03ebcf6eba864, working tree clean at capture time."
+    }
+  ],
+  "artifacts": [
+    { "path": "runtime/v1.6-local-evidence/20260912-2340/LOCAL-00.json", "role": "task evidence record (this file)" },
+    { "path": "runtime/v1.6-local-evidence/20260912-2340/LOCAL-00.log", "role": "command transcript with exit codes" },
+    { "path": "runtime/v1.6-local-evidence/20260912-2340/LOCAL-00/evidence/environment.json", "role": "acceptance gate: environment facts" },
+    { "path": "runtime/v1.6-local-evidence/20260912-2340/LOCAL-00/evidence/git-status.txt", "role": "acceptance gate: git status snapshot" },
+    { "path": "runtime/v1.6-local-evidence/20260912-2340/LOCAL-00/evidence/baseline-manifest-verification.json", "role": "baseline integrity detail incl. 6-file drift hashes and 29 unmanifested tracked files" }
+  ],
+  "notes": [
+    "git evidence commit will use 'git add -f' for this evidence directory because the repo's own .gitignore (a manifest-pinned baseline file, deliberately not modified) excludes /runtime/ and runtime/v1.6-local-evidence/.",
+    "core.autocrlf=false was set locally so git does not rewrite working-copy bytes; baseline manifest sha256 verification operates on working-copy bytes and remains authoritative.",
+    "GPU probe result (CPU-only, no CUDA/ROCm) is the dispatch input for later model-class tasks LOCAL-09, LOCAL-10, LOCAL-11, LOCAL-13.",
+    "Shared local services noted for later tasks (not exercised in LOCAL-00): PostgreSQL localhost:15432 (postgres/postgres), SeaweedFS S3 http://localhost:8333 (CLink1234/Clink1234); no new instances started.",
+    "Timestamps: started_at is the run-id anchor 20260912-2340 (+0800); finished_at is the actual completion time of evidence writing."
+  ]
+}
