@@ -619,3 +619,24 @@ in this index).
 | LOCAL-16/evidence/gate10-api-check.txt | 10a211c32fb40b032004e3ae89852e784ed128c0378ca41034c62d4e314245b2 | PASS |
 | LOCAL-16/evidence/gate11-alembic-fresh-sqlite.txt | d36dacf5d24a2d720761280990795ca62b4f8dfe77ef907264a912015bb95177 | PASS (0021 head) |
 | ARCHIVE-MANIFEST.txt | f57efd3fb99dca398ac932f8451f187c02caa93268bdf9f6fd0cc70ba4bd5882 | archive exclusion list |
+
+## Hidden Validation (Phase 3, run 20260912-2340)
+
+Pack `audio-platform-v1.6.0-hidden-validation-pack.tar.xz` — manifest sha256
+`948e86e42c1416c9b87888e8638c7b306f86e283dff3b37c42ad815fae0fdde0`; all fixture hashes
+verified against the archive manifest before running; pack executed unmodified via its own
+runner against frozen HEAD `776e689372c88ec4ff6251893c74a0d9f354c3cf`. Final verdict
+(verbatim from the pack's `summary.json`): `"pytest_exit": 0, "migration_exit": 0,
+"result": "PASS"` — `22 passed in 3.70s` (0 skipped), `HV-MIG-001 PASS`. No production code
+changes were needed; the single intermediate FAIL was environment-only (system Python
+resolved instead of the project venv; msys `/c`/`/tmp` path forms not openable by native
+Windows Python).
+
+| Artifact | sha256 | Verdict |
+| --- | --- | --- |
+| HIDDEN-VALIDATION/HIDDEN-VALIDATION.md | (this summary) | PASS |
+| HIDDEN-VALIDATION/summary.json | 9f5fbd4b041c25d61e6d91c0a2c46ba8e7656952196b2c9c53c22d03a7ad0d55 | result: PASS |
+| HIDDEN-VALIDATION/pytest.log | 9543e52499ce179bb656ff060ce7d739f48be833ff67323a017b0be4f7a9f806 | 22 passed, 0 skipped |
+| HIDDEN-VALIDATION/migration.log | 37ef513fd2bc52d816219161eabdf063a14249e16aaf77948e42b6d71fa2b15b | HV-MIG-001 PASS |
+| HIDDEN-VALIDATION/environment.txt | 3c8a5afbfbfaf747ce2346d0a112e3d837cd188a25ac3d95535d45fd24909eea | runner environment record |
+| HIDDEN-VALIDATION/audio-platform-v1.6-hidden-validation-20260913-052704.tar.gz | 174a1ea8884d9742e985c8b141da7cd8408c48eb29caf00db261c82ae4cb47ff | pack's own result report |
