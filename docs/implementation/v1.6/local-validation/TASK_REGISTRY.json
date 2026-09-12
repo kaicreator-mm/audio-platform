@@ -83,7 +83,31 @@
       "depends_on": [
         "LOCAL-01"
       ],
-      "status": "TODO"
+      "status": "DONE",
+      "run_id": "20260912-2340",
+      "verdict": "PASS",
+      "evidence": "runtime/v1.6-local-evidence/20260912-2340/LOCAL-04.json",
+      "evidence_index": "docs/implementation/v1.6/local-validation/EVIDENCE-INDEX.md",
+      "gate_exit_codes": {
+        "alembic upgrade head (disposable PG db audio_platform_local04)": 0,
+        "pytest PG integration module (10 passed: schema/FK/CHECK/UoW/upload CAS/claim race/reconciliation)": 0,
+        "pytest PG all-modules parity run (27 passed: integration+constraints+indexes+harness persistence triggers)": 0,
+        "run_local04.py scenario harness (10/10: same-semantics flows, Harness persistence, concurrent claim, cleanup)": 0,
+        "sqlite-default independence (16 skipped without env; Settings default sqlite)": 0,
+        "uv sync --locked --group dev (venv restore after PG gates)": 0,
+        "pytest -q full suite sanity (969 passed / 0 failed, locked venv)": 0,
+        "ruff check .": 0
+      },
+      "findings": [
+        "F-LOCAL-04-1 product-divergence (medium): create_performer_task/create_performance_order idempotent re-create raises InFailedSqlTransaction on PostgreSQL (same-connection fallback SELECT after failed INSERT); idempotent on SQLite; recorded, product fix out of scope",
+        "F-LOCAL-04-ENV-1 environment (info): shared postgres-18 container restart (clean stop/start 18:12:35-18:14:39Z, ~104s startup fsync, dead port-forward window) caused the original run truncation and recovery-time connection timeouts; all gates passed once healthy"
+      ],
+      "postgres": {
+        "shared_instance_reused": "postgres-18 container, postgresql://localhost:15432, no new container started",
+        "disposable_database": "audio_platform_local04",
+        "migration_head": "0021_standalone_job_runtime",
+        "end_state": "validation rows remaining 0; 5 harness_packages pg.* rows retained by design (harness pytest module does not clean up)"
+      }
     },
     {
       "id": "LOCAL-05",

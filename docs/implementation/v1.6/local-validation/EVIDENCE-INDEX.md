@@ -469,3 +469,72 @@ py3.11.16 (repo packages need dataclass slots, py>=3.10).
 Note: `LOCAL-11/cleanenv/` and `LOCAL-11/cleanenv39/` are isolated throwaway
 virtualenvs, intentionally not itemized; identity captured by the freeze files
 above.  Remaining logs/*.txt hashes listed in LOCAL-11.json artifacts.
+
+## LOCAL-04 — PostgreSQL optional backend (DONE / PASS)
+
+Recovery run (prior agent timed out mid-step3; prior steps 0-2b reused after
+re-verification). Shared instance reused: container `postgres-18`
+(`postgres:18`, PostgreSQL 18.6, `localhost:15432`), disposable database
+`audio_platform_local04`, alembic head `0021_standalone_job_runtime`; no new
+container started. Driver: psycopg 3.3.4 installed into the repo .venv for the
+PG gates only, `AUDIO_PLATFORM_TEST_DATABASE_URL` /
+`AUDIO_PLATFORM_P003_TEST_DATABASE_URL` set only for those runs. Gates:
+integration module 10/10 (migrations to head, canonical schema no-drift, FK +
+CHECK enforcement, UoW concurrent rollback isolation, upload CAS, claim race
+exactly-one-winner, stale-running reconciliation, durable pending job,
+no-Redis contract); 27-item parity run (integration + `test_postgres_constraints`
++ `test_postgres_indexes` + `test_harness_persistence_postgres`) 27/27 in
+494.26s — Harness persistence proven at the database level (identity-column
+immutability trigger 0019, write-once snapshots, append-only alias audit log
+0020, composite FK blocking cross-package aliases, alias CAS across two real
+connections, content-hash uniqueness); scenario harness `run_local04.py`
+10/10 (same-semantics flows cross-checked against a scratch SQLite DB,
+Harness eval/performer/order persistence, 4-thread concurrent claim, worker
+reconciliation, teardown zero rows). SQLite-default independence: with no env
+vars both PG modules skip (16 skipped) and `load_settings().database_url` is
+`sqlite:///./runtime/internal-app.sqlite3` (`s3_endpoint_url=None`). Venv
+restored afterwards: `uv sync --locked --group dev` removed psycopg/
+psycopg-binary/tzdata (`import psycopg` -> ModuleNotFoundError),
+pyproject.toml/uv.lock clean; sanity `rtk uv run pytest -q` = 969 passed /
+27 skipped / 0 failed in 84.67s (969 vs the 968 remembered from LOCAL-01:
+LOCAL-02 commit b172532 touched tests/ before this recovery; this task changed
+no source or test files); `uv run ruff check .` clean.
+
+Recovery root cause: shared container restart — clean stop 18:12:35Z, start
+18:12:48Z, ready 18:14:39Z after ~104s startup fsync; the dead port-forward
+window produced `psycopg.errors.ConnectionTimeout` (both ::1 and 127.0.0.1)
+in the module-fixture alembic subprocess (faulthandler traceback,
+step3c) and explains the prior run's truncated `....F.` and the first
+recovery attempt's timeout-kill. Classified environment, not product: the
+previously-failing `test_uow_concurrent_rollback_does_not_bleed_across_postgresql`
+passed in both recovery runs. Findings recorded (no product source changed):
+F-LOCAL-04-1 (medium, product-divergence): `create_performer_task` /
+`create_performance_order` idempotent re-create raises
+`InternalError(InFailedSqlTransaction)` on PostgreSQL — the failed-INSERT
+fallback re-SELECTs on the same aborted transaction; idempotent on SQLite
+(both sides verified). DB end state: `audio_platform_local04` retained at
+0021 head, zero validation rows remaining (append-only `track_versions`
+cleanup via `session_replication_role=replica` in the disposable DB only),
+5 `harness_packages` `pg.*` rows retained by design; container healthy, left
+running.
+
+| Artifact | sha256 | Verdict |
+| --- | --- | --- |
+| LOCAL-04.json | 95f4bb676eba78ce3f4ac86b50a7a3b34bbb46d32f940086ebd22b805266f061 | PASS (recovered; findings recorded) |
+| LOCAL-04.log | 7007bfe0a38d4a61244c2869d043502895f964bcb7b4cec09ecf77560428a1e6 | transcript (all gates + infra incident, exit codes) |
+| LOCAL-04/run_local04.py | 2a85e5bddb25d2daeedfa06cb993ebd39a98024c033ade2e3a0ae0dafedd76b2 | scenario harness (10/10 PASS, exit 0) |
+| LOCAL-04/evidence/step0-psycopg-install.txt | cc86be6eff58731925237ef8350a6d4ae38b811cc3736cd30583e9a24219644d | prior agent env identity (psycopg 3.3.4) |
+| LOCAL-04/evidence/step1-connectivity-create-db.txt | 257585ca61c5331568956aff88c81dcd381d8a6cc33086242854afd5dd3c5104 | prior agent connectivity + server identity |
+| LOCAL-04/evidence/step1b-create-db.txt | 489586e669352aa864db1f335d83ed65602f8a3b5bf50fa228258f1fe03dda49 | database audio_platform_local04 created |
+| LOCAL-04/evidence/step2-alembic-upgrade-head.txt | c738edc57f230be3f0979d8566e8c1412cbfde437af4b063bb056cc7b2289ae5 | PASS (0021 head, 131.55s) |
+| LOCAL-04/evidence/step2b-alembic-current.txt | 1f8645b10d2b0e9b996f08a506e7830012e0e94580af687e6f0ba02a5ea2048d | PASS (current = 0021 head) |
+| LOCAL-04/evidence/step3-pytest-pg.txt | 3e71c6eca0d6e11874e4dc5241d227ae39bafd7ad284047301ba8da0d90bdc4d | prior agent truncated output (....F., killed) |
+| LOCAL-04/evidence/step3b-pytest-pg-recovery.txt | 207f575e7285182d017d886fcde20b4680af2d7fc4c597d5badd29efbda7ca01 | first recovery attempt (exit 124 during infra outage) |
+| LOCAL-04/evidence/step3c-single-test3.txt | 44e73a05d373e1a36a157fb7e2f981dfb9d82d37b103c8e46a3a9e8084ef07e7 | faulthandler probe: ConnectionTimeout root cause |
+| LOCAL-04/evidence/step3d-pytest-pg-full.txt | 0d6683781f2409fcb9ee17ea9a6bbdd5f4b65357d051221e01beefc473be6751 | PASS (integration 10/10) |
+| LOCAL-04/evidence/step4-pg-all-modules.txt | 5bb55c27b43a8819ad339b4dc5182ea2781b509a6f3f35127d1d6a7ec34e6cc2 | PASS (27/27 in 494.26s, exit 0) |
+| LOCAL-04/evidence/step5-scenario-harness.txt | b487025c5d42120cac5d21d1a9335c9896af42daffb649b66f0119599d951d20 | PASS (10/10 steps, exit 0) |
+| LOCAL-04/evidence/step6-sqlite-default-independence.txt | 56b38faa50f151fcd00ca91ea4e0c767895acb0ef0d2c693ce2822dbf4aef2f2 | PASS (16 skipped; default sqlite) |
+| LOCAL-04/evidence/step7-uv-sync-restore.txt | 153d20bf6a288e0888dde6d80f64cef5f1eca434a9cd2c4efbadf3cec910b228 | locked venv restored (psycopg removed) |
+| LOCAL-04/evidence/step8-full-suite-sanity.txt | a6b180e8eefeb7bd009366ea189fa0cec1f427a30680f2e723223d63016d881b | PASS (969 passed / 0 failed, 84.67s) |
+| LOCAL-04/evidence/step8b-ruff.txt | 82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18 | PASS (ruff check clean) |
