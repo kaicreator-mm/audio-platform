@@ -9,7 +9,7 @@ Date: 2026-09-12
 | P2 Benchmark & Governed Evolution | DONE (foundation) | benchmark contracts/runner, Cairn/dx ports + deterministic fakes, shadow comparison |
 | P3 Creative Harness Foundation | DONE (foundation) | creative semantics/alternatives/diversity/replayable plan contracts |
 | External/local validation | CLOSED (run 20260912-2340) | LOCAL-00..16 executed; outcomes below |
-| Hidden validation (Phase 3) | PASS (run 20260912-2340) | Pack runner verdict verbatim: `"result": "PASS"` — pytest 22 passed / 0 skipped, `HV-MIG-001 PASS`; run 2 executed against the frozen pre-fix HEAD `776e689372c88ec4ff6251893c74a0d9f354c3cf`; post-freeze re-run (run 3) PASS at fix commit `40730c7` |
+| Hidden validation (Phase 3) | PASS (run 20260912-2340) | Pack runner verdict verbatim: `"result": "PASS"` — pytest 22 passed / 0 skipped, `HV-MIG-001 PASS`; run 2 executed against the frozen pre-fix HEAD `776e689372c88ec4ff6251893c74a0d9f354c3cf`; post-freeze re-runs all PASS: run 3 at fix commit `40730c7`, run 4 at `c1945d7` (after the noisereduce + F-LOCAL-04-1 fixes) |
 
 `DONE (foundation)` 表示 PRD v1.6 明确的 foundation exit scope 已实现；不表示专业模型 benchmark、
 专家 calibration、完整 creative generation 或所有外部 provider 已 production-certified。
@@ -32,7 +32,7 @@ Date: 2026-09-12
 | LOCAL-15 | BLOCKED_ON_HUMAN_EVAL | automated calibration complete (real licensed corpus, 13 runs, 0 invalid/0 unnecessary); engineer/musician listening scorecard PENDING — not claimable autonomously |
 | LOCAL-16 | PASS | all 11 closeout gates exit 0 (see below) |
 
-Known gaps, honestly recorded: GPU (CUDA/ROCm/MPS) axes unmeasured — no hardware present (LOCAL-13); demucs/torchcrepe/basic-pitch capabilities stay `requires_model` — no promotion on synthetic fixtures (LOCAL-09/10); LOCAL-04 product-divergence finding F-LOCAL-04-1 (PG idempotent re-create raises InFailedSqlTransaction) open for product fix.
+Known gaps, honestly recorded: GPU (CUDA/ROCm/MPS) axes unmeasured — no hardware present (LOCAL-13); demucs/torchcrepe/basic-pitch capabilities stay `requires_model` — no promotion on synthetic fixtures (LOCAL-09/10); F-LOCAL-04-1 (PG idempotent re-create divergence) FIXED post-freeze at `c1945d7`; LOCAL-07 noisereduce findings (silence NaN artifact, 2D allocation bomb) FIXED post-freeze at `79d29da`.
 
 LOCAL-16 closeout gates (all exit 0): `uv lock --check`; `uv sync --locked --group dev`; `ruff check .`; `ruff format --check .`; `pyright packages verticals tools apps` (0 errors); full pytest 969 passed / 0 failed / 27 skipped; `pnpm install --frozen-lockfile`; vitest 63/63; `build`; `api:check`; fresh-SQLite `alembic upgrade head` to `0021_standalone_job_runtime`. Evidence archive: `runtime/v1.6-local-evidence/audio-platform-v1.6.0-local-evidence-20260912-2340.tar.xz` (sha256 in EVIDENCE-INDEX.md). Final closeout HEAD: recorded post-commit below.
 
@@ -51,3 +51,24 @@ WAV/FLAC/MP3/OGG loading preserved (measured anti-false-positive guard). See "Po
 truncation fail-closed (LOCAL-07 finding)" in `VALIDATION_REPORT-20260912-2340.md`; evidence in
 `runtime/v1.6-local-evidence/20260912-2340/POSTFREEZE-TRUNCATION/` (pytest 991/0/29, Hidden
 Validation run 3 PASS at fix commit `40730c7`).
+
+Post-freeze fix 2 (LOCAL-07 noisereduce findings, commit `79d29da`): `audio.repair.spectral_gate`
+validates the reduced signal is finite BEFORE writing any artifact (pure silence previously
+produced a full-scale NaN-derived PCM file as success — now typed `AudioNonFiniteError`, no file),
+and multichannel input is dispatched per-channel (noisereduce's 2D path previously attempted
+98.6 GiB / 1.16 TiB allocations on 5 s / 60 s stereo; now 0.39 s / 68.6 MiB and 4.84 s / 201.9 MiB,
+bit-identical output to the 1D path). Evidence:
+`runtime/v1.6-local-evidence/20260912-2340/POSTFREEZE-NOISEREDUCE/`.
+
+Post-freeze fix 3 (F-LOCAL-04-1, commit `c1945d7`): idempotent re-create fallback in
+`create_qc_result` / `create_performer_task` / `create_performance_order` now performs the
+fallback lookup on a fresh connection, so a failed INSERT no longer poisons it on PostgreSQL
+(previously `InFailedSqlTransaction`; SQLite hid the bug via statement-level rollback). Facade
+public surface unchanged (architecture audit PASS); PG integration suite 12/12. Evidence:
+`runtime/v1.6-local-evidence/20260912-2340/F-LOCAL-04-1/`.
+
+Post-fix consolidated validation (all commits through `c1945d7`): full pytest with optional stack
+999 passed / 0 failed / 36 skipped; locked-venv state 978 passed / 0 failed / 57 skipped;
+ruff/format/pyright clean; Hidden Validation run 4 PASS (`pytest_exit: 0, migration_exit: 0`,
+22 passed / 0 skipped) at `c1945d7` — log `runs/run4-postfreeze2.log` in the hidden-validation
+runs dir, artifacts `run4-*` under `HIDDEN-VALIDATION/`.

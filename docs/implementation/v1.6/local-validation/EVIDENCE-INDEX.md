@@ -696,3 +696,66 @@ Base path: `runtime/v1.6-local-evidence/20260912-2340/POSTFREEZE-TRUNCATION/evid
 | hidden-run3/migration.log | 37ef513fd2bc52d816219161eabdf063a14249e16aaf77948e42b6d71fa2b15b | HV-MIG-001 PASS |
 | hidden-run3/environment.txt | 83fff3dab65e821db3af54dbac1a29c24bda6d15d675a19da28beec9d2b2f013 | runner environment record (HEAD 40730c7) |
 | hidden-run3/run3-postfreeze.log | 04fd371f15ac0c1fa4b0f34abbc1132f5c412a8e0310c53c03f7ec99d2b1d342 | full runner transcript (copy; original at C:\Dev\vCode\hidden_validation\audio-platform\v1.6.0\runs\run3-postfreeze.log) |
+
+## POSTFREEZE-NOISEREDUCE — LOCAL-07 noisereduce findings closure (post-freeze change, fix commit `79d29da`)
+
+Capability `audio.repair.spectral_gate`: finite-validation before any artifact write (typed
+`AudioNonFiniteError`; silence no longer produces a full-scale NaN-derived PCM file) and
+per-channel 1D dispatch for multichannel input (bit-identical to 1D path; 5 s stereo
+98.6 GiB MemoryError → 0.39 s / 68.6 MiB, 60 s 1.16 TiB → 4.84 s / 201.9 MiB). Tests:
+`tests/test_noisereduce_failclosed.py` (6; real-stack 6/6, skip-cleanly without noisereduce).
+
+| Artifact (under `runtime/v1.6-local-evidence/20260912-2340/`) | sha256 |
+| --- | --- |
+| `POSTFREEZE-NOISEREDUCE/summary.json` | `efc9a896b2964a51546c1a05c377df120b5addec6d84adc4ee2282602362a314` |
+| `POSTFREEZE-NOISEREDUCE/probe_before.py` | `c503dd8bac8aca76541431036cd204c6ddc16f722846bb23de3e99895ed1fbb3` |
+| `POSTFREEZE-NOISEREDUCE/probe_before.log` | `504a0f94ea76b4d19dd4b47fbd17804a99672e1e820b87e5f2707cecc2c9b335` |
+| `POSTFREEZE-NOISEREDUCE/probe_before2.py` | `08200f53d67fa2c04ad36995b2ec7a16cbcc6e3be39c9b9d66af0364231d67d8` |
+| `POSTFREEZE-NOISEREDUCE/probe_before2.log` | `cf0605f42e747330f38dab8afda2a1f6e6eb994f27d16cc15f9e23f9c2084be4` |
+| `POSTFREEZE-NOISEREDUCE/measure_after.py` | `62416f539bf6a43220f5f897b29205b05f89a0429143a50a39448343c3732ac9` |
+| `POSTFREEZE-NOISEREDUCE/measure_after.json` | `dff0cc346e5b066f17b40cd1078fa7a5afe192da621122079224b0c8f74c9e6e` |
+| `POSTFREEZE-NOISEREDUCE/measure_after.log` | `853174d4f38318dbc5b26d21ac370c06ef5d0e250c8d59760dc4146975205fcc` |
+| `POSTFREEZE-NOISEREDUCE/after-tests-nr-stack.log` | `632885095faaaab5b5c468d3cbd17170c194180282526fec95087066c1f76c5a` |
+| `POSTFREEZE-NOISEREDUCE/repo-ruff.log` | `e3754dc94efefa158b491ba8dc973819e77f036317a20fafd22d5b190d2f0bdc` |
+| `POSTFREEZE-NOISEREDUCE/repo-pyright.log` | `409bc8d9797bc7e7def87688b2db69573b00762f489cbd34c52af51c1a293815` |
+| `POSTFREEZE-NOISEREDUCE/repo-venv-tests.log` | `daca2c3516d5dd62dbb002b0d4fdc1ec019016a69621fcb90c142278b4d558b1` |
+| `POSTFREEZE-NOISEREDUCE/pip-freeze-validation-env.txt` | `a544ca3ab2fb5c16fc57a3979bd5e80cd5c75f88a775a8609c0c56e781c4125a` |
+| `POSTFREEZE-NOISEREDUCE/pip-freeze-repo-venv.txt` | `a067998065c8199b49a0a0401ca1bb8a29d6a89cb4a55d40629766ae16b604bd` |
+| `POSTFREEZE-NOISEREDUCE/stereo.wav` | `bbe19175c3a9b05c604d99eb022b5e5bba69ce99f0e732197679b25fb8ecb620` |
+| `POSTFREEZE-NOISEREDUCE/silence.wav` | `c9ba84de508345da22614a75547389b7f441555724581ca67a99d368c124e6a5` |
+| `POSTFREEZE-NOISEREDUCE/old-provider-silence-out.wav` | `b22d946f18e494468967b704425d160a0d160592cbb1a438812f87291e1b5d9f` |
+| `POSTFREEZE-NOISEREDUCE/out_1xN.npy` | `1e2ff5f55f81d61c88a42f8989ddbd20bea07d21e784cf13fcdf11f0e4fd4626` |
+| `POSTFREEZE-NOISEREDUCE/out_silence_1d.npy` | `bcb4cdbcc4fa43f94ec61edbb234d8688adc88394a586a26e6aad803b3bac385` |
+
+## F-LOCAL-04-1 — PostgreSQL idempotency divergence fix (post-freeze change, fix commit `c1945d7`)
+
+Fresh-connection idempotent re-create fallback in `create_qc_result` / `create_performer_task` /
+`create_performance_order` (protected facade surface unchanged; architecture audit PASS).
+PG DB used: `audio_platform_fix04` on the shared container (127.0.0.1 binding).
+
+| Artifact (under `runtime/v1.6-local-evidence/20260912-2340/`) | sha256 |
+| --- | --- |
+| `F-LOCAL-04-1/summary.json` | `b72af797e21e1f218c4768b955b51dfc80cb69d1bcebe2e80a0a463fc163cc99` |
+| `F-LOCAL-04-1/evidence/pg-red-before-fix.log` | `5f01dd11c3b0ba06cfa99de4c231c2e5faffd65f0f30b43c4acfde8d090d64e6` |
+| `F-LOCAL-04-1/evidence/pg-green-after-fix-new-tests.log` | `039eed189ab1cf060194b4d2e2f03cb6202cf56f02df56fe07f3c37e5257eba2` |
+| `F-LOCAL-04-1/evidence/pg-green-full-suite.log` | `10dc80ac0ac0b569aafd47ab634ed84d6331b302157958ba9941a209b93ce7c4` |
+| `F-LOCAL-04-1/evidence/pg-green-constraints-indexes-harness.log` | `a63464af1e7533c97936540a66a2184f0b658a0dd04a5b6aa8bc3a5edc3013b4` |
+| `F-LOCAL-04-1/evidence/harness-rerun-after-fix.log` | `d87c1c1bee021f0b15c4e833ca1c25f3894bab9344ba15d5ce3e4cdcf70f8b1a` |
+| `F-LOCAL-04-1/evidence/harness-rerun-after-fix-2.log` | `b6439eeeef531a59a9a504d4d234abc9d1abc11b0aea5ec237318a4b85fd5f21` |
+| `F-LOCAL-04-1/evidence/harness-rerun-after-fix-ipv4.log` | `d835ce9fd57a586ecb704198ae52d97368fbdcb45533086a00b2e981566aca38` |
+| `F-LOCAL-04-1/evidence/s5_minrepro.py` | `fe38c3586a085a759332b4fc0a336030a5e6b852780be39c0d75dff9efe282ce` |
+
+## hidden-run4 — Hidden Validation run 4 (post-fix HEAD `c1945d7`)
+
+Runner summary verbatim: `"pytest_exit": 0, "migration_exit": 0, "result": "PASS"` — pytest
+`22 passed in 3.61s` (0 skipped), `HV-MIG-001 PASS`, manifest sha256 unchanged
+(`948e86e4…fdde0`). Original transcript:
+`C:\Dev\vCode\hidden_validation\audio-platform\v1.6.0\runs\run4-postfreeze2.log`.
+
+| Artifact (under `runtime/v1.6-local-evidence/20260912-2340/`) | sha256 | Note |
+| --- | --- | --- |
+| `HIDDEN-VALIDATION/run4-summary.json` | `9f5fbd4b041c25d61e6d91c0a2c46ba8e7656952196b2c9c53c22d03a7ad0d55` | result PASS |
+| `HIDDEN-VALIDATION/run4-pytest.log` | `5a979ba2009d57e488dfe24fa6dbbef2d73ac3f6a965a4a5e6de391482a6db89` | 22 passed, 0 skipped |
+| `HIDDEN-VALIDATION/run4-migration.log` | `37ef513fd2bc52d816219161eabdf063a14249e16aaf77948e42b6d71fa2b15b` | HV-MIG-001 PASS |
+| `HIDDEN-VALIDATION/run4-environment.txt` | `67bbc2c652f800fd5a31f61172d68dd858380ccc2675d831215970c29aba0861` | runner environment record (HEAD c1945d7) |
+| `HIDDEN-VALIDATION/run4-report-20260913-093347.tar.gz` | `0feb81dcf3308335d7f01308b1163e37dbbd3d9458c0af60ad68b8fdea900817` | pack's own result archive |
