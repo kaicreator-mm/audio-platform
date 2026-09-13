@@ -14,24 +14,25 @@ Final "VALIDATED" baseline label: **withheld pending LOCAL-15 human sign-off** (
 | Report closeout commit | `008fde3` (docs-only; the initial baseline packages were built from this tree) |
 | Post-freeze fix commit | `40730c7` — truncation fail-closed (LOCAL-07 finding); Hidden Validation run 3 **PASS** at this commit |
 | Post-freeze fix commits 2/3 | `79d29da` — noisereduce fail-closed + per-channel dispatch (LOCAL-07 findings); `c1945d7` — F-LOCAL-04-1 PG idempotency fix; Hidden Validation run 4 **PASS** at `c1945d7` |
-| Packaged baseline commit | `95a5492534805afbd6ecbc227db7957dff5ffab2` (`95a5492`, docs-only follow-up; the validated-baseline archives below are built from this exact tree) |
+| Packaged baseline commit | `8c6b605` (content commit consolidating all three post-freeze fixes; the validated-baseline archives below are built from this exact tree; the branch HEAD is the docs-only follow-up recording the new hashes) |
 | Machine | Windows 11 Pro (10.0.26200, x64), AMD Ryzen 7 7840HS 8C/16T, 55.19 GB RAM, no NVIDIA/ROCm/MPS GPU |
 | Evidence root | `runtime/v1.6-local-evidence/20260912-2340/` (untracked; hashes in `docs/implementation/v1.6/local-validation/EVIDENCE-INDEX.md`) |
 | Evidence archives | `audio-platform-v1.6.0-local-evidence-20260912-2340.tar.xz`, `audio-platform-v1.6-hidden-validation-20260913-052704.tar.gz` |
 
-## 2. Packaged deliverables (refreshed post-freeze)
+## 2. Packaged deliverables (refreshed after post-freeze fixes 1–3)
 
 Location: `C:\Dev\vCode\validation_runs\audio-platform\20260912-2340\`; checksums in
 `SHA256SUMS.txt` (mirrored to `runtime/v1.6-local-evidence/20260912-2340/DELIVERABLES-SHA256SUMS.txt`).
-The two baseline archives were regenerated from the packaged commit `95a5492` after the
-post-freeze fix `40730c7` (they supersede the archives originally built at `008fde3`);
-the two evidence archives are immutable closeout records and are byte-identical to their
-first publication.
+The two baseline archives were regenerated from the packaged commit `8c6b605`, which contains all
+three post-freeze fixes (`40730c7` truncation, `79d29da` noisereduce, `c1945d7` F-LOCAL-04-1) plus
+their consolidation docs; Hidden Validation run 4 PASS covers this code state at `c1945d7`.
+Superseded packages built at `008fde3` and `95a5492`. The two evidence archives are immutable
+closeout records, byte-identical to their first publication.
 
 | File | Bytes | sha256 |
 | --- | --- | --- |
-| `audio-platform-v1.6.0-validated-baseline.tar.xz` | 794360 | `d88abbf845c99aef932c1a267323a0ec4afe92f15c7722e42558d82b57498396` |
-| `audio-platform-v1.6.0-validated-baseline.zip` | 1504962 | `2046b7c2e2cc43ddbc54fd15ca818bfb78783f846814004a4cd5aa50de64ad6b` |
+| `audio-platform-v1.6.0-validated-baseline.tar.xz` | 803420 | `36953f4c7e41f5ed65ae82b1d45bf20fef0805db3b9b80a0cad62c32b8eb1df8` |
+| `audio-platform-v1.6.0-validated-baseline.zip` | 1518868 | `d40aec0f91931213827ebc1f264e63379765ba96010a9f56d36d23a2fe9bdc07` |
 | `audio-platform-v1.6.0-local-evidence-20260912-2340.tar.xz` (evidence, unchanged) | 1079428 | `e9bc0a15beb233a25cc81d233ff541932c6ee27162c57a573e13338cd8cfc6f3` |
 | `audio-platform-v1.6-hidden-validation-20260913-052704.tar.gz` (evidence, unchanged) | 624 | `174a1ea8884d9742e985c8b141da7cd8408c48eb29caf00db261c82ae4cb47ff` |
 
