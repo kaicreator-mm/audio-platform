@@ -11,7 +11,7 @@
     "g5": "NOT_ACCEPTED"
   },
   "dke_method_issue": "https://github.com/kaicreator-mm/domain-forge/issues/209",
-  "classification": "BOUNDED_SOURCE_FIRST_AUTHOR_CANDIDATE_WITH_SCOPED_CODE_REPAIR_NOT_K4_QUALIFIED",
+  "classification": "BOUNDED_SOURCE_FIRST_AUTHOR_CANDIDATE_SCOPED_EXECUTOR_ALLOWLIST_REPAIR_NOT_K4",
   "source_provenance": {
     "original_revision": "56ba4fd888f85ac3a035575759b12f8e4a61634b",
     "original_read_files": [
@@ -59,25 +59,41 @@
       },
       "executor": {
         "path": "packages/audio-production/src/audio_production/executor.py",
-        "blob": "d4596c38f652a2566ec0291778bf4582c14c9eac",
-        "commit": "f5bc3fad28f84ce1dbe5d4b5c5f8bd05ccd655d4"
+        "blob": "dd69b965518e4a626153952b0eea16af5b9d35ad",
+        "kind": "HIGH_RISK_APPROVAL_AND_EXECUTOR_OPERATION_CAPABILITY_ALLOWLIST"
       },
       "regression": {
         "path": "tests/test_audio_production.py",
-        "blob": "815e9bc5e25823b7b0d7db1467e140c340306587",
-        "commit": "f990e875b9b4328a3bcb0a59894415438d7a7590",
-        "new_tests": 4
+        "blob": "64f612d890f61e9a31209c8b2034e9eddbb77050",
+        "original_approval_negative_tests": 4,
+        "incremental_allowlist_negative_tests": 2
       },
       "native_test_execution": "NOT_RUN",
       "independent_review": "NOT_RUN",
-      "owner_acceptance": "NOT_RUN"
+      "owner_acceptance": "NOT_RUN",
+      "new_finding": {
+        "id": "A04_EXECUTOR_ALLOWLIST_BYPASS",
+        "severity": "P1_CANDIDATE_SOURCE_FLOW_VERIFIED_NO_NATIVE_TEST",
+        "claim": "AIRuntimePlanner rejects capabilities outside a non-empty requested_capabilities tuple; CapabilityExecutor previously did not re-check this scope when passed a forged/external ActionPlan. Registered nondestructive unrequested capabilities could reach provider.execute without human approval.",
+        "repair": "Executor checks nonempty operation.requested_capabilities against each step's capability_id before calling capability registry or Host approval, and returns blocked with disallowed_capability outcome. Empty tuple semantics remain unchanged (unrestricted selection), matching both current planners but requiring owner policy decision.",
+        "counterexamples": [
+          "A forged registered LOW non-destructive unrequested step must not invoke provider",
+          "A plan containing allowed then unrequested step must stop before invoking the unrequested provider"
+        ],
+        "exact_previous_executor_blob": "d4596c38f652a2566ec0291778bf4582c14c9eac",
+        "repaired_executor_blob": "dd69b965518e4a626153952b0eea16af5b9d35ad",
+        "test_blob": "64f612d890f61e9a31209c8b2034e9eddbb77050",
+        "native_test_execution": "NOT_RUN",
+        "independent_review": "NOT_RUN",
+        "owner_decision": "NOT_RUN"
+      }
     }
   },
   "claim_assessments": [
     {
       "id": "A01",
       "kind": "PROJECT_POLICY_AND_IMPLEMENTATION",
-      "status": "SCOPED_SOURCE_CORROBORATION_ONLY",
+      "status": "SCOPED_EXECUTOR_ALLOWLIST_REPAIR_SUBMITTED_NATIVE_UNEXECUTED",
       "scoped_statement": "The AI planner refuses unregistered capabilities, and for a nonempty requested_capabilities tuple it refuses nonselected capability IDs. The registry is authoritative for available/disallowed state; a model's own risk metadata is not authorization.",
       "counterexample": "AI returns a registered capability with a model-supplied risk='low' despite registry destructive=true, or supplies unrequested capabilities when allowed list is empty; caller must enforce strict policies separately.",
       "evidence_paths": [
@@ -87,7 +103,8 @@
       ],
       "needs": [
         "Independent source review of allowed-list-empty semantics and registry availability",
-        "Execute denial fixtures against real Host approval boundary"
+        "Execute denial fixtures against real Host approval boundary",
+        "Execute forged direct ActionPlan to executor allow-list negatives and demonstrate no unrequested Provider effect; evaluate empty-list request policy explicitly"
       ]
     },
     {
@@ -171,8 +188,8 @@
       "id": "CQ1",
       "owner": "CapabilitySelection",
       "positive": "registered requested capability selected",
-      "negative": "unregistered or disallowed capability rejected before execution",
-      "state": "NOT_RUN"
+      "negative": "AI planner and executor both reject registered-but-unrequested capabilities when request has nonempty selection, including direct forged ActionPlan and allowlisted first step followed by unrequested second; a Provider invocation for unrequested step is forbidden.",
+      "state": "SIX_TOTAL_NEW_NEGATIVE_TEST_DEFINITIONS_APPROVAL_4_ALLOWLIST_2_NATIVE_NOT_RUN"
     },
     {
       "id": "CQ2",
@@ -195,7 +212,8 @@
       "executor.py",
       "capabilities.py",
       "provider license/availability/version",
-      "tests/test_audio_production.py"
+      "tests/test_audio_production.py",
+      "CapabilityExecutor.operation.requested_capabilities direct plan execution boundary"
     ],
     "affected": [
       "A01/A02/A03",
@@ -214,5 +232,5 @@
     "sap_qualified": false,
     "dis_eligible": false
   },
-  "next_action": "Run scoped pytest regressions against HEAD; verify Host approval cannot be forged and registry policies are enforced; independent source-first critic and Owner decisions before K4/K5. Do not convert this author-side repair to formal qualification."
+  "next_action": "Native pytest -q tests/test_audio_production.py at exact PR HEAD, verify 6 new negative cases plus baseline and model planner, independent source-first review and same-PR repair, Owner decide empty requested_capabilities convention and Host callback identity; K4/K5 not qualified."
 }
