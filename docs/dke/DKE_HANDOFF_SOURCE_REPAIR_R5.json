@@ -117,16 +117,40 @@
   "cq_proposals": [
     {
       "id": "CQ1",
-      "question": "Within REGISTERED_CAPABILITY_PLAN, how does goal→audiooperation→actionplan→registered capability→executionrecord→decisionpacket hold, and what evidence blocks the counterexample?",
+      "question": "What is proven by AudioOperation and ActionPlan contracts, what does AIRuntimePlanner validate, and can a model-provided HIGH risk step with requires_approval=false bypass CapabilityExecutor's approval check?",
       "answerSource": {
-        "path": "packages/audio-production/src/audio_production/contracts.py",
-        "blob": "571940b6f1eaed77030805fab8964cc70ea670d2"
+        "path": "packages/audio-production/src/audio_production/planner.py",
+        "blob": "ea6713b0210a0ed2150a8af90b7b8c1dcb380833"
       },
-      "counterexample": "Unregistered capability refused by planner instead of model-invented operation",
+      "counterexample": "AIRuntimePlanner computes requires_approval=bool(raw.get('requires_approval',risk==HIGH)); AI raw HIGH risk may explicitly set false. Baseline executor checks step.requires_approval, not risk independently. This source cannot establish mandatory HIGH-risk approval.",
       "missingSourceVerdict": "UNKNOWN",
       "positiveFixture": "NOT_EXECUTED",
       "negativeFixture": "NOT_EXECUTED",
-      "independentReviewer": "NOT_ASSIGNED"
+      "independentReviewer": "NOT_ASSIGNED",
+      "answerSources": [
+        {
+          "path": "packages/audio-production/src/audio_production/contracts.py",
+          "blob": "571940b6f1eaed77030805fab8964cc70ea670d2",
+          "scope": "OPERATION_PLAN_DATA"
+        },
+        {
+          "path": "packages/audio-production/src/audio_production/planner.py",
+          "blob": "ea6713b0210a0ed2150a8af90b7b8c1dcb380833",
+          "scope": "AIRUNTIME_REGISTRY_REQUESTED_CAPABILITY_AND_RAW_APPROVAL_FLAG"
+        },
+        {
+          "path": "packages/audio-production/src/audio_production/executor.py",
+          "blob": "0a7493d80ad43cfaf18c8da454692e4e1c15e307",
+          "scope": "LEGACY_APPROVAL_ONLY_WHEN_REQUIRES_APPROVAL_TRUE"
+        },
+        {
+          "path": "tests/test_audio_production.py",
+          "blob": "05bb87867302019cc7d3d00feae417bb03ca5897",
+          "scope": "FAKE_AI_RUNTIME_TEST_DEFINITION_NOT_EXECUTED"
+        }
+      ],
+      "coverage": "HIGH_RISK_GATE_NOT_PROVEN_BY_PINNED_BASELINE; SEPARATE_IMPLEMENTATION_PILOT_CAN_REPAIR",
+      "negativeEvidencePlan": "Use a fake AI Runtime response risk=high, requires_approval=false and independently execute high-risk gating negative test at the actual eligible implementation source, including step risk; NOT_RUN in preparation audit"
     },
     {
       "id": "CQ2",
@@ -163,5 +187,13 @@
   },
   "status": "EARLY_AUTHOR_SIDE_B3_REPAIR_PENDING_INDEPENDENT_RECHECK",
   "product_code_unchanged": true,
-  "notes": "Fix only source qualification and counterexample coverage. Upstream product runtime authorization and real-world professional truth are not implied."
+  "notes": "Fix only source qualification and counterexample coverage. Upstream product runtime authorization and real-world professional truth are not implied.",
+  "r12_author_source_repair": {
+    "finding": "A-R12-01_HIGH_RISK_APPROVAL_SOURCE_GAP_IN_CQ1",
+    "status": "AUTHOR_TECHNICAL_REPAIR_INDEPENDENT_RECHECK_REQUIRED",
+    "native_tests": "NOT_RUN",
+    "independent_review": "NOT_ESTABLISHED",
+    "formal_g1_g5_accepted": 0,
+    "downstream_implementation_issue": "https://github.com/kaicreator-mm/audio-platform/issues/2"
+  }
 }
