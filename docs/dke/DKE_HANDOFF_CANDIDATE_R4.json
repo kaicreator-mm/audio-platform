@@ -1,0 +1,174 @@
+{
+  "schema": "devkit/dke-candidate-handoff-r4",
+  "project": "audio-platform",
+  "as_of": "2026-11-11",
+  "scope": "Source-bound preparation proposal only; not a proven domain graph",
+  "scope_owner": "Audio Platform owns operation/decision; provider owns available licensed implementation",
+  "product_source": {
+    "path": "docs/product/PRD-v1.6.0.md",
+    "blob": "bdd07fdb87e8af8a31c829a91d629d0c00a7825c"
+  },
+  "implementation_source": {
+    "path": "packages/audio-production/src/audio_production/contracts.py",
+    "blob": "571940b6f1eaed77030805fab8964cc70ea670d2"
+  },
+  "source_revision": "56ba4fd888f85ac3a035575759b12f8e4a61634b",
+  "source_kind": "PROJECT_POLICY_OR_IMPLEMENTATION_BEHAVIOR_AS_MARKED",
+  "knowledge_candidates": [
+    {
+      "id": "A01",
+      "statement": "Goal→AudioOperation→ActionPlan→registered capability→ExecutionRecord→DecisionPacket",
+      "kind": "IMPLEMENTATION_OR_PROJECT_POLICY_CANDIDATE",
+      "sourceRefs": [
+        {
+          "path": "docs/product/PRD-v1.6.0.md",
+          "blob": "bdd07fdb87e8af8a31c829a91d629d0c00a7825c"
+        },
+        {
+          "path": "packages/audio-production/src/audio_production/contracts.py",
+          "blob": "571940b6f1eaed77030805fab8964cc70ea670d2"
+        },
+        {
+          "path": "tests/test_audio_production.py",
+          "blob": "05bb87867302019cc7d3d00feae417bb03ca5897"
+        }
+      ],
+      "applicability": {
+        "sourceRevision": "56ba4fd888f85ac3a035575759b12f8e4a61634b",
+        "boundedContext": "REGISTERED_CAPABILITY_PLAN",
+        "externalFactClaim": false
+      },
+      "confidence": "SOURCE_WITNESS_ONLY_NOT_SEMANTICALLY_APPROVED",
+      "negativeFalsifier": "Unregistered capability refused by planner instead of model-invented operation",
+      "positiveEvidencePlan": "Inspect the existing test definition and if required run it against the exact source revision; preserve terminal outcome; do not claim existing test executed",
+      "negativeEvidencePlan": "Inject the named counterexample, retain observed tool output and independent reviewer verdict",
+      "whenSourceChanges": "Invalidate only consumer claims that cite the modified source Blob and matching context; keep history immutable"
+    },
+    {
+      "id": "A02",
+      "statement": "ContextSnapshot/ArtRef/OperationState are versioned bounded evidential context",
+      "kind": "IMPLEMENTATION_OR_PROJECT_POLICY_CANDIDATE",
+      "sourceRefs": [
+        {
+          "path": "docs/product/PRD-v1.6.0.md",
+          "blob": "bdd07fdb87e8af8a31c829a91d629d0c00a7825c"
+        },
+        {
+          "path": "packages/audio-production/src/audio_production/contracts.py",
+          "blob": "571940b6f1eaed77030805fab8964cc70ea670d2"
+        },
+        {
+          "path": "tests/test_audio_production.py",
+          "blob": "05bb87867302019cc7d3d00feae417bb03ca5897"
+        }
+      ],
+      "applicability": {
+        "sourceRevision": "56ba4fd888f85ac3a035575759b12f8e4a61634b",
+        "boundedContext": "PINNED_CONTEXT",
+        "externalFactClaim": false
+      },
+      "confidence": "SOURCE_WITNESS_ONLY_NOT_SEMANTICALLY_APPROVED",
+      "negativeFalsifier": "Missing required artifact ID or URI must be invalid",
+      "positiveEvidencePlan": "Inspect the existing test definition and if required run it against the exact source revision; preserve terminal outcome; do not claim existing test executed",
+      "negativeEvidencePlan": "Inject the named counterexample, retain observed tool output and independent reviewer verdict",
+      "whenSourceChanges": "Invalidate only consumer claims that cite the modified source Blob and matching context; keep history immutable"
+    },
+    {
+      "id": "A03",
+      "statement": "Production provider may be unavailable and license-restricted; measure/output ≠ human evaluation",
+      "kind": "IMPLEMENTATION_OR_PROJECT_POLICY_CANDIDATE",
+      "sourceRefs": [
+        {
+          "path": "docs/product/PRD-v1.6.0.md",
+          "blob": "bdd07fdb87e8af8a31c829a91d629d0c00a7825c"
+        },
+        {
+          "path": "packages/audio-production/src/audio_production/contracts.py",
+          "blob": "571940b6f1eaed77030805fab8964cc70ea670d2"
+        },
+        {
+          "path": "tests/test_audio_production.py",
+          "blob": "05bb87867302019cc7d3d00feae417bb03ca5897"
+        }
+      ],
+      "applicability": {
+        "sourceRevision": "56ba4fd888f85ac3a035575759b12f8e4a61634b",
+        "boundedContext": "PROVIDER_LICENSE_QUALITY",
+        "externalFactClaim": false
+      },
+      "confidence": "SOURCE_WITNESS_ONLY_NOT_SEMANTICALLY_APPROVED",
+      "negativeFalsifier": "Deterministic packet doesn't prove audio engineering quality nor third-party license",
+      "positiveEvidencePlan": "Inspect the existing test definition and if required run it against the exact source revision; preserve terminal outcome; do not claim existing test executed",
+      "negativeEvidencePlan": "Inject the named counterexample, retain observed tool output and independent reviewer verdict",
+      "whenSourceChanges": "Invalidate only consumer claims that cite the modified source Blob and matching context; keep history immutable"
+    }
+  ],
+  "cross_context_relation": {
+    "subject": "AudioProduction.Operation",
+    "object": "AudioProvider.Capability",
+    "predicate": "requires_registered_capability",
+    "authority": "Audio Platform owns operation/decision; provider owns available licensed implementation",
+    "sourceRef": {
+      "path": "packages/audio-production/src/audio_production/contracts.py",
+      "blob": "571940b6f1eaed77030805fab8964cc70ea670d2"
+    },
+    "qualification": "REQUIRES_SEMANTIC_CRITIC"
+  },
+  "competency_questions": [
+    {
+      "id": "CQ1",
+      "question": "Within REGISTERED_CAPABILITY_PLAN, how does goal→audiooperation→actionplan→registered capability→executionrecord→decisionpacket hold, and what evidence blocks the counterexample?",
+      "answerSource": {
+        "path": "packages/audio-production/src/audio_production/contracts.py",
+        "blob": "571940b6f1eaed77030805fab8964cc70ea670d2"
+      },
+      "counterexample": "Unregistered capability refused by planner instead of model-invented operation",
+      "missingSourceVerdict": "UNKNOWN",
+      "positiveFixture": "NOT_EXECUTED",
+      "negativeFixture": "NOT_EXECUTED",
+      "independentReviewer": "NOT_ASSIGNED"
+    },
+    {
+      "id": "CQ2",
+      "question": "Within PINNED_CONTEXT, how does contextsnapshot/artref/operationstate are versioned bounded evidential context hold, and what evidence blocks the counterexample?",
+      "answerSource": {
+        "path": "packages/audio-production/src/audio_production/contracts.py",
+        "blob": "571940b6f1eaed77030805fab8964cc70ea670d2"
+      },
+      "counterexample": "Missing required artifact ID or URI must be invalid",
+      "missingSourceVerdict": "UNKNOWN",
+      "positiveFixture": "NOT_EXECUTED",
+      "negativeFixture": "NOT_EXECUTED",
+      "independentReviewer": "NOT_ASSIGNED"
+    },
+    {
+      "id": "CQ3",
+      "question": "Within PROVIDER_LICENSE_QUALITY, how does production provider may be unavailable and license-restricted; measure/output ≠ human evaluation hold, and what evidence blocks the counterexample?",
+      "answerSource": {
+        "path": "packages/audio-production/src/audio_production/contracts.py",
+        "blob": "571940b6f1eaed77030805fab8964cc70ea670d2"
+      },
+      "counterexample": "Deterministic packet doesn't prove audio engineering quality nor third-party license",
+      "missingSourceVerdict": "UNKNOWN",
+      "positiveFixture": "NOT_EXECUTED",
+      "negativeFixture": "NOT_EXECUTED",
+      "independentReviewer": "NOT_ASSIGNED"
+    }
+  ],
+  "external_domain_oracle": {
+    "requiredForPromotingExternalClaims": true,
+    "sourceType": "APPROVED_AUTHORITATIVE_EXTERNAL_OR_HUMAN_DOMAIN_EXPERT",
+    "status": "NOT_RUN",
+    "note": "Not a precondition for constructing this preparation pack, is a precondition before promoting external industry facts"
+  },
+  "source_license": {
+    "status": "NOT_ASSIGNED",
+    "note": "Project-source quote/metadata available internally; external corpus rights must be checked separately"
+  },
+  "downstream": {
+    "issue": "https://github.com/kaicreator-mm/domain-forge/issues/209",
+    "status": "CANDIDATE_HANDOFF_LINK_ONLY_NOT_CONSUMED",
+    "target": "DKE SOURCE-first semantic evaluation, Element/global/recursive split and incremental invalidation"
+  },
+  "preparation_status": "CANDIDATE_PACK_COMPLETE_SOURCE_VERIFIED_INDEPENDENT_GATE_OPEN"
+}
