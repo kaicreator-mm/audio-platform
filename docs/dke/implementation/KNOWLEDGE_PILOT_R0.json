@@ -11,7 +11,7 @@
     "g5": "NOT_ACCEPTED"
   },
   "dke_method_issue": "https://github.com/kaicreator-mm/domain-forge/issues/209",
-  "classification": "BOUNDED_SOURCE_FIRST_AUTHOR_CANDIDATE_SCOPED_EXECUTOR_ALLOWLIST_REPAIR_NOT_K4",
+  "classification": "BOUNDED_SOURCE_FIRST_AUTHOR_CANDIDATE_SCOPED_TRANSFORM_APPROVAL_REPAIR_NOT_K4",
   "source_provenance": {
     "original_revision": "56ba4fd888f85ac3a035575759b12f8e4a61634b",
     "original_read_files": [
@@ -59,14 +59,15 @@
       },
       "executor": {
         "path": "packages/audio-production/src/audio_production/executor.py",
-        "blob": "dd69b965518e4a626153952b0eea16af5b9d35ad",
-        "kind": "HIGH_RISK_APPROVAL_AND_EXECUTOR_OPERATION_CAPABILITY_ALLOWLIST"
+        "blob": "27a10c4ee5282754e6e67e3f61a601d768f2b463",
+        "kind": "HIGH_RISK_DESTRUCTIVE_TRANSFORM_APPROVAL_AND_OPERATION_CAPABILITY_ALLOWLIST"
       },
       "regression": {
         "path": "tests/test_audio_production.py",
-        "blob": "64f612d890f61e9a31209c8b2034e9eddbb77050",
+        "blob": "5aab73f20ed4fd9482c455db0cb56929fff3af45",
         "original_approval_negative_tests": 4,
-        "incremental_allowlist_negative_tests": 2
+        "incremental_allowlist_negative_tests": 2,
+        "incremental_transform_approval_test_definitions": 1
       },
       "native_test_execution": "NOT_RUN",
       "independent_review": "NOT_RUN",
@@ -85,6 +86,25 @@
         "test_blob": "64f612d890f61e9a31209c8b2034e9eddbb77050",
         "native_test_execution": "NOT_RUN",
         "independent_review": "NOT_RUN",
+        "owner_decision": "NOT_RUN"
+      },
+      "new_transform_approval_finding": {
+        "id": "A05_TRANSFORM_CATEGORY_APPROVAL_GAP",
+        "severity": "P1_CANDIDATE_SOURCE_FLOW_VERIFIED_NATIVE_NOT_RUN",
+        "source_policy": "packages/audio-production/src/audio_production/workflows.py at Blob 160e48cd8ab9bface4d5949b0ae4a6fff64ec45e: transforms default to explicit human approval",
+        "counterexample": "Registry AudioCapability(category=TRANSFORM,destructive=False) plus forged LOW/false ActionStep passes previous executor must_approve and calls provider without Host approval",
+        "corroborating_provider_blobs": {
+          "packages/audio-providers/src/audio_providers/pedalboard.py": "1159d6fc2f82262cda3d8cc38f162af0430dc5e1",
+          "packages/audio-providers/src/audio_providers/ffmpeg.py": "f64eb48a70ff61b677a7fb247dde55ba763a19ad"
+        },
+        "repair": "CapabilityExecutor independently gates CapabilityCategory.TRANSFORM, even when non-destructive and planner risk LOW; missing Host approval blocks before registry.execute",
+        "code_commit": "f06278d1336390cd866abf420b6dbbd8625089a1",
+        "code_blob": "27a10c4ee5282754e6e67e3f61a601d768f2b463",
+        "test_commit": "9f6ce9eb6dcfddf06347c88489e10b9dd369ad40",
+        "test_blob": "5aab73f20ed4fd9482c455db0cb56929fff3af45",
+        "test_definition": "Non-destructive LOW transform without approve blocks and never calls provider; supplied approve test-double permits execution; Host identity unverified.",
+        "native_test_execution": "NOT_RUN",
+        "independent_reviewer": "NOT_ESTABLISHED_SHARED_GITHUB_PRINCIPAL",
         "owner_decision": "NOT_RUN"
       }
     }
@@ -110,9 +130,9 @@
     {
       "id": "A02",
       "kind": "IMPLEMENTATION_BEHAVIOR_AND_POLICY",
-      "status": "SCOPED_REPAIR_SUBMITTED_UNEXECUTED",
-      "scoped_statement": "ContextSnapshot canonicalizes facts/measurements/human_choices; AudioOperation requires artifacts and a harness snapshot id. ActionStep HIGH approval previously could be overwritten by model-supplied false, while executor trusted requires_approval; scoped repair now rejects non-bool approval and enforces risk==HIGH OR registry.destructive before executing.",
-      "counterexample": "Model chooses HIGH with requires_approval=false, or marks destructive operation LOW; executor must return blocked without running provider absent Host approval.",
+      "status": "SCOPED_HIGH_DESTRUCTIVE_TRANSFORM_APPROVAL_REPAIRS_SUBMITTED_UNEXECUTED",
+      "scoped_statement": "ContextSnapshot canonicalizes facts/measurements/human_choices; AudioOperation requires artifacts and a harness snapshot id. ActionStep HIGH approval previously could be overwritten by model-supplied false, while executor trusted requires_approval; scoped repair now rejects non-bool approval and enforces risk==HIGH OR registry.destructive before executing. Executor now also requires approval for all registered CapabilityCategory.TRANSFORM operations even when provider destructive=False and plan risk=LOW.",
+      "counterexample": "Model chooses HIGH with requires_approval=false, or marks destructive operation LOW; executor must return blocked without running provider absent Host approval. Registered non-destructive TRANSFORM with forged LOW/false must also block without Host approval.",
       "evidence_paths": [
         "packages/audio-production/src/audio_production/contracts.py",
         "packages/audio-production/src/audio_production/planner.py",
@@ -120,7 +140,7 @@
         "tests/test_audio_production.py"
       ],
       "needs": [
-        "Run new 4 pytest tests, baseline tests, type/style checks on actual PR SHA",
+        "Run baseline plus 7 newly introduced pytest test definitions (4 approval, 2 allow-list, 1 transform), style/type checks at final exact PR SHA",
         "Check legitimate approve callback authentication, replay and provider-destructive classification",
         "Review approval as identity/action-receipt boundary, not as a bare Boolean"
       ]
@@ -194,9 +214,9 @@
     {
       "id": "CQ2",
       "owner": "HostApprovalBoundary",
-      "positive": "low-risk nondestructive action can run without unrelated approval",
-      "negative": "AI 'high' + false; forged step high+false; registered destructive+low+false all blocked without Host approval; string 'false' rejected",
-      "state": "TEST_DEFINITIONS_ADDED_NOT_RUN"
+      "positive": "LOW non-transform probe may run without approval; LOW non-destructive transform runs only with explicit approve callback (test-double, not authenticated Host proof)",
+      "negative": "AI 'high' + false; forged step high+false; registered destructive+low+false all blocked without Host approval; string 'false' rejected; forged LOW/false non-destructive TRANSFORM blocks without callback and never invokes provider",
+      "state": "SEVEN_NEW_TEST_DEFINITIONS_4_APPROVAL_2_ALLOWLIST_1_TRANSFORM_NATIVE_NOT_RUN"
     },
     {
       "id": "CQ3",
@@ -219,7 +239,8 @@
       "A01/A02/A03",
       "R-AUDIO-01",
       "CQ1/CQ2/CQ3",
-      "approval ownership and optional Global invariant"
+      "approval ownership and optional Global invariant",
+      "A05_TRANSFORM_CATEGORY_APPROVAL_GAP"
     ],
     "replay_status": "NOT_RUN"
   },
@@ -232,5 +253,5 @@
     "sap_qualified": false,
     "dis_eligible": false
   },
-  "next_action": "Native pytest -q tests/test_audio_production.py at exact PR HEAD, verify 6 new negative cases plus baseline and model planner, independent source-first review and same-PR repair, Owner decide empty requested_capabilities convention and Host callback identity; K4/K5 not qualified."
+  "next_action": "Run actual native pytest -q tests/test_audio_production.py on final PR HEAD and rederive approval/no-provider-effect negatives; independently source-first review P1 A05 transform category gate, requested_capabilities empty convention and Host callback identity; Owner must decide qualified approval authority. K4/K5 NOT_QUALIFIED."
 }
