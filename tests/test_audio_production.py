@@ -7,9 +7,16 @@ from pathlib import Path
 
 import pytest
 from adapters.ai_runtime import FakeAIExecution
-from audio_kernel.capabilities import Availability
+from audio_kernel.capabilities import (
+    AudioCapability,
+    Availability,
+    CapabilityCategory,
+    CapabilityRegistry,
+)
 from audio_production import (
     AIRuntimePlanner,
+    ActionPlan,
+    ActionStep,
     AudioArtifactRef,
     AudioOperation,
     CapabilityExecutor,
@@ -111,3 +118,85 @@ def test_ai_runtime_planner_accepts_typed_registered_action(tmp_path: Path) -> N
     plan = AIRuntimePlanner(fake).plan(operation, default_registry())
     assert plan.ai_runtime_operation_id == "fake:op.test.1"
     assert plan.steps[0].capability_id == "media.probe"
+
+
+def test_ai_runtime_high_risk_cannot_downgrade_explicit_approval(tmp_path: Path) -> None:
+    source = _tone(tmp_path / "high-risk.wav")
+    operation = _operation(source, ("media.probe",))
+    fake = FakeAIExecution(
+        responses={
+            "audio.production.plan": {
+                "steps": [{
+                    "capability_id": "media.probe",
+                    "source_artifact_id": "source",
+                    "risk": "high",
+                    "requires_approval": False,
+                }]
+            }
+        }
+    )
+    registry = default_registry()
+    plan = AIRuntimePlanner(fake).plan(operation, registry)
+    assert plan.steps[0].risk == StepRisk.HIGH
+    assert plan.steps[0].requires_approval is True
+    record = CapabilityExecutor(registry).execute(operation, plan)
+    assert record.status == "blocked"
+    assert record.outcomes[0].status == "approval_required"
+
+
+def test_ai_runtime_rejects_non_boolean_approval_flag(tmp_path: Path) -> None:
+    source = _tone(tmp_path / "flag.wav")
+    operation = _operation(source, ("media.probe",))
+    fake = FakeAIExecution(
+        responses={"audio.production.plan": {"steps": [{
+            "capability_id": "media.probe",
+            "source_artifact_id": "source",
+            "risk": "high",
+            "requires_approval": "false",
+        }]}}
+    )
+    with pytest.raises(ValueError, match="requires_approval must be a boolean"):
+        AIRuntimePlanner(fake).plan(operation, default_registry())
+
+
+def test_executor_rechecks_high_risk_even_for_forged_unapproved_step(tmp_path: Path) -> None:
+    source = _tone(tmp_path / "forged.wav")
+    operation = _operation(source, ("media.probe",))
+    step = ActionStep(
+        step_id="unsafe", capability_id="media.probe", source_artifact_id="source",
+        risk=StepRisk.HIGH, requires_approval=False,
+    )
+    plan = ActionPlan(
+        plan_id="plan.forged", operation_id=operation.operation_id,
+        planner="untrusted", steps=(step,),
+    )
+    record = CapabilityExecutor(default_registry()).execute(operation, plan)
+    assert record.status == "blocked"
+    assert record.outcomes[0].status == "approval_required"
+
+
+def test_executor_registry_destructive_capability_requires_host_approval(tmp_path: Path) -> None:
+    class DestructiveProvider:
+        def capabilities(self):
+            return (AudioCapability(
+                capability_id="test.destructive", category=CapabilityCategory.TRANSFORM,
+                provider="test-only", destructive=True,
+            ),)
+
+        def execute(self, capability_id, *, source_uri=None, parameters=None):
+            raise AssertionError("destructive provider must not be invoked without approval")
+
+    registry = CapabilityRegistry()
+    registry.register(DestructiveProvider())
+    operation = _operation(_tone(tmp_path / "destructive.wav"), ("test.destructive",))
+    step = ActionStep(
+        step_id="destructive", capability_id="test.destructive",
+        source_artifact_id="source", risk=StepRisk.LOW, requires_approval=False,
+    )
+    plan = ActionPlan(
+        plan_id="plan.destructive", operation_id=operation.operation_id,
+        steps=(step,), planner="untrusted",
+    )
+    record = CapabilityExecutor(registry).execute(operation, plan)
+    assert record.status == "blocked"
+    assert record.outcomes[0].status == "approval_required"
