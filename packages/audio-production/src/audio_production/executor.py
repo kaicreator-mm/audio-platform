@@ -4,7 +4,7 @@ from collections.abc import Callable
 
 from audio_kernel.capabilities import CapabilityRegistry
 
-from .contracts import ActionPlan, AudioOperation, ExecutionRecord, StepOutcome
+from .contracts import ActionPlan, AudioOperation, ExecutionRecord, StepOutcome, StepRisk
 
 Approval = Callable[[object], bool]
 
@@ -25,7 +25,15 @@ class CapabilityExecutor:
         artifact_map = {item.artifact_id: item for item in operation.input_artifacts}
         outcomes: list[StepOutcome] = []
         for step in plan.steps:
-            if step.requires_approval and not (approve and approve(step)):
+            capability = self.registry.describe(step.capability_id)
+            # Never treat a planner-authored risk flag as authorization.
+            # The registry's destructive flag is the trusted capability policy.
+            must_approve = (
+                step.requires_approval
+                or step.risk == StepRisk.HIGH
+                or capability.destructive
+            )
+            if must_approve and not (approve and approve(step)):
                 outcomes.append(
                     StepOutcome(
                         step.step_id,
