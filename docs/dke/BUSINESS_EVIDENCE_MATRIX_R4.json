@@ -39,10 +39,11 @@
         "path": "tests/test_audio_production.py",
         "blob": "05bb87867302019cc7d3d00feae417bb03ca5897"
       },
-      "positive_witness": "SOURCE_PATH_AND_TEST_DEFINITION_PRESENT_NOT_EXECUTED",
+      "positive_witness": "REGISTERED_CAPABILITY_CHECK_ONLY_NOT_HOST_AUTHORIZATION",
       "negative_proposal": "Unregistered capability refused by planner instead of model-invented operation",
-      "review_state": "BOUNDED_SOURCE_OBSERVATION",
-      "professional_domain_fact": "NOT_ASSERTED"
+      "review_state": "REGISTRY_GATE_DEFINED_BUT_HIGH_RISK_APPROVAL_NOT_ENFORCED_HERE",
+      "professional_domain_fact": "NOT_ASSERTED",
+      "source_gap": "planner.py AIRuntimePlanner checks registry and requested capability but requires_approval=bool(raw.get(...,risk==HIGH)), so raw false can override HIGH-risk default; must verify a separate Host approval gate and failure test before asserting high risk is fail-closed."
     },
     {
       "id": "A02",
@@ -83,8 +84,9 @@
       },
       "positive_witness": "SOURCE_PATH_AND_TEST_DEFINITION_PRESENT_NOT_EXECUTED",
       "negative_proposal": "Deterministic packet doesn't prove audio engineering quality nor third-party license",
-      "review_state": "BOUNDED_SOURCE_OBSERVATION",
-      "professional_domain_fact": "NOT_ASSERTED"
+      "review_state": "LICENSE_AND_LISTENING_ORACLE_EXTERNAL_UNKNOWN",
+      "professional_domain_fact": "NOT_ASSERTED",
+      "source_gap": "Source and fake transport tests do not prove licensed DSP provider rights or professional audio perceptual quality"
     }
   ],
   "unreviewed": [
@@ -94,5 +96,11 @@
     "Runtime/real device E2E not claimed"
   ],
   "qualified_gates": "PENDING_REVIEW",
-  "preparation_value": "SC03_BOUNDED_MATRIX_NOW_HAS_3_CONCRETE_ROWS"
+  "preparation_value": "SC03_BOUNDED_MATRIX_NOW_HAS_3_CONCRETE_ROWS",
+  "author_side_b3": {
+    "review_id": 5847286873,
+    "independent": false,
+    "repair_scope": "Separate registry/admission, high-risk approval and listening/rights Oracle",
+    "product_code_changes": false
+  }
 }
