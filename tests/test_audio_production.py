@@ -202,6 +202,55 @@ def test_executor_registry_destructive_capability_requires_host_approval(tmp_pat
     assert record.outcomes[0].status == "approval_required"
 
 
+def test_executor_transform_requires_host_approval_even_when_not_destructive(
+    tmp_path: Path,
+) -> None:
+    calls: list[str] = []
+
+    class NonDestructiveTransformProvider:
+        def capabilities(self):
+            return (AudioCapability(
+                capability_id="test.transform.copy",
+                category=CapabilityCategory.TRANSFORM,
+                provider="test-only",
+                destructive=False,
+            ),)
+
+        def execute(self, capability_id, *, source_uri=None, parameters=None):
+            calls.append(capability_id)
+            from audio_kernel.capabilities import CapabilityResult
+
+            return CapabilityResult(capability_id, payload={"status": "ok"})
+
+    registry = CapabilityRegistry()
+    registry.register(NonDestructiveTransformProvider())
+    operation = _operation(_tone(tmp_path / "transform.wav"), ("test.transform.copy",))
+    # A forged LOW/false plan must not execute a transforming provider without
+    # Host approval even when the registry's destructive flag is false.
+    plan = ActionPlan(
+        plan_id="plan.unapproved-transform",
+        operation_id=operation.operation_id,
+        planner="untrusted",
+        steps=(ActionStep(
+            step_id="transform",
+            capability_id="test.transform.copy",
+            source_artifact_id="source",
+            risk=StepRisk.LOW,
+            requires_approval=False,
+        ),),
+    )
+    blocked = CapabilityExecutor(registry).execute(operation, plan)
+    assert blocked.status == "blocked"
+    assert blocked.outcomes[0].status == "approval_required"
+    assert calls == []
+
+    # The supplied callback is a test double, not proof of real Host identity.
+    approved = CapabilityExecutor(registry).execute(operation, plan, approve=lambda _: True)
+    assert approved.status == "succeeded"
+    assert [outcome.status for outcome in approved.outcomes] == ["succeeded"]
+    assert calls == ["test.transform.copy"]
+
+
 def test_executor_rejects_registered_but_unrequested_capability_without_host_effect(
     tmp_path: Path,
 ) -> None:
