@@ -25,6 +25,26 @@ class CapabilityExecutor:
         artifact_map = {item.artifact_id: item for item in operation.input_artifacts}
         outcomes: list[StepOutcome] = []
         for step in plan.steps:
+            # An ActionPlan can arrive from a different planner or an untrusted
+            # handoff: the executor must re-check the operation's declared
+            # capability subset before it can invoke any registered provider.
+            # An empty requested_capabilities tuple means no subset restriction,
+            # consistent with the deterministic and AI planners.
+            if (
+                operation.requested_capabilities
+                and step.capability_id not in operation.requested_capabilities
+            ):
+                outcomes.append(
+                    StepOutcome(
+                        step.step_id,
+                        step.capability_id,
+                        "disallowed_capability",
+                        error="capability was not requested for this operation",
+                    )
+                )
+                return ExecutionRecord(
+                    operation.operation_id, plan.plan_id, tuple(outcomes), "blocked"
+                )
             capability = self.registry.describe(step.capability_id)
             # Never treat a planner-authored risk flag as authorization.
             # The registry's destructive flag is the trusted capability policy.
