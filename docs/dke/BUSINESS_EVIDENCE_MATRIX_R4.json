@@ -1,0 +1,98 @@
+{
+  "schema": "devkit/dke-business-evidence-matrix-r4",
+  "as_of": "2026-11-11",
+  "project": "audio-platform",
+  "source_pinned": "56ba4fd888f85ac3a035575759b12f8e4a61634b",
+  "semantic_source_active": "56ba4fd888f85ac3a035575759b12f8e4a61634b",
+  "business_scope": "SOURCE_VERSION_SCOPE_ONLY",
+  "source_witness": {
+    "product": {
+      "path": "docs/product/PRD-v1.6.0.md",
+      "blob": "bdd07fdb87e8af8a31c829a91d629d0c00a7825c"
+    },
+    "implementation": {
+      "path": "packages/audio-production/src/audio_production/contracts.py",
+      "blob": "571940b6f1eaed77030805fab8964cc70ea670d2"
+    },
+    "test_definition": {
+      "path": "tests/test_audio_production.py",
+      "blob": "05bb87867302019cc7d3d00feae417bb03ca5897"
+    }
+  },
+  "source_method": "Actually read representative Product + business source + test fixture through GitHub at pinned revision (Shun active draft separately), then anchored files to exact Blob",
+  "full_suite_executed": false,
+  "independent_reviewer": "NOT_RUN",
+  "rows": [
+    {
+      "id": "A01",
+      "obligation": "Goal→AudioOperation→ActionPlan→registered capability→ExecutionRecord→DecisionPacket",
+      "bounded_context": "REGISTERED_CAPABILITY_PLAN",
+      "doc": {
+        "path": "docs/product/PRD-v1.6.0.md",
+        "blob": "bdd07fdb87e8af8a31c829a91d629d0c00a7825c"
+      },
+      "code": {
+        "path": "packages/audio-production/src/audio_production/contracts.py",
+        "blob": "571940b6f1eaed77030805fab8964cc70ea670d2"
+      },
+      "test": {
+        "path": "tests/test_audio_production.py",
+        "blob": "05bb87867302019cc7d3d00feae417bb03ca5897"
+      },
+      "positive_witness": "SOURCE_PATH_AND_TEST_DEFINITION_PRESENT_NOT_EXECUTED",
+      "negative_proposal": "Unregistered capability refused by planner instead of model-invented operation",
+      "review_state": "BOUNDED_SOURCE_OBSERVATION",
+      "professional_domain_fact": "NOT_ASSERTED"
+    },
+    {
+      "id": "A02",
+      "obligation": "ContextSnapshot/ArtRef/OperationState are versioned bounded evidential context",
+      "bounded_context": "PINNED_CONTEXT",
+      "doc": {
+        "path": "docs/product/PRD-v1.6.0.md",
+        "blob": "bdd07fdb87e8af8a31c829a91d629d0c00a7825c"
+      },
+      "code": {
+        "path": "packages/audio-production/src/audio_production/contracts.py",
+        "blob": "571940b6f1eaed77030805fab8964cc70ea670d2"
+      },
+      "test": {
+        "path": "tests/test_audio_production.py",
+        "blob": "05bb87867302019cc7d3d00feae417bb03ca5897"
+      },
+      "positive_witness": "SOURCE_PATH_AND_TEST_DEFINITION_PRESENT_NOT_EXECUTED",
+      "negative_proposal": "Missing required artifact ID or URI must be invalid",
+      "review_state": "BOUNDED_SOURCE_OBSERVATION",
+      "professional_domain_fact": "NOT_ASSERTED"
+    },
+    {
+      "id": "A03",
+      "obligation": "Production provider may be unavailable and license-restricted; measure/output ≠ human evaluation",
+      "bounded_context": "PROVIDER_LICENSE_QUALITY",
+      "doc": {
+        "path": "docs/product/PRD-v1.6.0.md",
+        "blob": "bdd07fdb87e8af8a31c829a91d629d0c00a7825c"
+      },
+      "code": {
+        "path": "packages/audio-production/src/audio_production/contracts.py",
+        "blob": "571940b6f1eaed77030805fab8964cc70ea670d2"
+      },
+      "test": {
+        "path": "tests/test_audio_production.py",
+        "blob": "05bb87867302019cc7d3d00feae417bb03ca5897"
+      },
+      "positive_witness": "SOURCE_PATH_AND_TEST_DEFINITION_PRESENT_NOT_EXECUTED",
+      "negative_proposal": "Deterministic packet doesn't prove audio engineering quality nor third-party license",
+      "review_state": "BOUNDED_SOURCE_OBSERVATION",
+      "professional_domain_fact": "NOT_ASSERTED"
+    }
+  ],
+  "unreviewed": [
+    "Complete product implementation source inventory and all exception chains",
+    "External professional reference provenance, license and live facts",
+    "Independent source-first reviewer decision",
+    "Runtime/real device E2E not claimed"
+  ],
+  "qualified_gates": "PENDING_REVIEW",
+  "preparation_value": "SC03_BOUNDED_MATRIX_NOW_HAS_3_CONCRETE_ROWS"
+}
