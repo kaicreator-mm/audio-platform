@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from audio_kernel.capabilities import CapabilityRegistry
+from audio_kernel.capabilities import CapabilityCategory, CapabilityRegistry
 
 from .contracts import ActionPlan, AudioOperation, ExecutionRecord, StepOutcome, StepRisk
 
@@ -46,12 +46,15 @@ class CapabilityExecutor:
                     operation.operation_id, plan.plan_id, tuple(outcomes), "blocked"
                 )
             capability = self.registry.describe(step.capability_id)
-            # Never treat a planner-authored risk flag as authorization.
-            # The registry's destructive flag is the trusted capability policy.
+            # A planner-authored LOW risk / false flag cannot override the
+            # workflow's human-approval default for audio transforms. Transform
+            # providers commonly preserve the original file and therefore set
+            # destructive=False; that flag alone is not an approval policy.
             must_approve = (
                 step.requires_approval
                 or step.risk == StepRisk.HIGH
                 or capability.destructive
+                or capability.category == CapabilityCategory.TRANSFORM
             )
             if must_approve and not (approve and approve(step)):
                 outcomes.append(
