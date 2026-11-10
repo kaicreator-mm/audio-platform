@@ -200,3 +200,103 @@ def test_executor_registry_destructive_capability_requires_host_approval(tmp_pat
     record = CapabilityExecutor(registry).execute(operation, plan)
     assert record.status == "blocked"
     assert record.outcomes[0].status == "approval_required"
+
+
+def test_executor_rejects_registered_but_unrequested_capability_without_host_effect(
+    tmp_path: Path,
+) -> None:
+    calls: list[str] = []
+
+    class RegisteredProvider:
+        def capabilities(self):
+            return (
+                AudioCapability(
+                    capability_id="test.unrequested",
+                    category=CapabilityCategory.PROBE,
+                    provider="test-only",
+                    destructive=False,
+                ),
+            )
+
+        def execute(self, capability_id, *, source_uri=None, parameters=None):
+            calls.append(capability_id)
+            raise AssertionError("provider should never run for an unrequested capability")
+
+    registry = CapabilityRegistry()
+    registry.register(RegisteredProvider())
+    source = _tone(tmp_path / "unrequested.wav")
+    operation = _operation(source, ("test.authorized",))
+    # Forged or misrouted plan bypasses the AIRuntimePlanner allow-list check.
+    plan = ActionPlan(
+        plan_id="plan.unrequested",
+        operation_id=operation.operation_id,
+        planner="external-untrusted",
+        steps=(
+            ActionStep(
+                step_id="step-unrequested",
+                capability_id="test.unrequested",
+                source_artifact_id="source",
+                risk=StepRisk.LOW,
+                requires_approval=False,
+            ),
+        ),
+    )
+    record = CapabilityExecutor(registry).execute(operation, plan)
+    assert record.status == "blocked"
+    assert record.outcomes[0].status == "disallowed_capability"
+    assert calls == []
+
+
+def test_executor_stops_after_first_unrequested_capability(
+    tmp_path: Path,
+) -> None:
+    calls: list[str] = []
+
+    class RegisteredProvider:
+        def capabilities(self):
+            return (
+                AudioCapability(
+                    capability_id="test.allowed",
+                    category=CapabilityCategory.PROBE,
+                    provider="test-only",
+                ),
+                AudioCapability(
+                    capability_id="test.unrequested",
+                    category=CapabilityCategory.PROBE,
+                    provider="test-only",
+                ),
+            )
+
+        def execute(self, capability_id, *, source_uri=None, parameters=None):
+            calls.append(capability_id)
+            from audio_kernel.capabilities import CapabilityResult
+
+            return CapabilityResult(capability_id, payload={"status": "ok"})
+
+    registry = CapabilityRegistry()
+    registry.register(RegisteredProvider())
+    operation = _operation(_tone(tmp_path / "two-steps.wav"), ("test.allowed",))
+    plan = ActionPlan(
+        plan_id="plan.two-step",
+        operation_id=operation.operation_id,
+        planner="untrusted",
+        steps=(
+            ActionStep(
+                step_id="allowed",
+                capability_id="test.allowed",
+                source_artifact_id="source",
+            ),
+            ActionStep(
+                step_id="unrequested",
+                capability_id="test.unrequested",
+                source_artifact_id="source",
+            ),
+        ),
+    )
+    record = CapabilityExecutor(registry).execute(operation, plan)
+    assert record.status == "blocked"
+    assert [outcome.status for outcome in record.outcomes] == [
+        "succeeded",
+        "disallowed_capability",
+    ]
+    assert calls == ["test.allowed"]
