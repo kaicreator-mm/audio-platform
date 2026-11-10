@@ -69,6 +69,11 @@ class AIRuntimePlanner:
             if not isinstance(parameters, Mapping):
                 raise ValueError("step parameters must be a mapping")
             risk = StepRisk(str(raw.get("risk", "low")))
+            approval_flag = raw.get("requires_approval", False)
+            if not isinstance(approval_flag, bool):
+                raise ValueError("requires_approval must be a boolean")
+            # Model output can request *more* caution, never turn off HIGH-risk approval.
+            requires_approval = approval_flag or risk == StepRisk.HIGH
             steps.append(
                 ActionStep(
                     step_id=str(raw.get("step_id") or f"step-{index:02d}"),
@@ -76,7 +81,7 @@ class AIRuntimePlanner:
                     source_artifact_id=str(source_id),
                     parameters=dict(parameters),
                     risk=risk,
-                    requires_approval=bool(raw.get("requires_approval", risk == StepRisk.HIGH)),
+                    requires_approval=requires_approval,
                     output_role=(str(raw["output_role"]) if raw.get("output_role") else None),
                 )
             )
