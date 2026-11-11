@@ -22,6 +22,14 @@
         {
           "path": "tests/test_audio_production.py",
           "blob": "05bb87867302019cc7d3d00feae417bb03ca5897"
+        },
+        {
+          "path": "packages/audio-production/src/audio_production/planner.py",
+          "blob": "ea6713b0210a0ed2150a8af90b7b8c1dcb380833"
+        },
+        {
+          "path": "packages/audio-production/src/audio_production/executor.py",
+          "blob": "0a7493d80ad43cfaf18c8da454692e4e1c15e307"
         }
       ],
       "applicability": {
@@ -30,13 +38,14 @@
         "externalFactClaim": false
       },
       "confidence": "SOURCE_WITNESS_ONLY_NOT_SEMANTICALLY_APPROVED",
-      "negativeFalsifier": "Unregistered capability refused by planner instead of model-invented operation",
+      "negativeFalsifier": "Reject plan with registered but operation-not-requested capability even if operation_id matches; independent executor-time allowlist required before registered capability effect. HIGH risk approval is separate.",
       "positiveEvidencePlan": "Inspect the existing test definition and if required run it against the exact source revision; preserve terminal outcome; do not claim existing test executed",
       "negativeEvidencePlan": "Inject the named counterexample, retain observed tool output and independent reviewer verdict",
       "whenSourceChanges": "Invalidate only consumer claims that cite the modified source Blob and matching context; keep history immutable",
       "review_state": "REGISTRY_GATE_DEFINED_BUT_HIGH_RISK_APPROVAL_NOT_ENFORCED_HERE",
-      "source_gap": "planner.py AIRuntimePlanner checks registry and requested capability but requires_approval=bool(raw.get(...,risk==HIGH)), so raw false can override HIGH-risk default; must verify a separate Host approval gate and failure test before asserting high risk is fail-closed.",
-      "knowledge_promotable": false
+      "source_gap": "Pinned original planner.py: AI plan generation checks registered capabilities and, only when requested_capabilities is nonempty, its requested subset. Pinned executor.py: CapabilityExecutor.execute verifies operation_id and checks step.requires_approval but does NOT independently enforce that each ActionStep.capability_id belongs to AudioOperation.requested_capabilities. A separately constructed or changed ActionPlan can therefore bypass planner-time subset validation in the original source. Separately, pinned original HIGH/false approval issue was already recorded in R12 and must NOT be double-counted. Active implementation PR #3 is independent implementation scope, not automatically proven vulnerable by the original source. Product/Host permissions, quality and rights UNKNOWN.",
+      "knowledge_promotable": false,
+      "source_coverage": "R16_SOURCE_READ_PLANNER_AND_EXECUTOR_SUBSET_GAP_STATIC_ONLY_NO_EXECUTION"
     },
     {
       "id": "A02",
@@ -117,16 +126,16 @@
   "cq_proposals": [
     {
       "id": "CQ1",
-      "question": "What is proven by AudioOperation and ActionPlan contracts, what does AIRuntimePlanner validate, and can a model-provided HIGH risk step with requires_approval=false bypass CapabilityExecutor's approval check?",
+      "question": "Do pinned Planner registry and operation.requested_capabilities restrictions also hold in the original CapabilityExecutor if a plan is forged/modified after planning; and is HIGH risk approval independently enforced?",
       "answerSource": {
         "path": "packages/audio-production/src/audio_production/planner.py",
         "blob": "ea6713b0210a0ed2150a8af90b7b8c1dcb380833"
       },
-      "counterexample": "AIRuntimePlanner computes requires_approval=bool(raw.get('requires_approval',risk==HIGH)); AI raw HIGH risk may explicitly set false. Baseline executor checks step.requires_approval, not risk independently. This source cannot establish mandatory HIGH-risk approval.",
+      "counterexample": "AudioOperation.operation_id=op1, requested_capabilities=['media.probe']; ActionPlan.operation_id=op1 contains registered step.capability_id='media.transform'; original executor checks op id but does not gate requested set and may invoke registry.execute('media.transform'). Also test HIGH risk step with requires_approval=false separately (historical finding).",
       "missingSourceVerdict": "UNKNOWN",
       "positiveFixture": "NOT_EXECUTED",
       "negativeFixture": "NOT_EXECUTED",
-      "independentReviewer": "NOT_ASSIGNED",
+      "independentReviewer": "PENDING_FRESH_INDEPENDENT_EXACT_SHA_RECHECK",
       "answerSources": [
         {
           "path": "packages/audio-production/src/audio_production/contracts.py",
@@ -150,7 +159,8 @@
         }
       ],
       "coverage": "HIGH_RISK_GATE_NOT_PROVEN_BY_PINNED_BASELINE; SEPARATE_IMPLEMENTATION_PILOT_CAN_REPAIR",
-      "negativeEvidencePlan": "Use a fake AI Runtime response risk=high, requires_approval=false and independently execute high-risk gating negative test at the actual eligible implementation source, including step risk; NOT_RUN in preparation audit"
+      "negativeEvidencePlan": "Proposed (NOT_EXECUTED): create operation restricted to media.probe; prepare plan with same operation_id but media.transform registered step; call CapabilityExecutor.execute with spy registry and assert zero side effects/explicit denial. Separately adversarially test raw HIGH with requires_approval=false against an actual eligible implementation PR SHA. Never interpret this documentation as executed test or actual PR #3 vulnerability.",
+      "sourceCoverage": "PINNED_ORIGINAL_EXECUTOR_TIME_ALLOWLIST_GAP; ACTUAL_NATIVE_TEST=NOT_RUN; ACTIVE_IMPLEMENTATION_PR3_SEPARATELY_SCOPED"
     },
     {
       "id": "CQ2",
@@ -236,5 +246,28 @@
       "k4_runtime_verified": false,
       "sap_qualified": false
     }
+  },
+  "r16_repair_reconciliation": {
+    "outputLabel": "DKE_14_R16_REPAIR_AND_B5_INTEGRATION",
+    "finding": "P2-AUD-R15-01",
+    "sourceReview": "https://github.com/kaicreator-mm/audio-platform/pull/1#pullrequestreview-5851786523",
+    "repairSource": "https://github.com/kaicreator-mm/audio-platform/pull/1#issuecomment-6783458643",
+    "status": "DOC_SCOPE_REPAIRED_PENDING_FRESH_INDEPENDENT_RECHECK",
+    "exactPinnedSourceRevision": "56ba4fd888f85ac3a035575759b12f8e4a61634b",
+    "sourceEvidence": [
+      {
+        "path": "packages/audio-production/src/audio_production/planner.py",
+        "blob": "ea6713b0210a0ed2150a8af90b7b8c1dcb380833"
+      },
+      {
+        "path": "packages/audio-production/src/audio_production/executor.py",
+        "blob": "0a7493d80ad43cfaf18c8da454692e4e1c15e307"
+      }
+    ],
+    "runResults": "NOT_RUN_JSON_SCHEMA_PARSE_AND_GIT_BLOB_ID_ONLY",
+    "formalIndependentAcceptance": false,
+    "ownerDecision": "OPERATION_CAPABILITY_SCOPE_POLICY_AND_EMPTY_LIST_SEMANTICS_UNRESOLVED",
+    "scope": "Only existing DKE preparation PR docs; no runtime code/release, no repeated R12/R14 repair",
+    "independentRepairerContext": "THIS_CONVERSATION_IS_NOT_EXTERNALLY_ATTESTABLE_AS_DISTINCT_FROM_ALL_PRIOR_REVIEWER_CONTEXTS"
   }
 }

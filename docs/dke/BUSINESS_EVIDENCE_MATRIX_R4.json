@@ -39,11 +39,23 @@
         "path": "tests/test_audio_production.py",
         "blob": "05bb87867302019cc7d3d00feae417bb03ca5897"
       },
-      "positive_witness": "REGISTERED_CAPABILITY_CHECK_ONLY_NOT_HOST_AUTHORIZATION",
-      "negative_proposal": "Unregistered capability refused by planner instead of model-invented operation",
-      "review_state": "REGISTRY_GATE_DEFINED_BUT_HIGH_RISK_APPROVAL_NOT_ENFORCED_HERE",
+      "positive_witness": "SOURCE_ONLY_IN_ORIGINAL_REVISION_NO_RUNTIME_EXECUTION",
+      "negative_proposal": "Operation requests media.probe but same-operation-id prebuilt plan step selects installed media.transform; original executor may execute a capability absent from requested_capabilities. Denial and no-registry-execute negative is DEFINED_NOT_RUN.",
+      "review_state": "R15_NEW_P2_AUD_EXECUTOR_TIME_ALLOWLIST_SOURCE_GAP_DOCUMENTED_RECHECK_PENDING",
       "professional_domain_fact": "NOT_ASSERTED",
-      "source_gap": "planner.py AIRuntimePlanner checks registry and requested capability but requires_approval=bool(raw.get(...,risk==HIGH)), so raw false can override HIGH-risk default; must verify a separate Host approval gate and failure test before asserting high risk is fail-closed."
+      "source_gap": "Pinned original planner.py: AI plan generation checks registered capabilities and, only when requested_capabilities is nonempty, its requested subset. Pinned executor.py: CapabilityExecutor.execute verifies operation_id and checks step.requires_approval but does NOT independently enforce that each ActionStep.capability_id belongs to AudioOperation.requested_capabilities. A separately constructed or changed ActionPlan can therefore bypass planner-time subset validation in the original source. Separately, pinned original HIGH/false approval issue was already recorded in R12 and must NOT be double-counted. Active implementation PR #3 is independent implementation scope, not automatically proven vulnerable by the original source. Product/Host permissions, quality and rights UNKNOWN.",
+      "original_source_evidence": [
+        {
+          "path": "packages/audio-production/src/audio_production/planner.py",
+          "blob": "ea6713b0210a0ed2150a8af90b7b8c1dcb380833",
+          "role": "PLANNER_TIME_REQUEST_SUBSET_GATE"
+        },
+        {
+          "path": "packages/audio-production/src/audio_production/executor.py",
+          "blob": "0a7493d80ad43cfaf18c8da454692e4e1c15e307",
+          "role": "EXECUTOR_TIME_OPERATION_ID_AND_APPROVAL_ONLY_NO_SUBSET_GATE"
+        }
+      ]
     },
     {
       "id": "A02",
@@ -102,5 +114,12 @@
     "independent": false,
     "repair_scope": "Separate registry/admission, high-risk approval and listening/rights Oracle",
     "product_code_changes": false
+  },
+  "r16_repair_reconciliation": {
+    "finding": "P2-AUD-R15-01",
+    "exactPinnedSourceRevision": "56ba4fd888f85ac3a035575759b12f8e4a61634b",
+    "review": "https://github.com/kaicreator-mm/audio-platform/pull/1#pullrequestreview-5851786523",
+    "status": "DOC_EVIDENCE_SCOPE_UPDATED_FRESH_REVIEW_PENDING",
+    "execution": "NOT_RUN"
   }
 }
