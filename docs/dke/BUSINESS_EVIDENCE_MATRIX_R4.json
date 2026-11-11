@@ -40,7 +40,7 @@
         "blob": "05bb87867302019cc7d3d00feae417bb03ca5897"
       },
       "positive_witness": "SOURCE_ONLY_IN_ORIGINAL_REVISION_NO_RUNTIME_EXECUTION",
-      "negative_proposal": "Operation requests media.probe but same-operation-id prebuilt plan step selects installed media.transform; original executor may execute a capability absent from requested_capabilities. Denial and no-registry-execute negative is DEFINED_NOT_RUN.",
+      "negative_proposal": "DEFINITION_ONLY_NOT_RUN: explicitly register AVAILABLE test-only media.transform SpyProvider in CapabilityRegistry; preassert describe succeeds and execute_calls=0; forge matching-operation ActionPlan with unrequested registered step; pinned original executor may call spy (expected execute_calls=1), whereas a future allowlist gate must block before call (0). CapabilityNotRegistered/Unavailable is invalid fixture, not a denial pass.",
       "review_state": "R15_NEW_P2_AUD_EXECUTOR_TIME_ALLOWLIST_SOURCE_GAP_DOCUMENTED_RECHECK_PENDING",
       "professional_domain_fact": "NOT_ASSERTED",
       "source_gap": "Pinned original planner.py: AI plan generation checks registered capabilities and, only when requested_capabilities is nonempty, its requested subset. Pinned executor.py: CapabilityExecutor.execute verifies operation_id and checks step.requires_approval but does NOT independently enforce that each ActionStep.capability_id belongs to AudioOperation.requested_capabilities. A separately constructed or changed ActionPlan can therefore bypass planner-time subset validation in the original source. Separately, pinned original HIGH/false approval issue was already recorded in R12 and must NOT be double-counted. Active implementation PR #3 is independent implementation scope, not automatically proven vulnerable by the original source. Product/Host permissions, quality and rights UNKNOWN.",
@@ -59,7 +59,7 @@
     },
     {
       "id": "A02",
-      "obligation": "ContextSnapshot/ArtRef/OperationState are versioned bounded evidential context",
+      "obligation": "AudioOperation.harness_snapshot_id identifies the operation's Harness snapshot; ContextSnapshot.context_id is a context identifier, AudioArtifactRef.content_hash is optional, and OperationState is a lifecycle enum. The pinned source does NOT establish per-Context revision tracking or deep-immutable evidential snapshots.",
       "bounded_context": "PINNED_CONTEXT",
       "doc": {
         "path": "docs/product/PRD-v1.6.0.md",
@@ -74,9 +74,10 @@
         "blob": "05bb87867302019cc7d3d00feae417bb03ca5897"
       },
       "positive_witness": "SOURCE_PATH_AND_TEST_DEFINITION_PRESENT_NOT_EXECUTED",
-      "negative_proposal": "Missing required artifact ID or URI must be invalid",
-      "review_state": "BOUNDED_SOURCE_OBSERVATION",
-      "professional_domain_fact": "NOT_ASSERTED"
+      "negative_proposal": "DEFINITION_ONLY_NOT_RUN: ContextSnapshot nested facts mutation or reuse context_id with altered facts; lack of per-context revision/deep immutable guard must remain UNKNOWN, alongside existing missing required ArtifactRef ID/URI rejection. Do not count frozen dataclass as deep immutable.",
+      "review_state": "R17_A02_SOURCE_PRECISION_DOC_REPAIRED_PENDING_FRESH_REVIEW",
+      "professional_domain_fact": "NOT_ASSERTED",
+      "source_gap": "Original contracts.py at 56ba4fd...: ContextSnapshot has context_id with shallow dict copies and nested objects not proven deep-immutable; no context_version/revision or staleness comparison. AudioOperation.harness_snapshot_id identifies a separate Harness snapshot, not the ContextSnapshot revision. AudioArtifactRef.content_hash is optional and cannot be asserted for every artifact. OperationState only enumerates lifecycle states. Source-backed identity is supported; evidence versioning/immutability/anti-staleness guarantees remain UNKNOWN. Proposed mutation/stale-context tests are NOT_EXECUTED; do not infer from frozen dataclass."
     },
     {
       "id": "A03",
@@ -121,5 +122,19 @@
     "review": "https://github.com/kaicreator-mm/audio-platform/pull/1#pullrequestreview-5851786523",
     "status": "DOC_EVIDENCE_SCOPE_UPDATED_FRESH_REVIEW_PENDING",
     "execution": "NOT_RUN"
+  },
+  "r17_conditional_repair": {
+    "output_label": "DKE_14_R17_CONDITIONAL_REPAIR",
+    "origin_review": "https://github.com/kaicreator-mm/audio-platform/pull/1#pullrequestreview-5852385145",
+    "finding_ids": [
+      "P2-AUD-R17-01",
+      "P2-AUD-R17-02"
+    ],
+    "source_revision": "56ba4fd888f85ac3a035575759b12f8e4a61634b",
+    "status": "DOC_SCOPE_REPAIRED_AWAITING_TRULY_INDEPENDENT_NEW_EXACT_SHA_REVIEW",
+    "native_tests": "NOT_RUN",
+    "formal_acceptance": "NOT_GRANTED",
+    "owner_policy": "requested_capabilities empty tuple remains UNKNOWN until Source Owner decision",
+    "downstream_product_runtime": "NOT_CLAIMED"
   }
 }
