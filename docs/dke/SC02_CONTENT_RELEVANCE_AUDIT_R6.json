@@ -289,5 +289,351 @@
   "disposition": "SC02_SAMPLE_RELEVANCE_REVIEWED_G5_STILL_REWORK",
   "native_tests": "NOT_RUN",
   "github_actions": "NOT_TRIGGERED",
-  "source_changes": "NONE_PRODUCT_RUNTIME"
+  "source_changes": "NONE_PRODUCT_RUNTIME",
+  "r9_single_writer_extension": {
+    "output_label": "DIE_DKE14_R9_AUDIO_SC02_SINGLE_WRITER_G5_REPAIR",
+    "based_on_review": "https://github.com/kaicreator-mm/audio-platform/pull/1#pullrequestreview-5864986463",
+    "pre_repair_exact_head": "623e0d9d0ded47f5d87c0d8d82c48a121d4d2c22",
+    "original_source_revision": "56ba4fd888f85ac3a035575759b12f8e4a61634b",
+    "method": "Evidence-focused, nonrandom stratified content read of high-risk omitted paths from the immutable R2 776-path inventory compared with R3 path-only per-context capped shortlist. This is a concrete recall falsifier and bounded document repair, not corpus recall measurement.",
+    "path_set_reconciliation": {
+      "all_tracked_unique_paths": 776,
+      "r3_shortlist_rows": 108,
+      "r3_unique_paths": 66,
+      "excluded_from_shortlist_unique_paths": 710,
+      "r6_shortlisted_content_read_unique_paths": 8,
+      "r6_shortlisted_unread_unique_paths": 58,
+      "r9_actually_read_omitted_unique_paths": 10,
+      "r9_critical_omissions_from_review": 6,
+      "disjoint_read_sample_union_unique_paths": 18,
+      "true_recall_estimate": "NOT_ESTIMATED",
+      "source_rights": "UNKNOWN_FOR_EXTERNAL_AND_THIRD_PARTY"
+    },
+    "stratified_sampling_rule": {
+      "sampling_frame": "R2 tracked path/blob inventory minus unique R3 shortlist paths; inspect immutable original source file content, not filename alone.",
+      "strata": [
+        {
+          "group": "SignalAndMeasure",
+          "selection": "test evidence DTO / registered capability fail-closed definitions / historical domain-claim negative controls",
+          "read": 3
+        },
+        {
+          "group": "CapabilitiesAndExecution",
+          "selection": "accepted boundary ADR, planner, executor, agent-guidance negative control",
+          "read": 4
+        },
+        {
+          "group": "ProductionQuality",
+          "selection": "GPL-gated adapter, model compatibility-only adapter, current validation evidence procedure",
+          "read": 3
+        }
+      ],
+      "procedure": "For the bounded negative test, deterministically select these 10 named omitted paths by Product-critical control surface; check each against original source Blob, capture first-party role, one positive source-bounded witness, one counterexample and UNKNOWN. Compare membership to all three shortlist groups. Keep duplicate shortlist rows deduplicated. If an omitted critical path is found, record FALSE_NEGATIVE_OF_R3_SHORTLIST; do not extrapolate a precision/recall percentage from judgmental sampling.",
+      "negative_controls": "Engineering AGENTS guidance and superseded v1.5 TODO plan cannot become independent professional Source Owner, native execution or current product truth solely by path or assertions.",
+      "extension_limit": "This deliberately fails the strong hypothesis 'R3 shortlist has complete high-relevance recall'; it does NOT establish total relevant universe, nor certify no more omissions."
+    },
+    "reviewed_omissions": [
+      {
+        "path": "adr/0035-audio-capability-provider-boundary.md",
+        "blob": "7960140f635cb36fa93b68f7506bcb7c6eeddd95",
+        "stratum": "CapabilitiesAndExecution",
+        "source_class": "ACCEPTED_FIRST_PARTY_ARCHITECTURE_DECISION",
+        "disposition": "RELEVANT_FIRST_PARTY_POLICY_NOT_EXTERNAL_RIGHTS",
+        "positive": "Accepted ADR says Harness/planners use typed AudioCapability IDs; lazy providers advertise version/availability/license metadata.",
+        "counterexample": "Registered provider metadata or GPL mention alone MUST NOT be treated as external legal approval or a native provider run.",
+        "relates_to": [
+          "SC03:A01",
+          "SC04:CQ1",
+          "SC05:PROVIDER_OWNER"
+        ],
+        "source_kind": "SOURCE_FILE_CONTENT_READ",
+        "presence_in_r2_inventory": true,
+        "in_any_r3_shortlist": false,
+        "read_at_original_revision": true,
+        "source_revision": "56ba4fd888f85ac3a035575759b12f8e4a61634b",
+        "shortlist_recall_disposition": "ACTUAL_HIGH_SIGNAL_OMISSION"
+      },
+      {
+        "path": "packages/audio-production/src/audio_production/planner.py",
+        "blob": "ea6713b0210a0ed2150a8af90b7b8c1dcb380833",
+        "stratum": "CapabilitiesAndExecution",
+        "source_class": "ORIGINAL_EXECUTABLE_FIRST_PARTY_CODE",
+        "disposition": "RELEVANT_SOURCE_BEHAVIOR_LIMITED",
+        "positive": "AIRuntimePlanner validates registered capabilities; requested-set membership is checked only when requested_capabilities is nonempty.",
+        "counterexample": "Empty requested_capabilities does not establish deny-all; do not assume planner-time filter is executor-time authorization.",
+        "relates_to": [
+          "SC03:A01",
+          "SC04:CQ1",
+          "SC05:REQUESTED_CAPABILITIES_OWNER_UNKNOWN"
+        ],
+        "source_kind": "SOURCE_FILE_CONTENT_READ",
+        "presence_in_r2_inventory": true,
+        "in_any_r3_shortlist": false,
+        "read_at_original_revision": true,
+        "source_revision": "56ba4fd888f85ac3a035575759b12f8e4a61634b",
+        "shortlist_recall_disposition": "ACTUAL_HIGH_SIGNAL_OMISSION"
+      },
+      {
+        "path": "packages/audio-production/src/audio_production/executor.py",
+        "blob": "0a7493d80ad43cfaf18c8da454692e4e1c15e307",
+        "stratum": "CapabilitiesAndExecution",
+        "source_class": "ORIGINAL_EXECUTABLE_FIRST_PARTY_CODE",
+        "disposition": "RELEVANT_SOURCE_BEHAVIOR_LIMITED",
+        "positive": "CapabilityExecutor checks operation_id and requires explicit callback when step.requires_approval is true.",
+        "counterexample": "Forged plan step with available registered capability outside operation requested set is not independently checked by pinned executor; definition not executed here.",
+        "relates_to": [
+          "SC03:A01",
+          "SC04:CQ1",
+          "SC05:EXECUTOR_PERMISSION_OWNER_UNKNOWN"
+        ],
+        "source_kind": "SOURCE_FILE_CONTENT_READ",
+        "presence_in_r2_inventory": true,
+        "in_any_r3_shortlist": false,
+        "read_at_original_revision": true,
+        "source_revision": "56ba4fd888f85ac3a035575759b12f8e4a61634b",
+        "shortlist_recall_disposition": "ACTUAL_HIGH_SIGNAL_OMISSION"
+      },
+      {
+        "path": "tests/test_audio_capabilities.py",
+        "blob": "e34259dedc98247f841810f970c2df69fbe3e12c",
+        "stratum": "SignalAndMeasure",
+        "source_class": "FIRST_PARTY_TEST_DEFINITION_NOT_EXECUTION",
+        "disposition": "RELEVANT_FALSIFIABLE_TEST_ANCHOR_ONLY",
+        "positive": "Defines optional model-license gating, unavailable capability rejection and available-provider parameter checks.",
+        "counterexample": "pytest.skip or test code presence cannot be counted as passing executable provider or licensed deployment; no run recorded.",
+        "relates_to": [
+          "SC03:A03",
+          "SC04:PROVIDER_NEGATIVE_PLAN",
+          "SC05:RIGHTS_UNKNOWN"
+        ],
+        "source_kind": "SOURCE_FILE_CONTENT_READ",
+        "presence_in_r2_inventory": true,
+        "in_any_r3_shortlist": false,
+        "read_at_original_revision": true,
+        "source_revision": "56ba4fd888f85ac3a035575759b12f8e4a61634b",
+        "shortlist_recall_disposition": "ACTUAL_HIGH_SIGNAL_OMISSION"
+      },
+      {
+        "path": "packages/audio-providers/src/audio_providers/pedalboard.py",
+        "blob": "1159d6fc2f82262cda3d8cc38f162af0430dc5e1",
+        "stratum": "ProductionQuality",
+        "source_class": "FIRST_PARTY_THIRD_PARTY_PROVIDER_ADAPTER",
+        "disposition": "RELEVANT_GATED_ADAPTER_NOT_LEGAL_ORACLE",
+        "positive": "PedalboardProvider defaults to LICENSE_GATED and checks explicit local opt-in before adapter execution.",
+        "counterexample": "license_accepted=True is software opt-in, not a signed redistribution/commercial permission or human listening-quality assessment.",
+        "relates_to": [
+          "SC03:A03",
+          "SC04:PROVIDER_RIGHTS_NEGATIVE",
+          "SC05:EXTERNAL_LICENSE_ORACLE_UNKNOWN"
+        ],
+        "source_kind": "SOURCE_FILE_CONTENT_READ",
+        "presence_in_r2_inventory": true,
+        "in_any_r3_shortlist": false,
+        "read_at_original_revision": true,
+        "source_revision": "56ba4fd888f85ac3a035575759b12f8e4a61634b",
+        "shortlist_recall_disposition": "ACTUAL_HIGH_SIGNAL_OMISSION"
+      },
+      {
+        "path": "packages/audio-providers/src/audio_providers/models.py",
+        "blob": "4b3c34c6fb18e282028bcc24f73b5799f343164d",
+        "stratum": "ProductionQuality",
+        "source_class": "FIRST_PARTY_MODEL_COMPATIBILITY_DESCRIPTOR",
+        "disposition": "RELEVANT_NEGATIVE_MODEL_EXECUTION_BOUNDARY",
+        "positive": "Compatibility descriptors mark requires-model/missing-dependency/license-gated states and deny execution without validated model binding.",
+        "counterexample": "Provider listed or optional package installed does not imply weights, model provenance, benchmark, commercial rights or successful inference.",
+        "relates_to": [
+          "SC03:A03",
+          "SC04:MODEL_VALIDATION_NEGATIVE",
+          "SC05:MODEL_OWNER_UNKNOWN"
+        ],
+        "source_kind": "SOURCE_FILE_CONTENT_READ",
+        "presence_in_r2_inventory": true,
+        "in_any_r3_shortlist": false,
+        "read_at_original_revision": true,
+        "source_revision": "56ba4fd888f85ac3a035575759b12f8e4a61634b",
+        "shortlist_recall_disposition": "ACTUAL_HIGH_SIGNAL_OMISSION"
+      },
+      {
+        "path": "docs/implementation/v1.6/local-validation/README.md",
+        "blob": "90c8d8d560fc0ae45b74fcbbe25eb4169a8cd923",
+        "stratum": "ProductionQuality",
+        "source_class": "CURRENT_FIRST_PARTY_VALIDATION_PROCEDURE",
+        "disposition": "RELEVANT_TEST_EVIDENCE_PROCEDURE_NOT_TEST_RESULT",
+        "positive": "Defines LOCAL-00 through LOCAL-16 evidence workflow, model SHA/license proof and explicit approval before default gated providers.",
+        "counterexample": "Local-task definition, checklist or evidence path without actual run receipt is NOT native PASS or formal G5/SAP.",
+        "relates_to": [
+          "SC03:A03",
+          "SC04:RIGHTS_EVIDENCE_PLAN",
+          "SC05:EXTERNAL_EXECUTION_UNKNOWN"
+        ],
+        "source_kind": "SOURCE_FILE_CONTENT_READ",
+        "presence_in_r2_inventory": true,
+        "in_any_r3_shortlist": false,
+        "read_at_original_revision": true,
+        "source_revision": "56ba4fd888f85ac3a035575759b12f8e4a61634b",
+        "shortlist_recall_disposition": "ACTUAL_HIGH_SIGNAL_OMISSION"
+      },
+      {
+        "path": "tests/test_harness_evidence_contracts.py",
+        "blob": "2177ca6c3a1bb0ce140bc361e805d840a004541f",
+        "stratum": "SignalAndMeasure",
+        "source_class": "FIRST_PARTY_TEST_DEFINITION_NOT_EXECUTION",
+        "disposition": "RELEVANT_EVIDENCE_DTO_REGRESSION_DEFINITION",
+        "positive": "Defines evidence contract sections, snapshot ID and schema/roundtrip rejection test inputs.",
+        "counterexample": "Contract DTO test definition cannot prove persisted append-only evidence, deep immutable nested context, or successful live replay.",
+        "relates_to": [
+          "SC03:A02",
+          "SC04:CQ2",
+          "SC05:CONTEXT_REVISION_UNKNOWN"
+        ],
+        "source_kind": "SOURCE_FILE_CONTENT_READ",
+        "presence_in_r2_inventory": true,
+        "in_any_r3_shortlist": false,
+        "read_at_original_revision": true,
+        "source_revision": "56ba4fd888f85ac3a035575759b12f8e4a61634b",
+        "shortlist_recall_disposition": "ACTUAL_HIGH_SIGNAL_OMISSION"
+      },
+      {
+        "path": "packages/audio-production/AGENTS.md",
+        "blob": "7d07b5320d1e02fcbd32f9d3646b02612dad84c7",
+        "stratum": "CapabilitiesAndExecution",
+        "source_class": "REPOSITORY_ENGINEERING_AGENT_GUIDANCE",
+        "disposition": "NEGATIVE_CONTROL_NOT_A_PRIMARY_DOMAIN_ORACLE",
+        "positive": "The file gives engineering process guidance about provider boundaries and approval semantics.",
+        "counterexample": "Instruction text about high-risk approval must NOT replace original executor behavior or a Source Owner decision; do not promote to measured execution evidence.",
+        "relates_to": [
+          "SC03:A01",
+          "SC04:GUIDANCE_VS_IMPLEMENTATION",
+          "SC05:OWNER_UNKNOWN"
+        ],
+        "source_kind": "SOURCE_FILE_CONTENT_READ",
+        "presence_in_r2_inventory": true,
+        "in_any_r3_shortlist": false,
+        "read_at_original_revision": true,
+        "source_revision": "56ba4fd888f85ac3a035575759b12f8e4a61634b",
+        "shortlist_recall_disposition": "OMITTED_LOW_AUTHORITY_CONTROL"
+      },
+      {
+        "path": "docs/implementation/v1.5/tasks/P1/P1-08_Professional_Harness_Audio_Repair.md",
+        "blob": "ec49093aff0c385d837c61ca88405582a2e772bb",
+        "stratum": "SignalAndMeasure",
+        "source_class": "HISTORICAL_V1_5_TODO_TASK_AND_EXTERNAL_REFERENCE_CANDIDATES",
+        "disposition": "NEGATIVE_CONTROL_NOT_CURRENT_PROFESSIONAL_AUTHORITY",
+        "positive": "Historical plan proposes professional repair harness, negative fixtures and downstream reference sources.",
+        "counterexample": "TODO plan or links to external libraries (including unverified licenses) do not prove v1.6 implemented rules, expert audio semantics, accepted rights or test PASS.",
+        "relates_to": [
+          "SC03:A03",
+          "SC04:HISTORICAL_SOURCE_NEGATIVE",
+          "SC05:EXTERNAL_SOURCE_RIGHTS_UNKNOWN"
+        ],
+        "source_kind": "SOURCE_FILE_CONTENT_READ",
+        "presence_in_r2_inventory": true,
+        "in_any_r3_shortlist": false,
+        "read_at_original_revision": true,
+        "source_revision": "56ba4fd888f85ac3a035575759b12f8e4a61634b",
+        "shortlist_recall_disposition": "OMITTED_LOW_AUTHORITY_CONTROL"
+      }
+    ],
+    "false_positive_shortlist_controls": [
+      {
+        "path": "packages/audio-harness/src/audio_harness/__init__.py",
+        "r6_disposition": "NEGATIVE_LOW_SIGNAL_REEXPORT_ONLY",
+        "reason": "Re-export-only file is not authoritative measurement/quality evidence; no domain Claim promotion."
+      },
+      {
+        "path": ".github/workflows/ci.yml",
+        "r6_disposition": "NEGATIVE_NOT_AUDIO_DOMAIN_TRUTH",
+        "reason": "CI workflow definition is not a test execution or professional listening oracle; GitHub Actions excluded."
+      }
+    ],
+    "explicit_counterexamples": [
+      {
+        "id": "NEG_SC02_RECALL_01",
+        "given": "Claim that all important capability and permission sources are present in R3 66-unique-path shortlist",
+        "counterexample": "Accepted ADR-0035 and planner/executor are actually read, relevant, pinned to immutable blobs, but are absent from every R3 shortlist group",
+        "expected": "REJECT_FULL_RECALL_CLAIM",
+        "observed": "SOURCE_READ_AND_PATH_MEMBERSHIP_CHECK_ONLY"
+      },
+      {
+        "id": "NEG_SC02_RECALL_02",
+        "given": "Claim that every R3 path hit has direct domain knowledge",
+        "counterexample": "__init__.py re-export and CI config are path-selected but are not source proof of audio outcomes/quality",
+        "expected": "REJECT_KEYWORD_ONLY_DOMAIN_EVIDENCE",
+        "observed": "R6_PRIOR_ACTUAL_CONTENT_READ"
+      },
+      {
+        "id": "NEG_SC02_RIGHTS_03",
+        "given": "Claim that local adapter license flag or model descriptor proves provider rights/production quality",
+        "counterexample": "PedalboardProvider opt-in and ModelCompatibilityProvider metadata do not establish independent rights, model benchmark or quality Oracle",
+        "expected": "UNKNOWN_OR_EXCLUDED_EXTERNAL_TRUTH",
+        "observed": "SOURCE_READ_ONLY"
+      },
+      {
+        "id": "NEG_SC02_NATIVE_04",
+        "given": "Claim that tests/test_audio_capabilities.py or local validation README imply a test was run",
+        "counterexample": "Only test definitions and procedures were read; no command stdout/exit/Host or tool receipt exists",
+        "expected": "NATIVE_NOT_RUN",
+        "observed": "TEST_DEFINITION_READ_ONLY"
+      },
+      {
+        "id": "NEG_SC02_CONTEXT_05",
+        "given": "Claim that `harness_snapshot_id` or frozen DTO proves deep immutable Context revision",
+        "counterexample": "Original contracts lack per-context version and shallow dict copies; evidence contract tests are definitions only",
+        "expected": "CONTEXT_ANTI_STALENESS_UNKNOWN",
+        "observed": "SOURCE_READ_ONLY"
+      },
+      {
+        "id": "NEG_SC02_OWNER_06",
+        "given": "Empty requested_capabilities has a settled deny-all or allow-all Product/Host authorization policy",
+        "counterexample": "Original planner condition skips subset gate on empty tuple; executor never enforces requested subset; no Source Owner policy obtained",
+        "expected": "OWNER_UNKNOWN_AND_NO_G5_AUTHORIZATION",
+        "observed": "STATIC_SOURCE_CONTROL_FLOW_ONLY"
+      }
+    ],
+    "sc03_sc05_linkage": {
+      "SC03": {
+        "status": "BOUNDED_EXISTING_3_ROWS",
+        "references": [
+          "docs/dke/BUSINESS_EVIDENCE_MATRIX_R4.json",
+          "A01",
+          "A02",
+          "A03"
+        ],
+        "limit": "No claim of whole-program source/test coverage or native run."
+      },
+      "SC04": {
+        "status": "BOUNDED_CANDIDATE_AND_FALSIFIER_DEFINITIONS",
+        "references": [
+          "docs/dke/DKE_HANDOFF_CANDIDATE_R5.json",
+          "CQ1",
+          "CQ2",
+          "CQ3"
+        ],
+        "limit": "Registered SpyProvider and context mutation negatives NOT_EXECUTED; external expert Oracle UNKNOWN."
+      },
+      "SC05": {
+        "status": "QUESTION_HANDOFF_ONLY",
+        "references": [
+          "docs/dke/PREPARATION_REVIEW_PACKET_R5.md",
+          "domain-forge#209"
+        ],
+        "limit": "Permission Owner, Context/global/recursive Element split, stale-impact and third-party source licenses UNKNOWN; no SAP."
+      }
+    },
+    "gate_after_writer": "G5_REWORK_PENDING_FRESH_EXACT_SHA_INDEPENDENT_REVIEW",
+    "formal_acceptance": false,
+    "G5_SC01": "SOURCE_PINNED_INVENTORY_ONLY",
+    "G5_SC02": "BOUNDED_CONTENT_AND_RECALL_COUNTEREXAMPLE_REPAIRED_NOT_EXHAUSTIVE",
+    "G5_SC03": "3_ROWS_SOURCE_PINNED_NOT_EXECUTED",
+    "G5_SC04": "CLAIM_CQ_NEGATIVE_DEFINED_NOT_EXECUTED",
+    "G5_SC05": "OWNER_SPLIT_INVALIDATION_UNKNOWN",
+    "p0_new": 0,
+    "p1_new": 0,
+    "p2_new": 0,
+    "repair_kind": "DOCS_ONLY_REVIEW_EVIDENCE_EXTENSION",
+    "native_tests": "NOT_RUN",
+    "independent_post_repair_reviewer": "REQUIRED_ON_NEW_HEAD",
+    "sap": "NOT_QUALIFIED",
+    "extraction_ready": false
+  }
 }
