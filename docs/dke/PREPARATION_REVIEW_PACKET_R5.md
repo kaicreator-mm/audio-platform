@@ -37,10 +37,18 @@
 ## G5 — Extraction Preparation contract, NOT SAP qualification
 
 - **SC01:** Current product/source head and exact Git Blob source path inventory; see [R2 inventory](SOURCE_PATH_INVENTORY_R2.json) and R3 corrections.
-- **SC02:** The full Git tracked tree is enumerated, but content-relevant and external professional sources require adjudication. [R3 heuristic relevance shortlist](SOURCE_RELEVANCE_SHORTLIST_R3.json) must be reviewed for recall/false positives.
+- **SC02:** [R3 heuristic shortlist](SOURCE_RELEVANCE_SHORTLIST_R3.json) contains 108 rows / 66 unique paths of [R2 776 tracked paths](SOURCE_PATH_INVENTORY_R2.json). [R6 source-content audit with additive R9 Single-Writer recall repair](SC02_CONTENT_RELEVANCE_AUDIT_R6.json) preserves the eight previously read shortlisted paths and records ten **actually read** omitted paths (six R9 critical witnesses plus stratified controls), explicit source classes and counterexamples. The shortlist is demonstrably incomplete; the other 700 omitted paths and 58 unread unique shortlisted paths are **not adjudicated**. **SC02=BOUNDED_CONTENT_RECALL_REPAIR, NOT_EXHAUSTIVE_RECALL_PASS**; third-party rights and expert audio truth remain UNKNOWN/EXCLUDED.
 - **SC03:** Business/doc/code/test scope is documented, with source pin and declared sample limits; any mismatch becomes `CONFLICT`, not silently hidden.
 - **SC04:** At least 3 Claim, 1 Relation, 3 CQ, positive/negative fixtures **planned**; independent reviewer/real evidence **NOT_RUN**.
 - **SC05:** Owner of Context, candidate Global Element, recursive split/merge questions and scoped stale-impact plan must be evaluated in [domain-forge #209](https://github.com/kaicreator-mm/domain-forge/issues/209); does **not** claim SAP, Element freeze, canonical graph or DIS consumer qualification.
+
+### R9 SC02 -> SC03-SC05 bounded trace / postrepair handoff
+
+- **SC02 source qualification:** the R6 audit's `r9_single_writer_extension` records immutable source Blob, absence from all R3 shortlist groups, per-source role, positive witness, negative falsifier and `UNKNOWN`. Six critical omissions are real path-selection recall counterexamples, **not** an estimate of full recall; AGENTS instructions and historical v1.5 TODO are low-authority controls.
+- **SC03:** Retain only existing A01/A02/A03 Product/Code/Test *definitions*; newly read planner, executor, ADR, tests and provider docs sharpen scope, but do not establish whole-code execution coverage.
+- **SC04:** Retain canonical R5 A01-A03, one relation and CQ1-CQ3. Registered AVAILABLE SpyProvider, Context mutation/staleness and optional-provider negatives are `NOT_EXECUTED`. A Git Blob is not an independent Source Owner, professional Oracle or rights clearance.
+- **SC05:** empty `requested_capabilities` authorization, executor-time permissions, Context revision, Global/recursive Element and scoped stale-impact remain `OWNER_UNKNOWN`; third-party license/expert quality remain `UNKNOWN/EXCLUDED`. No SAP/Native approval.
+- **Writer status:** `SC02_BOUNDED_CONTENT_REPAIR_DONE`, `G5=REWORK_PENDING_NEW_EXACT_SHA_INDEPENDENT_REVIEW`, `EXTRACTION_READY=NO`. Prior R17/R18 repairs retained; this Writer cannot sign G5 PASS.
 
 ## Review/closure decision
 
@@ -50,7 +58,7 @@
 | Business and exception model | Business R2 + source-anchored matrix R4 | SOURCE_REVIEW_PENDING |
 | Domain/authority contexts | Project R2 + cross-project owner map | OWNER_REVIEW_PENDING |
 | Claim/CQ and knowledge range | Canonical R5 candidate + R5 source-repair provenance; R4 retained as historical | POST_REPAIR_EXACT_SHA_REVIEW_PENDING |
-| Extract-ready input | Reproducible location, plan and invalidation candidates | CONDITIONAL_PREPARATION_INPUT; NOT SAP |
+| Extract-ready input | R6+R9 bounded SC02 audit, 10 omitted paths read, falsifying complete recall; SC03–SC05 remain scoped | G5_REWORK_PENDING_FRESH_EXACT_SHA_REVIEW; EXTRACTION_READY=NO; NOT SAP |
 | Actual test execution, expert/legal Oracle and release | **No new tests run**, no independent professional reviewer assigned | NOT_RUN / out of scope of pure preparation |
 
 **Requested review result:** `PASS_PREPARATION` / `BLOCKED_WITH_OWNER_DISPOSITION` / `REWORK`. Every PASS must cite reviewed source ranges, exact HEAD, unsupported/contradictory propositions, evidence freshness/rights and typed exception behavior. Reviewers must not equate a machine-readable Claim proposal with its industry correctness.
