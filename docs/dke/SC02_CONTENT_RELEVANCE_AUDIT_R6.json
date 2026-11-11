@@ -1,0 +1,293 @@
+{
+  "schema": "audio-platform/dke-sc02-selective-content-relevance-audit/1",
+  "output_label": "DIE_DKE14_R8_AUDIO_SC02_SELECTIVE_SOURCE_CONTENT_AUDIT",
+  "reference_source_revision": "56ba4fd888f85ac3a035575759b12f8e4a61634b",
+  "candidate_pr": "https://github.com/kaicreator-mm/audio-platform/pull/1",
+  "original_sc02_shortlist_blob": "dd6049174782e223f2449314440e42e62a9b6afb",
+  "scope": "SC02 SELECTIVE ACTUAL CONTENT READ; NOT full corpus recall/completeness, semantic Owner, native validation, legal rights or G5 qualification",
+  "sampling": {
+    "shortlist_groups": 3,
+    "shortlist_entries": 108,
+    "unique_shortlist_paths": 66,
+    "content_read_sample_entries": 8,
+    "unique_sample_paths": 8,
+    "remaining_unique_shortlist_paths_unreviewed": 58,
+    "group_totals": [
+      {
+        "group": "SignalAndMeasure",
+        "raw_matched": 159,
+        "truncated_shortlist": 36
+      },
+      {
+        "group": "CapabilitiesAndExecution",
+        "raw_matched": 157,
+        "truncated_shortlist": 36
+      },
+      {
+        "group": "ProductionQuality",
+        "raw_matched": 75,
+        "truncated_shortlist": 36
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "ctx": "SignalAndMeasure",
+      "path": "packages/audio-harness/src/audio_harness/contracts/evidence.py",
+      "need": [
+        "EVIDENCE_SECTIONS",
+        "class OperationEvidence",
+        "harness_snapshot_id"
+      ],
+      "disposition": "RELEVANT_BOUND_TO_HARNESS_EVIDENCE_DTO",
+      "claim": "Seven evidence sections and required snapshot ID are contract-shape witnesses; this DTO is not a storage/runtime receipt and frozen dataclass does not independently prove nested deep immutability.",
+      "shortlist_blob": "60058356c447e6edaf218167f89081e708e529a3",
+      "actual_blob": "60058356c447e6edaf218167f89081e708e529a3",
+      "blob_matches_shortlist": true,
+      "read_lines": 106,
+      "anchors": [
+        {
+          "term": "EVIDENCE_SECTIONS",
+          "line": 25,
+          "matching_line": "EVIDENCE_SECTIONS: tuple[str, ...] = ("
+        },
+        {
+          "term": "class OperationEvidence",
+          "line": 66,
+          "matching_line": "class OperationEvidence:"
+        },
+        {
+          "term": "harness_snapshot_id",
+          "line": 69,
+          "matching_line": "``harness_snapshot_id`` is mandatory: production can only run against a"
+        }
+      ],
+      "source_review": "ACTUALLY_READ_AT_IMMUTABLE_REVISION"
+    },
+    {
+      "ctx": "SignalAndMeasure",
+      "path": "packages/audio-harness/src/audio_harness/seeds/delivery_qc.py",
+      "need": [
+        "DELIVERY_PROFILES",
+        "MissingInputPolicy.UNKNOWN",
+        "ENGINEERING DEFAULTS"
+      ],
+      "disposition": "RELEVANT_BOUND_TO_PROFILE_DRIVEN_QC",
+      "claim": "Configurable delivery-profile rules distinguish published profile values from engineering defaults; missing measurements stay UNKNOWN. Source code does not establish external delivery acceptance or perceptual expert approval.",
+      "shortlist_blob": "4a81d14b2db8c80ceb5207cdcf979611b6f5e544",
+      "actual_blob": "4a81d14b2db8c80ceb5207cdcf979611b6f5e544",
+      "blob_matches_shortlist": true,
+      "read_lines": 1194,
+      "anchors": [
+        {
+          "term": "DELIVERY_PROFILES",
+          "line": 26,
+          "matching_line": "* Delivery profiles are a seed-owned catalog (:data:`DELIVERY_PROFILES`) of"
+        },
+        {
+          "term": "MissingInputPolicy.UNKNOWN",
+          "line": 41,
+          "matching_line": "``MissingInputPolicy.UNKNOWN`` -- no FAIL alert without evidence, never a"
+        },
+        {
+          "term": "ENGINEERING DEFAULTS",
+          "line": 29,
+          "matching_line": "and ``archive-lossless`` carry ENGINEERING DEFAULTS with no standard behind"
+        }
+      ],
+      "source_review": "ACTUALLY_READ_AT_IMMUTABLE_REVISION"
+    },
+    {
+      "ctx": "SignalAndMeasure",
+      "path": "packages/audio-harness/src/audio_harness/__init__.py",
+      "need": [
+        "__all__"
+      ],
+      "disposition": "NEGATIVE_LOW_SIGNAL_REEXPORT_ONLY",
+      "claim": "Package init/re-export is not direct evidence for measured audio characteristics, business outcomes or provenance; retain only as package entrypoint.",
+      "shortlist_blob": "373df058c9fe95ece0de7b49e2a3bdec69350662",
+      "actual_blob": "373df058c9fe95ece0de7b49e2a3bdec69350662",
+      "blob_matches_shortlist": true,
+      "read_lines": 14,
+      "anchors": [
+        {
+          "term": "__all__",
+          "line": 13,
+          "matching_line": "__all__ = [\"contracts\"]"
+        }
+      ],
+      "source_review": "ACTUALLY_READ_AT_IMMUTABLE_REVISION"
+    },
+    {
+      "ctx": "CapabilitiesAndExecution",
+      "path": "packages/audio-kernel/src/audio_kernel/capabilities.py",
+      "need": [
+        "class Availability",
+        "license_expression",
+        "class CapabilityRegistry"
+      ],
+      "disposition": "RELEVANT_BOUND_TO_TYPED_CAPABILITY_AVAILABILITY",
+      "claim": "Typed capability and provider-neutral registry represent availability and license metadata; default UNKNOWN and typed fields do not establish that any external provider license or live execution is authorized.",
+      "shortlist_blob": "55976d74790d96fefe5f8f64a2356edf67cb71cb",
+      "actual_blob": "55976d74790d96fefe5f8f64a2356edf67cb71cb",
+      "blob_matches_shortlist": true,
+      "read_lines": 235,
+      "anchors": [
+        {
+          "term": "class Availability",
+          "line": 26,
+          "matching_line": "class Availability(StrEnum):"
+        },
+        {
+          "term": "license_expression",
+          "line": 41,
+          "matching_line": "license_expression: str = \"UNKNOWN\""
+        },
+        {
+          "term": "class CapabilityRegistry",
+          "line": 121,
+          "matching_line": "class CapabilityRegistry:"
+        }
+      ],
+      "source_review": "ACTUALLY_READ_AT_IMMUTABLE_REVISION"
+    },
+    {
+      "ctx": "CapabilitiesAndExecution",
+      "path": "docs/product/CAPABILITY-MATRIX.md",
+      "need": [
+        "Goal-first production UI | Partial",
+        "Scientific audio providers"
+      ],
+      "disposition": "RELEVANT_PRODUCT_STATUS_WITH_EXPLICIT_PARTIALS",
+      "claim": "Product matrix documents implemented/optional/partial status of features; not a native verification receipt or evidence that all workflows are already supported.",
+      "shortlist_blob": "0a4bd9dd66c08159338c920cf2614129237bada5",
+      "actual_blob": "0a4bd9dd66c08159338c920cf2614129237bada5",
+      "blob_matches_shortlist": true,
+      "read_lines": 20,
+      "anchors": [
+        {
+          "term": "Goal-first production UI | Partial",
+          "line": 19,
+          "matching_line": "| Goal-first production UI | Partial | backend/contracts ahead of product UI |"
+        },
+        {
+          "term": "Scientific audio providers",
+          "line": 14,
+          "matching_line": "| Scientific audio providers | Implemented/optional | runtime discovered |"
+        }
+      ],
+      "source_review": "ACTUALLY_READ_AT_IMMUTABLE_REVISION"
+    },
+    {
+      "ctx": "ProductionQuality",
+      "path": "packages/audio-production/src/audio_production/decision.py",
+      "need": [
+        "def decision_packet",
+        "human_decision",
+        "if execution and execution.status != \"succeeded\""
+      ],
+      "disposition": "RELEVANT_BOUND_TO_DECISION_PACKET_SHAPE",
+      "claim": "DecisionPacket construction derives selected actions, risks and optional human_decision; it does not by itself check actual user approval nor professional audio quality.",
+      "shortlist_blob": "478a88d6efc18e9caf615208e0a1691862ab6655",
+      "actual_blob": "478a88d6efc18e9caf615208e0a1691862ab6655",
+      "blob_matches_shortlist": true,
+      "read_lines": 39,
+      "anchors": [
+        {
+          "term": "def decision_packet",
+          "line": 6,
+          "matching_line": "def decision_packet("
+        },
+        {
+          "term": "human_decision",
+          "line": 11,
+          "matching_line": "human_decision: str | None = None,"
+        },
+        {
+          "term": "if execution and execution.status != \"succeeded\"",
+          "line": 23,
+          "matching_line": "if execution and execution.status != \"succeeded\":"
+        }
+      ],
+      "source_review": "ACTUALLY_READ_AT_IMMUTABLE_REVISION"
+    },
+    {
+      "ctx": "ProductionQuality",
+      "path": "packages/audio-production/src/audio_production/workflows.py",
+      "need": [
+        "WORKFLOWS:",
+        "allowed = set(operation.requested_capabilities) if operation.requested_capabilities else None",
+        "requires_approval=False"
+      ],
+      "disposition": "RELEVANT_BOUND_TO_TEMPLATE_AND_EMPTY_SCOPE_RISK",
+      "claim": "Templates create low-risk deterministic analysis steps with requested-capability filtering only when nonempty; cannot infer executor-time authorization or empty-request policy (Owner UNKNOWN).",
+      "shortlist_blob": "160e48cd8ab9bface4d5949b0ae4a6fff64ec45e",
+      "actual_blob": "160e48cd8ab9bface4d5949b0ae4a6fff64ec45e",
+      "blob_matches_shortlist": true,
+      "read_lines": 99,
+      "anchors": [
+        {
+          "term": "WORKFLOWS:",
+          "line": 25,
+          "matching_line": "WORKFLOWS: dict[str, WorkflowSpec] = {"
+        },
+        {
+          "term": "allowed = set(operation.requested_capabilities) if operation.requested_capabilities else None",
+          "line": 83,
+          "matching_line": "allowed = set(operation.requested_capabilities) if operation.requested_capabilities else None"
+        },
+        {
+          "term": "requires_approval=False",
+          "line": 92,
+          "matching_line": "requires_approval=False,"
+        }
+      ],
+      "source_review": "ACTUALLY_READ_AT_IMMUTABLE_REVISION"
+    },
+    {
+      "ctx": "ProductionQuality",
+      "path": ".github/workflows/ci.yml",
+      "need": [
+        "on: [push, pull_request]",
+        "uv run pytest -q"
+      ],
+      "disposition": "NEGATIVE_NOT_AUDIO_DOMAIN_TRUTH",
+      "claim": "This is a CI workflow definition, not a professional listening oracle, licensed provider proof, real test execution, or acceptance criterion for a business Claim; no GitHub Actions are triggered by reading it.",
+      "shortlist_blob": "13b427426ac3db11065d7ae02c8db2e0cbb37af8",
+      "actual_blob": "13b427426ac3db11065d7ae02c8db2e0cbb37af8",
+      "blob_matches_shortlist": true,
+      "read_lines": 29,
+      "anchors": [
+        {
+          "term": "on: [push, pull_request]",
+          "line": 2,
+          "matching_line": "on: [push, pull_request]"
+        },
+        {
+          "term": "uv run pytest -q",
+          "line": 28,
+          "matching_line": "run: uv run pytest -q"
+        }
+      ],
+      "source_review": "ACTUALLY_READ_AT_IMMUTABLE_REVISION"
+    }
+  ],
+  "negative_tests_for_review": [
+    "Path-name keyword inclusion can select __init__.py reexports without domain fact evidence.",
+    "CI source definition does not prove any native suite was run; CI config is not business/quality oracle.",
+    "Source DTO is not proof of persisted append-only evidence or deep immutability; optional human_decision is not a validated human approval.",
+    "Published QC profile values and engineering defaults must not be conflated or promoted as universal professional acceptance.",
+    "An empty requested_capabilities tuple is filtered as None by one workflow template; Owner policy and executor-time permission are still undecided."
+  ],
+  "next_steps": [
+    "Perform group-stratified review of remaining unreviewed unique shortlist content and intentionally omitted high-recall raw matches before claiming overall recall.",
+    "Reconcile false positives/false negatives with Source Owner; preserve documented UNKNOWN/EXCLUDED expert rights, licenses, audio quality and external source truth.",
+    "Verify SC03 business/doc/code/test bounded coverage and SC04 negative execution only if the actual preparation acceptance standard requires it; do not substitute test definitions for results.",
+    "SC05 Owner/Global/recursive Element stale-impact remains open; no SAP qualification or G5 Ready.",
+    "Independent reviewer of new exact PR HEAD required; author readback is not independent acceptance."
+  ],
+  "disposition": "SC02_SAMPLE_RELEVANCE_REVIEWED_G5_STILL_REWORK",
+  "native_tests": "NOT_RUN",
+  "github_actions": "NOT_TRIGGERED",
+  "source_changes": "NONE_PRODUCT_RUNTIME"
+}
