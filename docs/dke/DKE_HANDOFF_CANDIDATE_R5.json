@@ -1,0 +1,258 @@
+{
+  "schema": "devkit/dke-candidate-handoff-r5",
+  "project": "audio-platform",
+  "as_of": "2026-11-11",
+  "scope": "Source-bound preparation proposal only; not a proven domain graph",
+  "scope_owner": "Audio Platform owns operation/decision; provider owns available licensed implementation",
+  "product_source": {
+    "path": "docs/product/PRD-v1.6.0.md",
+    "blob": "bdd07fdb87e8af8a31c829a91d629d0c00a7825c"
+  },
+  "implementation_source": {
+    "path": "packages/audio-production/src/audio_production/contracts.py",
+    "blob": "571940b6f1eaed77030805fab8964cc70ea670d2"
+  },
+  "source_revision": "56ba4fd888f85ac3a035575759b12f8e4a61634b",
+  "source_kind": "PROJECT_POLICY_OR_IMPLEMENTATION_BEHAVIOR_AS_MARKED",
+  "knowledge_candidates": [
+    {
+      "id": "A01",
+      "statement": "Goal→AudioOperation→ActionPlan→registered capability→ExecutionRecord→DecisionPacket",
+      "kind": "IMPLEMENTATION_OR_PROJECT_POLICY_CANDIDATE",
+      "sourceRefs": [
+        {
+          "path": "docs/product/PRD-v1.6.0.md",
+          "blob": "bdd07fdb87e8af8a31c829a91d629d0c00a7825c"
+        },
+        {
+          "path": "packages/audio-production/src/audio_production/contracts.py",
+          "blob": "571940b6f1eaed77030805fab8964cc70ea670d2"
+        },
+        {
+          "path": "tests/test_audio_production.py",
+          "blob": "05bb87867302019cc7d3d00feae417bb03ca5897"
+        },
+        {
+          "path": "packages/audio-production/src/audio_production/planner.py",
+          "blob": "ea6713b0210a0ed2150a8af90b7b8c1dcb380833"
+        },
+        {
+          "path": "packages/audio-production/src/audio_production/executor.py",
+          "blob": "0a7493d80ad43cfaf18c8da454692e4e1c15e307"
+        }
+      ],
+      "applicability": {
+        "sourceRevision": "56ba4fd888f85ac3a035575759b12f8e4a61634b",
+        "boundedContext": "REGISTERED_CAPABILITY_PLAN",
+        "externalFactClaim": false
+      },
+      "confidence": "SOURCE_WITNESS_ONLY_NOT_SEMANTICALLY_APPROVED",
+      "negativeFalsifier": "With a deliberately registered and AVAILABLE test-only media.transform SpyProvider (not the default catalog), reject an ActionPlan step absent from operation.requested_capabilities at executor time BEFORE provider execution; compare pinned baseline observed/expected gap to future guarded implementation. Reject CapabilityNotRegistered as invalid fixture; run status UNKNOWN/NOT_EXECUTED.",
+      "positiveEvidencePlan": "Inspect the existing test definition and if required run it against the exact source revision; preserve terminal outcome; do not claim existing test executed",
+      "negativeEvidencePlan": "Proposed deterministic fixture (NOT_EXECUTED): instantiate CapabilityRegistry(); define SpyProvider.capabilities() returning (AudioCapability('media.transform', CapabilityCategory.TRANSFORM, provider='fixture-spy', availability=Availability.AVAILABLE, parameter_schema={}),); SpyProvider.execute(capability_id, source_uri, parameters) increments execute_calls and returns CapabilityResult(capability_id, {'fixture': True}); call registry.register(spy), assert registry.describe('media.transform').availability==AVAILABLE and execute_calls==0 BEFORE test. Construct AudioOperation(operation_id='op1', requested_capabilities=('media.probe',), valid source artifact), ActionPlan(operation_id='op1', one LOW-risk ActionStep(capability_id='media.transform', matching source_artifact_id, requires_approval=False)). Pinned baseline executor has no requested-capability subset recheck: expected source-level behavior is registry.execute invoked (spy execute_calls==1), NOT a denied side effect; a future guarded implementation must deny BEFORE registry.execute (execute_calls==0) specifically for not-in-requested-set. If CapabilityNotRegistered/CapabilityUnavailable/invalid parameters/source occurs, verdict=INVALID_FIXTURE, not PASS_DENIAL. Separate HIGH-risk approval falsifier is historical, not repaired here. No native execution claimed.",
+      "whenSourceChanges": "Invalidate only consumer claims that cite the modified source Blob and matching context; keep history immutable",
+      "review_state": "REGISTRY_GATE_DEFINED_BUT_HIGH_RISK_APPROVAL_NOT_ENFORCED_HERE",
+      "source_gap": "Pinned original planner.py: AI plan generation checks registered capabilities and, only when requested_capabilities is nonempty, its requested subset. Pinned executor.py: CapabilityExecutor.execute verifies operation_id and checks step.requires_approval but does NOT independently enforce that each ActionStep.capability_id belongs to AudioOperation.requested_capabilities. A separately constructed or changed ActionPlan can therefore bypass planner-time subset validation in the original source. Separately, pinned original HIGH/false approval issue was already recorded in R12 and must NOT be double-counted. Active implementation PR #3 is independent implementation scope, not automatically proven vulnerable by the original source. Product/Host permissions, quality and rights UNKNOWN.",
+      "knowledge_promotable": false,
+      "source_coverage": "R16_SOURCE_READ_PLANNER_AND_EXECUTOR_SUBSET_GAP_STATIC_ONLY_NO_EXECUTION"
+    },
+    {
+      "id": "A02",
+      "statement": "AudioOperation.harness_snapshot_id identifies the operation's Harness snapshot; ContextSnapshot.context_id is a context identifier, AudioArtifactRef.content_hash is optional, and OperationState is a lifecycle enum. The pinned source does NOT establish per-Context revision tracking or deep-immutable evidential snapshots.",
+      "kind": "IMPLEMENTATION_OR_PROJECT_POLICY_CANDIDATE",
+      "sourceRefs": [
+        {
+          "path": "docs/product/PRD-v1.6.0.md",
+          "blob": "bdd07fdb87e8af8a31c829a91d629d0c00a7825c"
+        },
+        {
+          "path": "packages/audio-production/src/audio_production/contracts.py",
+          "blob": "571940b6f1eaed77030805fab8964cc70ea670d2"
+        },
+        {
+          "path": "tests/test_audio_production.py",
+          "blob": "05bb87867302019cc7d3d00feae417bb03ca5897"
+        }
+      ],
+      "applicability": {
+        "sourceRevision": "56ba4fd888f85ac3a035575759b12f8e4a61634b",
+        "boundedContext": "PINNED_CONTEXT",
+        "externalFactClaim": false
+      },
+      "confidence": "SOURCE_WITNESS_ONLY_NOT_SEMANTICALLY_APPROVED",
+      "negativeFalsifier": "Proposed NOT_EXECUTED negative: give ContextSnapshot nested canonical data, mutate a nested mapping after construction/as_mapping, and compare two different fact sets with reused context_id; evaluate mutation/staleness without assuming a per-context revision guard. Validate separately that AudioArtifactRef missing artifact_id/uri raises ValueError. A failure to detect stale facts is a source limitation, not passed evidence.",
+      "positiveEvidencePlan": "Inspect pinned contracts.py dataclass fields and source Product/test definitions: distinguish operation-level harness_snapshot_id, context_id, optional artifact content_hash, and OperationState enum; not evidence of a per-Context version or deep-immutable audit chain. Native test NOT_RUN.",
+      "negativeEvidencePlan": "Definition only (NOT_EXECUTED): nested facts mutation after frozen ContextSnapshot construction and shallow as_mapping; same context_id with changed facts, no new source-enforced context revision; observe/record independently if ever run. Do not promote immutability/anti-staleness without separate implementation and negative result.",
+      "whenSourceChanges": "Invalidate only consumer claims that cite the modified source Blob and matching context; keep history immutable",
+      "review_state": "R17_A02_SOURCE_PRECISION_DOC_REPAIRED_PENDING_FRESH_INDEPENDENT_EXACT_SHA_REVIEW",
+      "source_gap": "Original contracts.py at 56ba4fd...: ContextSnapshot has context_id with shallow dict copies and nested objects not proven deep-immutable; no context_version/revision or staleness comparison. AudioOperation.harness_snapshot_id identifies a separate Harness snapshot, not the ContextSnapshot revision. AudioArtifactRef.content_hash is optional and cannot be asserted for every artifact. OperationState only enumerates lifecycle states. Source-backed identity is supported; evidence versioning/immutability/anti-staleness guarantees remain UNKNOWN. Proposed mutation/stale-context tests are NOT_EXECUTED; do not infer from frozen dataclass.",
+      "knowledge_promotable": false,
+      "source_coverage": "PINNED_CONTRACTS_FIELD_IDENTITY_ONLY; CONTEXT_REVISION_AND_DEEP_IMMUTABILITY_UNKNOWN; TEST_NOT_RUN"
+    },
+    {
+      "id": "A03",
+      "statement": "Production provider may be unavailable and license-restricted; measure/output ≠ human evaluation",
+      "kind": "IMPLEMENTATION_OR_PROJECT_POLICY_CANDIDATE",
+      "sourceRefs": [
+        {
+          "path": "docs/product/PRD-v1.6.0.md",
+          "blob": "bdd07fdb87e8af8a31c829a91d629d0c00a7825c"
+        },
+        {
+          "path": "packages/audio-production/src/audio_production/contracts.py",
+          "blob": "571940b6f1eaed77030805fab8964cc70ea670d2"
+        },
+        {
+          "path": "tests/test_audio_production.py",
+          "blob": "05bb87867302019cc7d3d00feae417bb03ca5897"
+        }
+      ],
+      "applicability": {
+        "sourceRevision": "56ba4fd888f85ac3a035575759b12f8e4a61634b",
+        "boundedContext": "PROVIDER_LICENSE_QUALITY",
+        "externalFactClaim": false
+      },
+      "confidence": "SOURCE_WITNESS_ONLY_NOT_SEMANTICALLY_APPROVED",
+      "negativeFalsifier": "Deterministic packet doesn't prove audio engineering quality nor third-party license",
+      "positiveEvidencePlan": "Inspect the existing test definition and if required run it against the exact source revision; preserve terminal outcome; do not claim existing test executed",
+      "negativeEvidencePlan": "Inject the named counterexample, retain observed tool output and independent reviewer verdict",
+      "whenSourceChanges": "Invalidate only consumer claims that cite the modified source Blob and matching context; keep history immutable",
+      "review_state": "LICENSE_AND_LISTENING_ORACLE_EXTERNAL_UNKNOWN",
+      "source_gap": "Source and fake transport tests do not prove licensed DSP provider rights or professional audio perceptual quality",
+      "knowledge_promotable": false
+    }
+  ],
+  "cross_context_relation": {
+    "subject": "AudioProduction.Operation",
+    "object": "AudioProvider.Capability",
+    "predicate": "requires_registered_capability",
+    "authority": "Audio Platform owns operation/decision; provider owns available licensed implementation",
+    "sourceRef": {
+      "path": "packages/audio-production/src/audio_production/contracts.py",
+      "blob": "571940b6f1eaed77030805fab8964cc70ea670d2"
+    },
+    "qualification": "REQUIRES_SEMANTIC_CRITIC"
+  },
+  "competency_questions": [
+    {
+      "id": "CQ1",
+      "question": "Do pinned Planner registry and operation.requested_capabilities restrictions also hold in the original CapabilityExecutor if a plan is forged/modified after planning; and is HIGH risk approval independently enforced?",
+      "answerSource": {
+        "path": "packages/audio-production/src/audio_production/planner.py",
+        "blob": "ea6713b0210a0ed2150a8af90b7b8c1dcb380833"
+      },
+      "counterexample": "REGISTERED FIXTURE ONLY: operation op1 requested_capabilities=('media.probe',); ActionPlan op1 has LOW non-approved step capability_id='media.transform'. The pinned DEFAULT provider catalog does NOT register media.transform; explicitly register the test-only AVAILABLE SpyProvider in CapabilityRegistry first (spy execute_calls=0, describe succeeds). Pinned baseline executor lacks operation requested-capability check and may call the spy (execute_calls=1); a guarded future executor must deny before provider execution (0). A CapabilityNotRegistered or unavailable denial DOES NOT prove requested-capability authorization. Test NOT_EXECUTED. HIGH/false approval is a distinct historical falsifier.",
+      "missingSourceVerdict": "UNKNOWN",
+      "positiveFixture": "NOT_EXECUTED",
+      "negativeFixture": "NOT_EXECUTED",
+      "independentReviewer": "PENDING_FRESH_INDEPENDENT_EXACT_SHA_RECHECK",
+      "answerSources": [
+        {
+          "path": "packages/audio-production/src/audio_production/contracts.py",
+          "blob": "571940b6f1eaed77030805fab8964cc70ea670d2",
+          "scope": "OPERATION_PLAN_DATA"
+        },
+        {
+          "path": "packages/audio-production/src/audio_production/planner.py",
+          "blob": "ea6713b0210a0ed2150a8af90b7b8c1dcb380833",
+          "scope": "AIRUNTIME_REGISTRY_REQUESTED_CAPABILITY_AND_RAW_APPROVAL_FLAG"
+        },
+        {
+          "path": "packages/audio-production/src/audio_production/executor.py",
+          "blob": "0a7493d80ad43cfaf18c8da454692e4e1c15e307",
+          "scope": "LEGACY_APPROVAL_ONLY_WHEN_REQUIRES_APPROVAL_TRUE"
+        },
+        {
+          "path": "tests/test_audio_production.py",
+          "blob": "05bb87867302019cc7d3d00feae417bb03ca5897",
+          "scope": "FAKE_AI_RUNTIME_TEST_DEFINITION_NOT_EXECUTED"
+        },
+        {
+          "path": "packages/audio-kernel/src/audio_kernel/capabilities.py",
+          "blob": "55976d74790d96fefe5f8f64a2356edf67cb71cb",
+          "scope": "CAPABILITY_REGISTRY_REGISTER_DESCRIBE_EXECUTE_AND_AVAILABILITY"
+        },
+        {
+          "path": "packages/audio-providers/src/audio_providers/catalog.py",
+          "blob": "c50f7f3dbf31603eb9026f28a0a308cd5a178bdf",
+          "scope": "DEFAULT_CATALOG_NOT_MEDIA_TRANSFORM_REGISTERED"
+        }
+      ],
+      "coverage": "HIGH_RISK_GATE_NOT_PROVEN_BY_PINNED_BASELINE; SEPARATE_IMPLEMENTATION_PILOT_CAN_REPAIR",
+      "negativeEvidencePlan": "Proposed deterministic fixture (NOT_EXECUTED): instantiate CapabilityRegistry(); define SpyProvider.capabilities() returning (AudioCapability('media.transform', CapabilityCategory.TRANSFORM, provider='fixture-spy', availability=Availability.AVAILABLE, parameter_schema={}),); SpyProvider.execute(capability_id, source_uri, parameters) increments execute_calls and returns CapabilityResult(capability_id, {'fixture': True}); call registry.register(spy), assert registry.describe('media.transform').availability==AVAILABLE and execute_calls==0 BEFORE test. Construct AudioOperation(operation_id='op1', requested_capabilities=('media.probe',), valid source artifact), ActionPlan(operation_id='op1', one LOW-risk ActionStep(capability_id='media.transform', matching source_artifact_id, requires_approval=False)). Pinned baseline executor has no requested-capability subset recheck: expected source-level behavior is registry.execute invoked (spy execute_calls==1), NOT a denied side effect; a future guarded implementation must deny BEFORE registry.execute (execute_calls==0) specifically for not-in-requested-set. If CapabilityNotRegistered/CapabilityUnavailable/invalid parameters/source occurs, verdict=INVALID_FIXTURE, not PASS_DENIAL. Separate HIGH-risk approval falsifier is historical, not repaired here. No native execution claimed.",
+      "sourceCoverage": "PINNED_ORIGINAL_EXECUTOR_NO_OPERATION_SUBSET_GATE; MEDIA_TRANSFORM_TEST_ONLY_SPY_REGISTRATION_REQUIRED; NATIVE_NOT_RUN; PR3_SEPARATE"
+    },
+    {
+      "id": "CQ2",
+      "question": "What source-backed identifiers and field constraints exist for ContextSnapshot, AudioArtifactRef and OperationState, and what is NOT established about context revision/deep immutable evidence?",
+      "answerSource": {
+        "path": "packages/audio-production/src/audio_production/contracts.py",
+        "blob": "571940b6f1eaed77030805fab8964cc70ea670d2"
+      },
+      "counterexample": "Construct nested ContextSnapshot facts and mutate nested mapping after frozen dataclass creation/as_mapping, or reuse context_id with changed facts; source does not establish version/staleness gate. Existing invalid ArtifactRef ID/URI negative remains a separate simple validation. NOT_EXECUTED.",
+      "missingSourceVerdict": "UNKNOWN",
+      "positiveFixture": "NOT_EXECUTED",
+      "negativeFixture": "NOT_EXECUTED",
+      "independentReviewer": "NOT_ASSIGNED",
+      "negativeEvidencePlan": "Definition only: mutation + stale/reused context_id independent negative, check original shallow dict and missing revision; record actual output only if executed. NOT_EXECUTED."
+    },
+    {
+      "id": "CQ3",
+      "question": "Within PROVIDER_LICENSE_QUALITY, how does production provider may be unavailable and license-restricted; measure/output ≠ human evaluation hold, and what evidence blocks the counterexample?",
+      "answerSource": {
+        "path": "packages/audio-production/src/audio_production/contracts.py",
+        "blob": "571940b6f1eaed77030805fab8964cc70ea670d2"
+      },
+      "counterexample": "Deterministic packet doesn't prove audio engineering quality nor third-party license",
+      "missingSourceVerdict": "UNKNOWN",
+      "positiveFixture": "NOT_EXECUTED",
+      "negativeFixture": "NOT_EXECUTED",
+      "independentReviewer": "NOT_ASSIGNED"
+    }
+  ],
+  "external_domain_oracle": {
+    "requiredForPromotingExternalClaims": true,
+    "sourceType": "APPROVED_AUTHORITATIVE_EXTERNAL_OR_HUMAN_DOMAIN_EXPERT",
+    "status": "NOT_RUN",
+    "note": "Not a precondition for constructing this preparation pack, is a precondition before promoting external industry facts"
+  },
+  "source_license": {
+    "status": "NOT_ASSIGNED",
+    "note": "Project-source quote/metadata available internally; external corpus rights must be checked separately"
+  },
+  "downstream": {
+    "issue": "https://github.com/kaicreator-mm/domain-forge/issues/209",
+    "status": "CANDIDATE_HANDOFF_LINK_ONLY_NOT_CONSUMED",
+    "target": "DKE SOURCE-first semantic evaluation, Element/global/recursive split and incremental invalidation"
+  },
+  "preparation_status": "R5_CANONICAL_SOURCE_CORRECTED_PENDING_POST_REPAIR_EXACT_SHA_REVIEW",
+  "revision": "R5",
+  "canonical_current": true,
+  "supersedes": {
+    "path": "docs/dke/DKE_HANDOFF_CANDIDATE_R4.json",
+    "blob": "4c11afe7b625ddbd91034cd7f45411902ab6f8a6",
+    "scope": [
+      "knowledge_candidates.A02",
+      "competency_questions.CQ2"
+    ],
+    "status": "PRESERVED_AS_HISTORICAL; NOT_CURRENT_FOR_A02_CQ2"
+  },
+  "source_repair_overlay": {
+    "path": "docs/dke/DKE_HANDOFF_SOURCE_REPAIR_R5.json",
+    "blob": "c545bde4443d91189bede277165be3e45faea275",
+    "source_revision": "56ba4fd888f85ac3a035575759b12f8e4a61634b",
+    "finding_ids": [
+      "P2-AUD-R17-01",
+      "P2-AUD-R17-02"
+    ],
+    "status": "SOURCE_CORRECTION_PROVENANCE_ONLY; NOT_INDEPENDENT_GATE_ACCEPTANCE"
+  },
+  "r18_supersession": {
+    "finding_id": "P2-AUD-R18-01",
+    "review": "https://github.com/kaicreator-mm/audio-platform/pull/1#pullrequestreview-5855886761",
+    "reviewed_head": "d91f30231bd2ce4b51ca168324cc51152d601804",
+    "repair_scope": "docs/dke only",
+    "disposition": "R4_RETAINED_HISTORICAL; R5_IS_CANONICAL_CURRENT_HANDOFF",
+    "post_repair_review": "REQUIRED_ON_NEW_EXACT_SHA"
+  }
+}

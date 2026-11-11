@@ -1,5 +1,7 @@
 # audio-platform — DKE Preparation R4 Reviewer Packet
 
+> **HISTORICAL / SUPERSEDED — NOT THE ACTIVE REVIEWER PACKET.** This R4 packet is preserved as history. Use [PREPARATION_REVIEW_PACKET_R5.md](PREPARATION_REVIEW_PACKET_R5.md) and [DKE_HANDOFF_CANDIDATE_R5.json](DKE_HANDOFF_CANDIDATE_R5.json) for current review. R4 A02/CQ2 are superseded; do not qualify them as current claims.
+
 > 2026-11-11 / [devkit Issue #5](https://github.com/kaicreator-mm/devkit/issues/5) / project-owned docs-only research. **REVIEWABLE PREPARATION INPUT, NOT VERIFIED DOMAIN KNOWLEDGE OR MERGED PRODUCT AUTHORITY.** Related [R3 global matrix](https://github.com/kaicreator-mm/devkit/blob/docs/dke-14-preparation-r2-index/docs/portfolio/DKE_14_PREPARATION_MATRIX_R3.json); current source study pinned to `56ba4fd888f85ac3a035575759b12f8e4a61634b`. Changes in active implementation require repin and targeted invalidation.
 
 ## G1 — Project Intent / explicit Product source
@@ -23,7 +25,7 @@
 
 ## G4 — Knowledge Scope with falsification
 
-- [Source-bound Claim/Relation/CQ/Negative candidate pack](DKE_HANDOFF_CANDIDATE_R4.json) has at least 3 concrete Claim candidates, one cross-Context relation, 3 CQ and explicit negative/UNKNOWN checks.
+- [Historical R4 source-bound Claim/Relation/CQ/Negative candidate pack](DKE_HANDOFF_CANDIDATE_R4.json) is preserved unchanged; its A02/CQ2 are superseded by the [canonical R5 pack](DKE_HANDOFF_CANDIDATE_R5.json). The [R5 source-repair payload](DKE_HANDOFF_SOURCE_REPAIR_R5.json) is the correction provenance. This R4 packet is not an active handoff.
 - **Source classification**: implementation behavior, project policy, observation, external industry candidate, and LLM-generated suggestion remain distinct.
 - **Permission and evidence**: tracked Git Blob is source identity only; applicable version, authorship/license and independent professional Oracle must be established before *external domain truth* can be promoted.
 - Missing source or contradictory facts require an explicit abstention/UNKNOWN or conflict receipt, not a fabricated PASS.
@@ -43,7 +45,7 @@
 | Project goal and source | Product document SHA, R2 goal and R3 currentness | SOURCE_REVIEW_PENDING |
 | Business and exception model | Business R2 + source-anchored matrix R4 | SOURCE_REVIEW_PENDING |
 | Domain/authority contexts | Project R2 + cross-project owner map | OWNER_REVIEW_PENDING |
-| Claim/CQ and knowledge range | Source-pinned proposal + explicit exclusions | INDEPENDENT_CRITIC_PENDING |
+| Claim/CQ and knowledge range | R4 historical only; current claims/CQs are in canonical R5 | SUPERSEDED_BY_R5 |
 | Extract-ready input | Reproducible location, plan and invalidation candidates | CONDITIONAL_PREPARATION_INPUT; NOT SAP |
 | Actual test execution, expert/legal Oracle and release | **No new tests run**, no independent professional reviewer assigned | NOT_RUN / out of scope of pure preparation |
 
