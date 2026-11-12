@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import hashlib
 from dataclasses import replace
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -68,7 +68,7 @@ def _grant(operation, plan, step, *,
     return HostGrantIssuer(KEY).issue(
         operation, plan, step, operation.input_artifacts[0],
         verified_principal_id=principal,
-        expires_at=(datetime.now(timezone.utc) + timedelta(minutes=expires_minutes)).isoformat(),
+        expires_at=(datetime.now(UTC) + timedelta(minutes=expires_minutes)).isoformat(),
         human_approved=approved,
     )
 
@@ -267,6 +267,6 @@ def test_host_issuer_rejects_nonboolean_human_approval(tmp_path):
         HostGrantIssuer(KEY).issue(
             operation, plan, step, operation.input_artifacts[0],
             verified_principal_id="host-user",
-            expires_at=(datetime.now(timezone.utc) + timedelta(minutes=1)).isoformat(),
+            expires_at=(datetime.now(UTC) + timedelta(minutes=1)).isoformat(),
             human_approved="true",  # type: ignore[arg-type]
         )
