@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
+from pathlib import Path
 
 from audio_kernel.capabilities import Availability, CapabilityCategory, CapabilityRegistry
 
@@ -152,10 +153,27 @@ class CapabilityExecutor:
                 return ExecutionRecord(
                     operation.operation_id, plan.plan_id, tuple(outcomes), "blocked"
                 )
+            # Fail closed without a Host-verified byte snapshot: dispatching the
+            # caller's mutable path would allow unverified bytes to be effected
+            # under an approved grant (TOCTOU). The executor never falls back
+            # to source.uri, and a trusted adapter always carries the binding.
+            effect_uri = decision.effect_source_uri
+            if not effect_uri:
+                outcomes.append(
+                    StepOutcome(
+                        step.step_id,
+                        step.capability_id,
+                        StepOutcomeCode.HOST_GRANT_INVALID,
+                        error="Host decision carried no verified-byte source binding",
+                    )
+                )
+                return ExecutionRecord(
+                    operation.operation_id, plan.plan_id, tuple(outcomes), "blocked"
+                )
             try:
                 result = self.registry.execute(
                     step.capability_id,
-                    source_uri=source.uri,
+                    source_uri=effect_uri,
                     parameters=step.parameters,
                 )
             except Exception as exc:
@@ -170,6 +188,12 @@ class CapabilityExecutor:
                 return ExecutionRecord(
                     operation.operation_id, plan.plan_id, tuple(outcomes), StepOutcomeCode.FAILED
                 )
+            finally:
+                # The snapshot exists only for the duration of the effect.
+                try:
+                    Path(effect_uri).unlink(missing_ok=True)
+                except OSError:
+                    pass
             outcomes.append(
                 StepOutcome(
                     step.step_id,

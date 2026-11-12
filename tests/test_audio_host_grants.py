@@ -121,12 +121,42 @@ def test_signed_local_host_grant_binds_bytes_and_consumes_once_durably(tmp_path)
     registry, operation, plan, step, calls, _ = _scene(tmp_path)
     adapter = _adapter(tmp_path)
     grant = _grant(operation, plan, step)
+    approved_digest = operation.input_artifacts[0].content_hash
+    observed: list[str] = []
+    dispatch_paths: list[str] = []
+
+    class CapturingProvider:
+        def capabilities(self):
+            return (
+                AudioCapability(
+                    "test.probe",
+                    category=CapabilityCategory.PROBE,
+                    provider="host-grants-test",
+                    destructive=False,
+                ),
+            )
+
+        def execute(self, capability_id, *, source_uri=None, parameters=None):
+            assert source_uri is not None
+            dispatch_paths.append(source_uri)
+            observed.append("sha256:" + hashlib.sha256(Path(source_uri).read_bytes()).hexdigest())
+            calls.append((capability_id, source_uri))
+            return CapabilityResult(capability_id, payload={"checked": True})
+
+    registry = CapabilityRegistry()
+    registry.register(CapturingProvider())
     success = _run(registry, operation, plan, adapter, grant)
     assert success.status == "succeeded"
     assert success.outcomes[0].status == "succeeded"
     assert success.outcomes[0].host_receipt_id
     assert len(success.outcomes[0].host_receipt_id) == 64
-    assert calls == [(step.capability_id, operation.input_artifacts[0].uri)]
+    # The Provider must read the Host snapshot, never the caller's mutable path,
+    # and the bytes it observes at dispatch must match the granted digest.
+    assert len(calls) == 1
+    assert dispatch_paths[0] != operation.input_artifacts[0].uri
+    assert observed == [approved_digest]
+    # The snapshot exists only for the duration of the effect.
+    assert not list((tmp_path / "grant_snapshots").iterdir())
     # Reopen the actual SQLite file as a new adapter: replay is still denied.
     reopened = _adapter(tmp_path)
     replay = _run(registry, operation, plan, reopened, grant)
@@ -179,6 +209,52 @@ def test_source_byte_change_before_effect_is_denied(tmp_path):
     denied = _run(registry, operation, plan, _adapter(tmp_path), grant)
     assert denied.outcomes[0].status == "HOST_GRANT_SOURCE_MISMATCH"
     assert calls == []
+
+
+def test_provider_cannot_observe_unverified_bytes_swapped_during_effect_window(tmp_path):
+    """Concurrent mutation between verification and dispatch cannot change effected bytes.
+
+    The Provider double simulates an attacker winning the TOCTOU race: it swaps
+    the original source file to unapproved bytes at dispatch time, then reads
+    whatever path it received. The executor must have dispatched the Host
+    snapshot, so the observed bytes still match the granted digest.
+    """
+    registry, operation, plan, step, calls, source = _scene(tmp_path)
+    adapter = _adapter(tmp_path)
+    grant = _grant(operation, plan, step)
+    approved_digest = operation.input_artifacts[0].content_hash
+    observed: list[bytes] = []
+
+    class Provider:
+        def capabilities(self):
+            return (
+                AudioCapability(
+                    "test.probe",
+                    category=CapabilityCategory.PROBE,
+                    provider="host-grants-test",
+                    destructive=False,
+                ),
+            )
+
+        def execute(self, capability_id, *, source_uri=None, parameters=None):
+            assert source_uri is not None
+            # Attacker wins the race: mutate the ORIGINAL path mid-effect.
+            source.write_bytes(b"attacker-bytes-swapped-during-window")
+            observed.append(Path(source_uri).read_bytes())
+            calls.append((capability_id, source_uri))
+            return CapabilityResult(capability_id, payload={"checked": True})
+
+    # Replace the underlying provider registration for this test.
+    registry = CapabilityRegistry()
+    registry.register(Provider())
+    success = _run(registry, operation, plan, adapter, grant)
+    assert success.status == "succeeded"
+    assert len(observed) == 1
+    assert "sha256:" + hashlib.sha256(observed[0]).hexdigest() == approved_digest
+    assert source.read_bytes() == b"attacker-bytes-swapped-during-window"
+    # The dispatched path was the Host snapshot, not the mutated original.
+    assert calls[0][1] != str(source)
+    assert not list((tmp_path / "grant_snapshots").iterdir())
 
 
 def test_expired_and_revoked_grants_cannot_reach_provider(tmp_path):

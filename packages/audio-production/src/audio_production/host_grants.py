@@ -83,6 +83,9 @@ class HostGrantDecision:
     code: str
     receipt_id: str | None = None
     principal_id: str | None = None
+    # Host-verified byte snapshot the Provider must read for its effect; the
+    # mutable caller-supplied source path is never handed to a Provider.
+    effect_source_uri: str | None = None
 
 
 class HostAuthorizationPort(Protocol):
@@ -171,6 +174,9 @@ class SqliteHostGrantAdapter:
     Trusted Host composition supplies the secret, identity and a protected DB path.
     No boolean callback, static registry membership or test double can mint authority.
     One nonce is consumed BEFORE Provider dispatch (a failure also consumes it).
+    Verified source bytes are snapshotted into the Host-controlled store and the
+    decision carries only that snapshot path as the Provider effect source, so a
+    concurrent mutation of the caller's path can never change effected bytes.
     """
 
     def __init__(self, host_signing_key: bytes, ledger_path: Path, principal_id: str) -> None:
@@ -180,9 +186,12 @@ class SqliteHostGrantAdapter:
         self._path = Path(ledger_path)
         self._principal = principal_id
         # A caller must supply an existing Host-provisioned directory. The
-        # verifier never creates arbitrary directory trees or grants OS ACLs.
+        # verifier never creates arbitrary directory trees or grants OS ACLs;
+        # it only provisions one deterministic snapshot subdirectory inside it.
         if not self._path.parent.is_dir():
             raise ValueError("Host grant ledger parent directory is not provisioned")
+        self._snapshots = self._path.parent / "grant_snapshots"
+        self._snapshots.mkdir(exist_ok=True)
         with sqlite3.connect(self._path) as db:
             db.execute(
                 "CREATE TABLE IF NOT EXISTS consumed ("
@@ -205,7 +214,16 @@ class SqliteHostGrantAdapter:
         *,
         human_approval_required: bool,
     ) -> HostGrantDecision:
+        snapshot_path: Path | None = None
+
         def deny(code: str) -> HostGrantDecision:
+            # Any denial after snapshot creation must not leave Host-store
+            # bytes behind that no live grant will ever consume again.
+            if snapshot_path is not None:
+                try:
+                    snapshot_path.unlink(missing_ok=True)
+                except OSError:
+                    pass
             return HostGrantDecision(False, code)
 
         if not isinstance(grant, SignedHostGrant):
@@ -251,13 +269,6 @@ class SqliteHostGrantAdapter:
             path = Path(artifact.uri)
             if not path.is_file() or path.is_symlink():
                 return deny("HOST_GRANT_SOURCE_UNVERIFIED")
-            actual = hashlib.sha256()
-            with path.open("rb") as stream:
-                for block in iter(lambda: stream.read(1024 * 1024), b""):
-                    actual.update(block)
-            if not hmac.compare_digest(artifact.content_hash, "sha256:" + actual.hexdigest()):
-                return deny("HOST_GRANT_SOURCE_MISMATCH")
-
             receipt_id = _digest(
                 {
                     "principal": grant.principal_id,
@@ -268,6 +279,25 @@ class SqliteHostGrantAdapter:
                     "source": artifact.content_hash,
                 }
             )
+            # Hash and snapshot the source bytes in a single pass so the
+            # Provider can only ever read bytes whose digest matched the
+            # grant, even if the original path is mutated between
+            # verification and dispatch. The snapshot lives only in the
+            # Host-provisioned store; the mutable caller path is never
+            # handed to a Provider (TOCTOU binding).
+            snapshot_path = self._snapshots / f"snap-{receipt_id[:16]}.bin"
+            actual = hashlib.sha256()
+            try:
+                with path.open("rb") as stream, snapshot_path.open("wb") as snapshot:
+                    for block in iter(lambda: stream.read(1024 * 1024), b""):
+                        actual.update(block)
+                        snapshot.write(block)
+            except OSError:
+                snapshot_path.unlink(missing_ok=True)
+                return deny("HOST_GRANT_SOURCE_UNVERIFIED")
+            if not hmac.compare_digest(artifact.content_hash, "sha256:" + actual.hexdigest()):
+                snapshot_path.unlink(missing_ok=True)
+                return deny("HOST_GRANT_SOURCE_MISMATCH")
             # BEGIN IMMEDIATE serializes competing consumers (including processes).
             # A one-shot nonce is never restored after a failed effect.
             with sqlite3.connect(self._path, timeout=5, isolation_level=None) as db:
@@ -288,8 +318,15 @@ class SqliteHostGrantAdapter:
                     return deny("HOST_GRANT_REPLAYED")
                 except Exception:
                     db.execute("ROLLBACK")
+                    if snapshot_path is not None:
+                        try:
+                            snapshot_path.unlink(missing_ok=True)
+                        except OSError:
+                            pass
                     raise
-            return HostGrantDecision(True, "HOST_GRANT_CONSUMED", receipt_id, self._principal)
+            return HostGrantDecision(
+                True, "HOST_GRANT_CONSUMED", receipt_id, self._principal, str(snapshot_path)
+            )
         except (OSError, ValueError, TypeError, sqlite3.Error):
             # Corrupt ledgers, missing files, malformed tokens fail closed.
             return deny("HOST_GRANT_INVALID")
