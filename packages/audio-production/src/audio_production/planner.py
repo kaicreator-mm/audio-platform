@@ -11,6 +11,9 @@ from .workflows import deterministic_steps
 
 class DeterministicPlanner:
     def plan(self, operation: AudioOperation, registry: CapabilityRegistry) -> ActionPlan:
+        # Owner SC05: empty scope is a no-effect draft, never an execution grant.
+        if not operation.requested_capabilities:
+            raise ValueError("requested_capabilities must be nonempty to plan")
         steps = deterministic_steps(operation)
         for step in steps:
             registry.describe(step.capability_id)
@@ -33,6 +36,9 @@ class AIRuntimePlanner:
         self.port = port
 
     def plan(self, operation: AudioOperation, registry: CapabilityRegistry) -> ActionPlan:
+        # Owner SC05: empty scope is a no-effect draft, never an execution grant.
+        if not operation.requested_capabilities:
+            raise ValueError("requested_capabilities must be nonempty to plan")
         request = HarnessOperationRequest(
             operation_id=operation.operation_id,
             trace_id=operation.operation_id,
