@@ -227,7 +227,7 @@ class SqliteHostGrantAdapter:
             if expires > now + timedelta(minutes=5):
                 return deny("HOST_GRANT_EXPIRY_TOO_LONG")
             if human_approval_required and not grant.human_approved:
-                return deny("APPROVAL_REQUIRED")
+                return deny("approval_required")
             if not grant.nonce or len(grant.nonce) < 16:
                 return deny("HOST_GRANT_INVALID")
             if (
