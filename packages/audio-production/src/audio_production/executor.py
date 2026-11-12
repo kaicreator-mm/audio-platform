@@ -12,7 +12,7 @@ from .contracts import (
     StepOutcomeCode,
     StepRisk,
 )
-from .host_grants import HostAuthorizationPort, SignedHostGrant
+from .host_grants import SignedHostGrant, SqliteHostGrantAdapter
 
 Approval = Callable[[object], bool]
 
@@ -20,8 +20,12 @@ Approval = Callable[[object], bool]
 class CapabilityExecutor:
     def __init__(
         self, registry: CapabilityRegistry, *,
-        host_authorization: HostAuthorizationPort | None = None,
+        host_authorization: SqliteHostGrantAdapter | None = None,
     ) -> None:
+        # Reject arbitrary duck-typed authorizers: returning allowed=True is
+        # not proof of a Host signature or a durable one-use receipt.
+        if host_authorization is not None and type(host_authorization) is not SqliteHostGrantAdapter:
+            raise TypeError("trusted Host grant adapter required")
         self.registry = registry
         self.host_authorization = host_authorization
 
