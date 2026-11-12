@@ -16,7 +16,7 @@ import json
 import secrets
 import sqlite3
 from dataclasses import asdict, dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Protocol
 
@@ -220,7 +220,7 @@ class SqliteHostGrantAdapter:
             if not hmac.compare_digest(expected, grant.signature):
                 return deny("HOST_GRANT_INVALID")
             expires = datetime.fromisoformat(grant.expires_at.replace("Z", "+00:00"))
-            now = datetime.now(timezone.utc)
+            now = datetime.now(UTC)
             if expires.tzinfo is None or expires <= now:
                 return deny("HOST_GRANT_EXPIRED")
             # SC05 grants are short-lived, never evergreen capability rights.
@@ -276,7 +276,7 @@ class SqliteHostGrantAdapter:
                         return deny("HOST_GRANT_REVOKED")
                     db.execute(
                         "INSERT INTO consumed VALUES (?, ?, ?)",
-                        (grant.nonce, receipt_id, datetime.now(timezone.utc).isoformat()),
+                        (grant.nonce, receipt_id, datetime.now(UTC).isoformat()),
                     )
                     db.execute("COMMIT")
                 except sqlite3.IntegrityError:
