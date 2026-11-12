@@ -247,3 +247,26 @@ def test_nonempty_requested_scope_but_zero_steps_cannot_report_effect_success(tm
     assert outcome.status == "blocked"
     assert outcome.outcomes == ()
     assert calls == []
+
+
+def test_fabricated_authorizer_object_cannot_bypass_trusted_host_adapter(tmp_path):
+    registry, operation, plan, _, calls, _ = _scene(tmp_path)
+
+    class FakeAllowAll:
+        def authorize_and_consume(self, *args, **kwargs):
+            return True  # The executor must never trust duck-typed approval.
+
+    with pytest.raises(TypeError, match="trusted Host grant adapter required"):
+        CapabilityExecutor(registry, host_authorization=FakeAllowAll())
+    assert calls == []
+
+
+def test_host_issuer_rejects_nonboolean_human_approval(tmp_path):
+    _, operation, plan, step, _, _ = _scene(tmp_path, transform=True)
+    with pytest.raises(ValueError, match="verified Host boolean"):
+        HostGrantIssuer(KEY).issue(
+            operation, plan, step, operation.input_artifacts[0],
+            verified_principal_id="host-user",
+            expires_at=(datetime.now(timezone.utc) + timedelta(minutes=1)).isoformat(),
+            human_approved="true",  # type: ignore[arg-type]
+        )
