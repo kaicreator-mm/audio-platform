@@ -182,7 +182,7 @@ def test_transform_cannot_use_approval_callback_or_unsigned_human_consent(tmp_pa
     signed_without_approval = _grant(operation, plan, step, approved=False)
     assert _run(
         registry, operation, plan, adapter, signed_without_approval, approve=lambda _: True
-    ).outcomes[0].status == "APPROVAL_REQUIRED"
+    ).outcomes[0].status == "approval_required"
     assert calls == []
     signed_with_approval = _grant(operation, plan, step, approved=True)
     success = _run(
