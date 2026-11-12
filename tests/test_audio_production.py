@@ -48,7 +48,9 @@ def _operation(path: Path, capabilities: tuple[str, ...]) -> AudioOperation:
         operation_kind="source_inspection",
         goal="Inspect source before processing",
         input_artifacts=(AudioArtifactRef(
-            "source", str(path), content_hash="sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
+            "source",
+            str(path),
+            content_hash="sha256:" + hashlib.sha256(path.read_bytes()).hexdigest(),
         ),),
         harness_snapshot_id="harness.snapshot.test",
         requested_capabilities=capabilities,
