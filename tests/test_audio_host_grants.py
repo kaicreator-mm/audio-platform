@@ -238,3 +238,12 @@ def test_missing_signed_grant_with_configured_adapter_always_denies(tmp_path):
     assert denied.status == "blocked"
     assert denied.outcomes[0].status == "HOST_GRANT_REQUIRED"
     assert calls == []
+
+
+def test_nonempty_requested_scope_but_zero_steps_cannot_report_effect_success(tmp_path):
+    registry, operation, plan, _, calls, _ = _scene(tmp_path)
+    empty_plan = replace(plan, steps=())
+    outcome = _run(registry, operation, empty_plan, _adapter(tmp_path))
+    assert outcome.status == "blocked"
+    assert outcome.outcomes == ()
+    assert calls == []
