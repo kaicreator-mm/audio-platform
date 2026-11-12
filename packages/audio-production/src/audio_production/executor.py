@@ -26,7 +26,7 @@ class CapabilityExecutor:
         # not proof of a Host signature or a durable one-use receipt.
         if (
             host_authorization is not None
-            and type(host_authorization) is not SqliteHostGrantAdapter
+            and type(host_authorization) is not SqliteHostGrantAdapter  # noqa: E721
         ):
             raise TypeError("trusted Host grant adapter required")
         self.registry = registry
