@@ -1,0 +1,161 @@
+{
+  "schema": "audio-platform/dke-sc05-owner-directed-policy/1",
+  "output_label": "DIE_DKE14_R16_AUDIO_OWNER_SC05",
+  "as_of": "2026-11-12",
+  "authority": {
+    "task": "Owner-directed adjudication requested by user; recorded by delegated assistant via connected GitHub account",
+    "account": "kaicreator-mm",
+    "caveat": "This is a forward-looking project policy choice, not proof of personally witnessed human signature, professional Oracle, trusted Host effect or native test.",
+    "class": "OWNER_DIRECTED_SCOPED_POLICY_R16",
+    "first_party_only": true
+  },
+  "pins": {
+    "original_revision": "56ba4fd888f85ac3a035575759b12f8e4a61634b",
+    "preparation_pr1_prechange_head": "3de9727c11d085b250812f4862e286a8bd12f716",
+    "implementation_pr3_observed_head": "8049623bb60f6bc5c0383e4f430c050ebe26299a",
+    "original_product_blob": "bdd07fdb87e8af8a31c829a91d629d0c00a7825c",
+    "original_contract_blob": "571940b6f1eaed77030805fab8964cc70ea670d2",
+    "original_test_blob": "05bb87867302019cc7d3d00feae417bb03ca5897",
+    "original_planner_blob": "ea6713b0210a0ed2150a8af90b7b8c1dcb380833",
+    "original_executor_blob": "0a7493d80ad43cfaf18c8da454692e4e1c15e307",
+    "original_workflow_blob": "160e48cd8ab9bface4d5949b0ae4a6fff64ec45e",
+    "pr3_executor_blob": "27a10c4ee5282754e6e67e3f61a601d768f2b463",
+    "pr3_test_blob": "5aab73f20ed4fd9482c455db0cb56929fff3af45"
+  },
+  "original_observation": {
+    "empty_request": "Original deterministic planner/workflows and AI planner use empty requested_capabilities as unrestricted subset; NOT a zero-effect guard.",
+    "executor": "Original executor checks operation_id and conditional step.requires_approval only; not requested subset or real Host identity.",
+    "implementation_pr3": "PR3 checks nonempty requested subset and HIGH/destructive/TRANSFORM approval using callback; still treats empty as unrestricted. Callback identity/authorization is NOT proved.",
+    "prior_native": "Previously reported PR3 11/11 pytest PASS belongs to older SHA with unchanged code/test blobs, not to new empty/Host policy cases."
+  },
+  "decisions": {
+    "empty_requested_capabilities": {
+      "selected": "VALID_IN_DRAFT_AS_NO_EFFECT_ONLY; NEVER_WILDCARD",
+      "scope": "Empty request denotes zero capability grant. It can represent an incomplete DRAFT but cannot yield executing plan steps, provider effects or successful execution status.",
+      "admission": "PLANNED/RUNNING/executor with empty request and nonempty steps => BLOCKED/NO_CAPABILITY_SCOPE before registry.execute. No implicit unrestricted mode.",
+      "compatibility": "Forward policy only. Original and PR3 behavior remains historical; update actual source, version tests and perform fresh review before claiming implementation."
+    },
+    "executor_permission": {
+      "selected": "OPERATION_EXPLICIT_ALLOWLIST_PLUS_TRUSTED_HOST_APPROVAL_AT_DISPATCH",
+      "ownership": "Audio Platform owns requested capability policy, operation-plan binding and truth. Trusted Host owns verified principal, effect grant and receipt; provider/rightsholder owns external license and availability.",
+      "pre_effect_checks": [
+        "operation_id/plan binding",
+        "nonempty explicit request and membership",
+        "registry identity+availability+rights",
+        "trusted approval bound to principal, operation, plan hash, input artifact, capability, parameters, source revision, expiry and nonce",
+        "HIGH/destructive/TRANSFORM approval even for forged LOW/false metadata",
+        "revocation and replay denial"
+      ],
+      "default": "Missing/expired/replayed/denied/unknown authorization => typed BLOCKED before any Provider invocation.",
+      "limit": "Approval callback and green fixture tests are not authenticated Host receipts. Unknown rights/quality cannot be granted by Source Owner."
+    },
+    "sc05_global": {
+      "selected": "PROJECT_SCOPED_REUSABLE_POLICY_CANDIDATE",
+      "candidate": "AudioProduction.CapabilityExecutionAuthorizationPolicy",
+      "owner": "Audio Platform operation policy; trusted Host real grant; external providers/license holders separate",
+      "dependent_contexts": [
+        "AudioOperation",
+        "ActionPlan/ActionStep",
+        "CapabilityExecutor",
+        "ExecutionRecord/DecisionPacket"
+      ],
+      "excludes": [
+        "Universal audio knowledge",
+        "external license clearance",
+        "professional listening truth",
+        "actual Host effect",
+        "automatic SAP/Global Element freeze"
+      ]
+    },
+    "sc05_recursive": {
+      "root": "AudioProduction.Operation",
+      "children": [
+        "ContextSnapshot/SourceEvidence",
+        "CapabilityRequestAndPlan",
+        "ExecutionPermissionAndEffect",
+        "ExecutionRecordAndDecisionPacket"
+      ],
+      "split": "Split only if distinct owner/source, verifiable independent CQ and falsifier, explicit dependency and own SAP obligation. Otherwise keep within parent; no split for implementation file boundaries alone.",
+      "composition": "Parent Root needs independent composition positives, negatives, UNKNOWN and dependency evidence. Child PASS does not imply Root PASS.",
+      "exclude": "Cyclic semantic relations must not become cyclic runtime dependency graph."
+    },
+    "sc05_incremental": {
+      "graph": "Pinned Git Blob+sourceRevision -> Claim -> CQ -> Child -> Root -> shared project policy Global -> explicit consuming Roots",
+      "change": "Invalidate changed-blob claims and actual reachable dependents only; keep unaffected sibling/history unchanged.",
+      "owner_permission_change": "Invalidate all policies and executions dependent on changed Host grant/approval Global; do not infer unrelated providers or projects affected.",
+      "license_change": "Invalidate dependent provider capability and consuming plan/Root; unaffected capabilities keep independently pinned provenance.",
+      "unknown": "Missing revision, ownership edge, context deep immutability or proof -> UNKNOWN/STALE, no silent requalification."
+    }
+  },
+  "examples": [
+    {
+      "id": "P1",
+      "kind": "positive",
+      "input": "Explicit media.probe requested, registered and available, matching operation/plan and applicable trusted grant",
+      "expected": "May proceed to further gates, never automatic actual-effect PASS"
+    },
+    {
+      "id": "P2",
+      "kind": "positive",
+      "input": "Empty requested_capabilities on DRAFT, zero runnable steps",
+      "expected": "DRAFT_NO_EFFECT, zero provider calls, no execution success"
+    },
+    {
+      "id": "N1",
+      "kind": "negative",
+      "input": "Empty requested_capabilities with media.probe or TRANSFORM step",
+      "expected": "NO_CAPABILITY_SCOPE blocked before provider; legacy source does NOT yet implement"
+    },
+    {
+      "id": "N2",
+      "kind": "negative",
+      "input": "Only media.probe requested, forged registered transform step",
+      "expected": "DISALLOWED_CAPABILITY, no provider invocation; older PR3 targeted fixture covers nonempty subset"
+    },
+    {
+      "id": "N3",
+      "kind": "negative",
+      "input": "LOW/false TRANSFORM or HIGH/destructive without authenticated Host grant",
+      "expected": "APPROVAL_REQUIRED before provider; existing callback test does not prove identity"
+    },
+    {
+      "id": "N4",
+      "kind": "negative",
+      "input": "Grant replayed for other operation/plan/artifact/revision or expired/revoked",
+      "expected": "BLOCKED, no effects and typed denial receipt"
+    },
+    {
+      "id": "N5",
+      "kind": "negative",
+      "input": "Reused ContextSnapshot.context_id after nested fact mutation",
+      "expected": "Affected proof STALE/UNKNOWN, not deep immutable by frozen dataclass"
+    },
+    {
+      "id": "N6",
+      "kind": "negative",
+      "input": "Provider rights revoked",
+      "expected": "Invalidate only dependent claims/CQs/Elements/Root and deny new dependent effects"
+    },
+    {
+      "id": "U1",
+      "kind": "unknown",
+      "input": "DSP quality/legal permission with no independent source",
+      "expected": "UNKNOWN/EXCLUDED, not universal/global truth"
+    }
+  ],
+  "execution": {
+    "source_git_blob_read": "DONE",
+    "policy_json_validation": "PROGRAMMATIC_JSON_SERIALIZATION",
+    "new_native_tests": "NOT_RUN",
+    "original_code_modified": false,
+    "implementation_code_modified": false,
+    "next_writer": "audio-platform issue #2 / PR #3, apply versioned policy and run affected native tests; fresh Exact-SHA reviewer",
+    "reviewer": "Audio PR #1 fresh affected G5 source-first recheck after changed HEAD",
+    "management": "DIE #8 B5 70 cells remains pending",
+    "formal_g5": "REWORK",
+    "extraction_ready": false,
+    "k4c_real_host_auth": false,
+    "k5_sap": false,
+    "external_oracle": "UNKNOWN"
+  }
+}

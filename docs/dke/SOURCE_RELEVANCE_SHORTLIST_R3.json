@@ -1,0 +1,599 @@
+{
+  "schema": "devkit/dke-relevant-source-shortlist-r3",
+  "date": "2026-11-11",
+  "project": "audio-platform",
+  "reference_source_revision": "56ba4fd888f85ac3a035575759b12f8e4a61634b",
+  "product_doc": {
+    "path": "docs/product/PRD-v1.6.0.md",
+    "blob": "bdd07fdb87e8af8a31c829a91d629d0c00a7825c"
+  },
+  "method": "Domain-related path keywords applied to nontruncated full Git tree; shortlist cap 36 per semantic context; no file-body review or relevance acceptance inferred",
+  "candidate_groups": [
+    {
+      "context_candidate": "SignalAndMeasure",
+      "selector": "audio|signal|measurement|benchmark|loudness",
+      "matched_paths": 159,
+      "shortlist": [
+        {
+          "path": "packages/audio-harness/src/audio_harness/__init__.py",
+          "blob": "373df058c9fe95ece0de7b49e2a3bdec69350662",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/ai_runtime.py",
+          "blob": "e1513e493bb6a77f38faa7d6b3132f4c321d8844",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/aliasing.py",
+          "blob": "05c0057dc0bdcb371d34bb5fabb73cae1ab1dcb2",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/compiler.py",
+          "blob": "8d78f6b109d403d54fd7ac4fe11b688acc4990f0",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/contracts/__init__.py",
+          "blob": "8bfd6ea37eaa8f423ca462e3b768615708640704",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/contracts/canonical.py",
+          "blob": "63fe9571fcc839c7dd2a24981d3dad6afcdf7df4",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/contracts/common.py",
+          "blob": "5551fcf3b1e5b2efaa417f6d3763445f1b10ffa6",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/contracts/errors.py",
+          "blob": "657e93241f566b0c8793518474967550ef2ff140",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/contracts/evidence.py",
+          "blob": "60058356c447e6edaf218167f89081e708e529a3",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/contracts/formspec.py",
+          "blob": "07a8903d1752a478ee790714d320b8929792fc36",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/contracts/payload.py",
+          "blob": "15d15e40d28882ac20d6fac12719122570c2a476",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/contracts/records.py",
+          "blob": "3f1a21e0dc685f605a4503ae980098371cb03de0",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/contracts/rules_ast.py",
+          "blob": "d374e767701c3d5b905e4cb979decf96f882b252",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/contracts/schemas.py",
+          "blob": "fcc83b985ac6c64c1388173d9c258687a32741ee",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/contracts/vocabularies.py",
+          "blob": "d91c72dc3800c59c77eda2e0e7b78a66897a79fe",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/persistence/__init__.py",
+          "blob": "3f288972f6808782e212db59c858d470c5a36af6",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/persistence/audit.py",
+          "blob": "a024fda36598f256029ab2830f79c9c6c421beee",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/persistence/errors.py",
+          "blob": "7d89e7145034d970cbd17e0e23e0bd12f9dce431",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/persistence/memory.py",
+          "blob": "69d8166a1031e123d41c51dcb021e6384a192e96",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/persistence/ports.py",
+          "blob": "78959b88d0634462e99342b9f5d74f9e2d43afd6",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/replay.py",
+          "blob": "34b791f9e3cb676789eed9aeecbcd17e11765795",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/replay_job.py",
+          "blob": "d84ca1ee3bb772a3a8b4854f680dc7989bd1c4af",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/resolver.py",
+          "blob": "5f645477f460faf4e6ed7076b6f143e4e3474f30",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/rules_eval.py",
+          "blob": "e7cfa9a15d566b59b2d1752990e0605893eda6cb",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/seeds/__init__.py",
+          "blob": "384e938b86136cf9628a37ed0a4f407ffd32f593",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/seeds/delivery_qc.py",
+          "blob": "4a81d14b2db8c80ceb5207cdcf979611b6f5e544",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/seeds/source_inspection.py",
+          "blob": "6c452723e4dabac1b9d6db50a98a2dc4f1b77a1f",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/validation/__init__.py",
+          "blob": "1362130fa662da1bd4d47ec85cf60a2d0c2ab296",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/validation/errors.py",
+          "blob": "88f52951b32c5998032c073b9dcef59b4b6fb97a",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/validation/formspec_validator.py",
+          "blob": "a1a073704d40746cb02d6f99c0f1e0e715e0607f",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/validation/guards.py",
+          "blob": "ccad4ec3ebd6096439d6a3c4f70ac1b49e58db36",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/validation/json_schema.py",
+          "blob": "0fde49ba0f18751fc7c6d408edf244b16e1abb2d",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/validation/planner.py",
+          "blob": "0c708a0df0b9604f30b8fca8c5d1388f8abc772b",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/validation/submission.py",
+          "blob": "2ee63874d8fe39c6dabf5b86efacaf217db24668",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-kernel/src/audio_kernel/__init__.py",
+          "blob": "5e5f3cb7ccd19ced85dd7843491e0e381387ac5a",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-kernel/src/audio_kernel/canonical.py",
+          "blob": "216708237fed8c9ad37cdd9ce051dfdb765379ef",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        }
+      ]
+    },
+    {
+      "context_candidate": "CapabilitiesAndExecution",
+      "selector": "audio.production|capabilit|provider|pipeline|harness",
+      "matched_paths": 157,
+      "shortlist": [
+        {
+          "path": "docs/product/CAPABILITY-MATRIX.md",
+          "blob": "0a4bd9dd66c08159338c920cf2614129237bada5",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/__init__.py",
+          "blob": "373df058c9fe95ece0de7b49e2a3bdec69350662",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/ai_runtime.py",
+          "blob": "e1513e493bb6a77f38faa7d6b3132f4c321d8844",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/aliasing.py",
+          "blob": "05c0057dc0bdcb371d34bb5fabb73cae1ab1dcb2",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/compiler.py",
+          "blob": "8d78f6b109d403d54fd7ac4fe11b688acc4990f0",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/contracts/__init__.py",
+          "blob": "8bfd6ea37eaa8f423ca462e3b768615708640704",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/contracts/canonical.py",
+          "blob": "63fe9571fcc839c7dd2a24981d3dad6afcdf7df4",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/contracts/common.py",
+          "blob": "5551fcf3b1e5b2efaa417f6d3763445f1b10ffa6",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/contracts/errors.py",
+          "blob": "657e93241f566b0c8793518474967550ef2ff140",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/contracts/evidence.py",
+          "blob": "60058356c447e6edaf218167f89081e708e529a3",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/contracts/formspec.py",
+          "blob": "07a8903d1752a478ee790714d320b8929792fc36",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/contracts/payload.py",
+          "blob": "15d15e40d28882ac20d6fac12719122570c2a476",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/contracts/records.py",
+          "blob": "3f1a21e0dc685f605a4503ae980098371cb03de0",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/contracts/rules_ast.py",
+          "blob": "d374e767701c3d5b905e4cb979decf96f882b252",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/contracts/schemas.py",
+          "blob": "fcc83b985ac6c64c1388173d9c258687a32741ee",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/contracts/vocabularies.py",
+          "blob": "d91c72dc3800c59c77eda2e0e7b78a66897a79fe",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/persistence/__init__.py",
+          "blob": "3f288972f6808782e212db59c858d470c5a36af6",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/persistence/audit.py",
+          "blob": "a024fda36598f256029ab2830f79c9c6c421beee",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/persistence/errors.py",
+          "blob": "7d89e7145034d970cbd17e0e23e0bd12f9dce431",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/persistence/memory.py",
+          "blob": "69d8166a1031e123d41c51dcb021e6384a192e96",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/persistence/ports.py",
+          "blob": "78959b88d0634462e99342b9f5d74f9e2d43afd6",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/replay.py",
+          "blob": "34b791f9e3cb676789eed9aeecbcd17e11765795",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/replay_job.py",
+          "blob": "d84ca1ee3bb772a3a8b4854f680dc7989bd1c4af",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/resolver.py",
+          "blob": "5f645477f460faf4e6ed7076b6f143e4e3474f30",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/rules_eval.py",
+          "blob": "e7cfa9a15d566b59b2d1752990e0605893eda6cb",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/seeds/__init__.py",
+          "blob": "384e938b86136cf9628a37ed0a4f407ffd32f593",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/seeds/delivery_qc.py",
+          "blob": "4a81d14b2db8c80ceb5207cdcf979611b6f5e544",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/seeds/source_inspection.py",
+          "blob": "6c452723e4dabac1b9d6db50a98a2dc4f1b77a1f",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/validation/__init__.py",
+          "blob": "1362130fa662da1bd4d47ec85cf60a2d0c2ab296",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/validation/errors.py",
+          "blob": "88f52951b32c5998032c073b9dcef59b4b6fb97a",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/validation/formspec_validator.py",
+          "blob": "a1a073704d40746cb02d6f99c0f1e0e715e0607f",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/validation/guards.py",
+          "blob": "ccad4ec3ebd6096439d6a3c4f70ac1b49e58db36",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/validation/json_schema.py",
+          "blob": "0fde49ba0f18751fc7c6d408edf244b16e1abb2d",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/validation/planner.py",
+          "blob": "0c708a0df0b9604f30b8fca8c5d1388f8abc772b",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/validation/submission.py",
+          "blob": "2ee63874d8fe39c6dabf5b86efacaf217db24668",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-kernel/src/audio_kernel/capabilities.py",
+          "blob": "55976d74790d96fefe5f8f64a2356edf67cb71cb",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        }
+      ]
+    },
+    {
+      "context_candidate": "ProductionQuality",
+      "selector": "decision|review|validation|workflow|evidence",
+      "matched_paths": 75,
+      "shortlist": [
+        {
+          "path": "packages/adapters/src/adapters/workflows.py",
+          "blob": "309adc77fce646a9c12fa3d0a5b005bb18fdc913",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/contracts/evidence.py",
+          "blob": "60058356c447e6edaf218167f89081e708e529a3",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/validation/__init__.py",
+          "blob": "1362130fa662da1bd4d47ec85cf60a2d0c2ab296",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/validation/errors.py",
+          "blob": "88f52951b32c5998032c073b9dcef59b4b6fb97a",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/validation/formspec_validator.py",
+          "blob": "a1a073704d40746cb02d6f99c0f1e0e715e0607f",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/validation/guards.py",
+          "blob": "ccad4ec3ebd6096439d6a3c4f70ac1b49e58db36",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/validation/json_schema.py",
+          "blob": "0fde49ba0f18751fc7c6d408edf244b16e1abb2d",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/validation/planner.py",
+          "blob": "0c708a0df0b9604f30b8fca8c5d1388f8abc772b",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/validation/submission.py",
+          "blob": "2ee63874d8fe39c6dabf5b86efacaf217db24668",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-production/src/audio_production/decision.py",
+          "blob": "478a88d6efc18e9caf615208e0a1691862ab6655",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/audio-production/src/audio_production/workflows.py",
+          "blob": "160e48cd8ab9bface4d5949b0ae4a6fff64ec45e",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "packages/media-core/src/media_core/evidence.py",
+          "blob": "ca8c53c27f78b10bbdd81266ee30350e5c907898",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "blob": "13b427426ac3db11065d7ae02c8db2e0cbb37af8",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "adr/0014-evidence.md",
+          "blob": "044b6c8089485ea67f156c820051b1adb8c7a5a5",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "adr/0019-exact-evidence-authorization.md",
+          "blob": "550318d9b021104f9b111d420884606b57bb9744",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "apps/ops-api/src/audio_platform_ops_api/routes/evidence.py",
+          "blob": "e5e266567dbbb122d219739596ee882355bc6167",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "apps/ops-web/src/features/evidence/EvidenceDetail.tsx",
+          "blob": "88774948de73ce6127e7d4f61968bbd809fc446e",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "apps/ops-web/src/features/evidence/EvidenceView.tsx",
+          "blob": "d1172a2fb5b8077dd3ab269f26aee67640bf446f",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "docs/architecture/DATA-EXECUTION-EVIDENCE.md",
+          "blob": "6abf17682811239ccd57eff4d1af0a015b7c7b4c",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "docs/development/AGENT-WORKFLOW.md",
+          "blob": "04bdd3cbc497813a82d460a8296f433e539586b6",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "docs/development/prompts/V1.6-LOCAL-COMPLETION-AND-HIDDEN-VALIDATION-MASTER-PROMPT.md",
+          "blob": "595728c0ccf56a3e230cfc55d93a657f4652e127",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "docs/evidence/internal-app/baseline.json",
+          "blob": "d0c416a57dbdbd6961bc9e021b3c86aafd9fd47e",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "docs/evidence/internal-app/current-api.json",
+          "blob": "3ae9b11c05318bbbceb9f147e8cef15ac01881bd",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "docs/evidence/internal-app/current-execution-storage.json",
+          "blob": "6a640b3255bb2a39d7a6f0b41ed55783f8c9034d",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "docs/evidence/internal-app/current-persistence.json",
+          "blob": "002682e8328d9b94f4c7dedb3bf57efb0d77295d",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "docs/evidence/internal-app/seaweedfs-capabilities.json",
+          "blob": "e112efb5d916a73835a9c60b52c97335248e0ec2",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "docs/implementation/v1.5/00_L2_ARCHITECTURE_EVIDENCE.md",
+          "blob": "efeabb9eb66b89916d2d25b0f1c85626705f7aae",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "docs/implementation/v1.5/01_ARCHITECTURE_DECISIONS.md",
+          "blob": "0c785e25803ac80f5663d386675f6aebbe5656bd",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "docs/implementation/v1.5/tasks/P1/P1-03_DecisionPacket_Explainability_Evidence_Integration.md",
+          "blob": "615ae0565b7b8de45a6f758eedf417219dbe6bd1",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "docs/implementation/v1.5/tasks/P2/P2-04_Rule_Review_Workbench.md",
+          "blob": "2675c85d6a7b06bfbc4a90409384101ecfdab01f",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "docs/implementation/v1.5/tasks/P2/P2-08_Harness_Proposal_Validation_Replay_Promotion.md",
+          "blob": "58cc0ad3c28b8df01af0eb39be2b8acdbcee8a3b",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "docs/implementation/v1.5/tasks/P2/P2-11_P2_Final_Release_Validation.md",
+          "blob": "d702d7f219eccda3b8aec58083e9ca27b4b51670",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "docs/implementation/v1.6/DELIVERY-AND-VALIDATION-MODEL.md",
+          "blob": "29567fa59b605534cfd528c9409a24e27ca66008",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "docs/implementation/v1.6/VALIDATION_REPORT-20260912-2340.md",
+          "blob": "0c44f2b70d3e5b2ee344f3d9a9e41915a4653ce2",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "docs/implementation/v1.6/VALIDATION_REPORT_2026-09-12.md",
+          "blob": "adb6c63c390d2e60b0e2b4b59fed20f2e3c8e85c",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        },
+        {
+          "path": "docs/implementation/v1.6/local-validation/EVIDENCE-INDEX.md",
+          "blob": "238e2984eb82c1d2c414700e64e96a143d9254e2",
+          "review": "NOT_READ_CONTENT_BY_THIS_CATALOG"
+        }
+      ]
+    }
+  ],
+  "source_policies": {
+    "external_oracle": "REQUIRED_WHERE_DOMAIN_FACTS",
+    "license_review": "PENDING",
+    "independent_critic": "PENDING"
+  },
+  "limitations": [
+    "A path match may be false positive",
+    "A business source may lack keywords and therefore be missed",
+    "Product/architecture authority must be reviewed against current exact version",
+    "Any source is only a candidate until content verified"
+  ],
+  "readiness": "SC02_RELEVANCE_SHORTLIST_NOT_FULL_REVIEW",
+  "r1_representative_source_test_anchors": [
+    {
+      "path": "packages/audio-production/src/audio_production/contracts.py",
+      "blob": "571940b6f1eaed77030805fab8964cc70ea670d2",
+      "verified_against_pinned_tree": true
+    },
+    {
+      "path": "tests/test_audio_production.py",
+      "blob": "05bb87867302019cc7d3d00feae417bb03ca5897",
+      "verified_against_pinned_tree": true
+    }
+  ],
+  "qualification": "SC02_SOURCE_SHORTLIST_WITH_R1_REPRESENTATIVE_ANCHORS_NOT_COMPLETE"
+}
