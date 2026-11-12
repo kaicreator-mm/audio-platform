@@ -6,6 +6,7 @@ Run from any working directory:
 This checks documentation pointers and source-scope supersession only; it does
 not execute native product tests or grant DKE gate acceptance.
 """
+
 from __future__ import annotations
 
 import json
@@ -23,6 +24,7 @@ def by_id(items: list[dict], key: str) -> dict:
     matches = [item for item in items if item.get("id") == key]
     assert len(matches) == 1, f"expected one {key}, got {len(matches)}"
     return matches[0]
+
 
 r4 = load_json("DKE_HANDOFF_CANDIDATE_R4.json")
 r5 = load_json("DKE_HANDOFF_CANDIDATE_R5.json")
