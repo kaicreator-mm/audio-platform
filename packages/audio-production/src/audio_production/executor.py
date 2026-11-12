@@ -45,6 +45,9 @@ class CapabilityExecutor:
                 ),
                 "blocked",
             )
+        # A nonempty requested list cannot turn an empty plan into an effect success.
+        if not plan.steps:
+            return ExecutionRecord(operation.operation_id, plan.plan_id, (), "blocked")
         artifact_map = {item.artifact_id: item for item in operation.input_artifacts}
         outcomes: list[StepOutcome] = []
         for step in plan.steps:
