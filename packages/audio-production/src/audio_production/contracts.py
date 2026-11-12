@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from datetime import datetime
 from enum import StrEnum
 
 from audio_harness.contracts import assert_canonical_data
@@ -121,92 +120,41 @@ class ActionPlan:
             raise ValueError("action step ids must be unique")
 
 
+class StepOutcomeCode(StrEnum):
+    """Typed step outcome; authorization denial is distinct from provider failure."""
+
+    SUCCEEDED = "succeeded"
+    FAILED = "failed"
+    APPROVAL_REQUIRED = "approval_required"
+    DISALLOWED_CAPABILITY = "disallowed_capability"
+    CAPABILITY_UNAVAILABLE = "capability_unavailable"
+    NO_CAPABILITY_SCOPE = "NO_CAPABILITY_SCOPE"
+    HOST_GRANT_REQUIRED = "HOST_GRANT_REQUIRED"
+    HOST_GRANT_INVALID = "HOST_GRANT_INVALID"
+    HOST_GRANT_PRINCIPAL_MISMATCH = "HOST_GRANT_PRINCIPAL_MISMATCH"
+    HOST_GRANT_EXPIRY_TOO_LONG = "HOST_GRANT_EXPIRY_TOO_LONG"
+    HOST_GRANT_EXPIRED = "HOST_GRANT_EXPIRED"
+    HOST_GRANT_SCOPE_MISMATCH = "HOST_GRANT_SCOPE_MISMATCH"
+    HOST_GRANT_SOURCE_UNVERIFIED = "HOST_GRANT_SOURCE_UNVERIFIED"
+    HOST_GRANT_SOURCE_MISMATCH = "HOST_GRANT_SOURCE_MISMATCH"
+    HOST_GRANT_REVOKED = "HOST_GRANT_REVOKED"
+    HOST_GRANT_REPLAYED = "HOST_GRANT_REPLAYED"
+
+
 @dataclass(frozen=True, slots=True)
 class StepOutcome:
     step_id: str
     capability_id: str
-    status: str
+    status: StepOutcomeCode
     payload: Mapping[str, object] = field(default_factory=dict)
     artifact_uris: tuple[str, ...] = ()
     error: str | None = None
+    # Receipt binds a consumed Host grant; it does not prove Provider output.
+    host_receipt_id: str | None = None
 
     def __post_init__(self) -> None:
         assert_canonical_data(self.payload, "audio_production.step_outcome.payload")
         object.__setattr__(self, "payload", dict(self.payload))
-
-
-@dataclass(slots=True)
-class HostGrant:
-    """Single-use Host approval token for one capability of one operation.
-
-    The platform cannot authenticate the granting principal: ``host_id`` is
-    the identity attested by the real Host boundary and verifying that
-    attestation remains a Source Owner / Host decision outside this package.
-    What the platform enforces deterministically is the token's structure:
-
-    - identity provenance: ``grant_id`` and ``host_id`` are recorded on the
-      StepOutcome payload of each step whose execution the grant authorized,
-      including provider-failure outcomes;
-    - scope: the grant names exactly one ``operation_id`` and
-      ``capability_id`` and, when ``step_id`` is set, only that step; when
-      ``issued_at`` is set, the grant is invalid before that moment;
-    - validity window: ``expires_at`` and ``issued_at`` must be timezone-aware
-      datetimes (compared as absolute time; UTC recommended) and a grant
-      outside its window authorizes nothing;
-    - replay: a grant is consumed on first use and can never authorize a
-      second execution.
-
-    This dataclass is deliberately not frozen: consumption is state the
-    token itself owns, so a shared grant cannot be double-spent by passing
-    it to two executors. That guarantee is in-process only — code holding
-    the token can reset ``consumed_at``; durable replay/revocation state
-    belongs to the real Host boundary and is out of scope here.
-    """
-
-    grant_id: str
-    host_id: str
-    operation_id: str
-    capability_id: str
-    expires_at: datetime
-    step_id: str | None = None
-    issued_at: datetime | None = None
-    consumed_at: datetime | None = None
-
-    def __post_init__(self) -> None:
-        if not self.grant_id or not self.host_id or not self.operation_id:
-            raise ValueError("grant_id, host_id and operation_id are required")
-        if not self.capability_id:
-            raise ValueError("capability_id is required")
-        if self.expires_at.tzinfo is None:
-            raise ValueError("expires_at must be timezone-aware")
-        if self.issued_at is not None and self.issued_at.tzinfo is None:
-            raise ValueError("issued_at must be timezone-aware")
-        if self.issued_at is not None and self.expires_at <= self.issued_at:
-            raise ValueError("expires_at must be after issued_at")
-
-    def is_expired(self, *, now: datetime) -> bool:
-        if now.tzinfo is None:
-            raise ValueError("now must be timezone-aware")
-        return now >= self.expires_at
-
-    def consume(self, *, now: datetime) -> None:
-        """Spend the grant; a second call is a replay and is rejected."""
-        if now.tzinfo is None:
-            raise ValueError("now must be timezone-aware")
-        if self.consumed_at is not None:
-            raise ValueError(f"host grant {self.grant_id} was already consumed")
-        self.consumed_at = now
-
-    def provenance(self) -> dict[str, str]:
-        """Canonical payload fragment recording who authorized a step."""
-        return {
-            "grant_id": self.grant_id,
-            "host_id": self.host_id,
-            "operation_id": self.operation_id,
-            "capability_id": self.capability_id,
-            "expires_at": self.expires_at.isoformat(),
-            "consumed_at": self.consumed_at.isoformat() if self.consumed_at else "",
-        }
 
 
 @dataclass(frozen=True, slots=True)
@@ -272,8 +220,8 @@ __all__ = [
     "ContextSnapshot",
     "DecisionPacket",
     "ExecutionRecord",
-    "HostGrant",
     "OperationState",
     "StepOutcome",
+    "StepOutcomeCode",
     "StepRisk",
 ]

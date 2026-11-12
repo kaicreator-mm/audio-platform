@@ -10,9 +10,9 @@ from .contracts import (
     ContextSnapshot,
     DecisionPacket,
     ExecutionRecord,
-    HostGrant,
     OperationState,
     StepOutcome,
+    StepOutcomeCode,
     StepRisk,
 )
 from .creative import CreativeAlternative, CreativeDomain, CreativePlan, diversity_score
@@ -49,7 +49,6 @@ __all__ = [
     "DecisionPacket",
     "DeterministicPlanner",
     "ExecutionRecord",
-    "HostGrant",
     "HarnessProposal",
     "InMemoryKnowledgePort",
     "InMemoryReasoningProposalPort",
@@ -58,6 +57,7 @@ __all__ = [
     "ReasoningProposalPort",
     "ShadowEvaluation",
     "StepOutcome",
+    "StepOutcomeCode",
     "StepRisk",
     "WORKFLOWS",
     "WorkflowSpec",

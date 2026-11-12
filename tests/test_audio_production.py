@@ -1,11 +1,11 @@
 from __future__ import annotations
 
+import hashlib
 import math
 import struct
 import wave
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any
 
 import pytest
 from adapters.ai_runtime import FakeAIExecution
@@ -24,10 +24,10 @@ from audio_production import (
     CapabilityExecutor,
     ContextSnapshot,
     DeterministicPlanner,
-    HostGrant,
     StepRisk,
     decision_packet,
 )
+from audio_production.host_grants import HostGrantIssuer, SqliteHostGrantAdapter
 from audio_providers import default_registry
 
 
@@ -47,11 +47,41 @@ def _operation(path: Path, capabilities: tuple[str, ...]) -> AudioOperation:
         operation_id="op.test.1",
         operation_kind="source_inspection",
         goal="Inspect source before processing",
-        input_artifacts=(AudioArtifactRef("source", str(path)),),
+        input_artifacts=(AudioArtifactRef(
+            "source",
+            str(path),
+            content_hash="sha256:" + hashlib.sha256(path.read_bytes()).hexdigest(),
+        ),),
         harness_snapshot_id="harness.snapshot.test",
         requested_capabilities=capabilities,
         context=ContextSnapshot("ctx.test", facts={"delivery": "internal"}),
     )
+
+
+
+def _host_grants(
+    tmp_path: Path, operation: AudioOperation, plan: ActionPlan,
+    *, approved_steps: tuple[str, ...] = (),
+):
+    """Real SQLite-backed, single-use, Host-signed local-file grant fixture.
+
+    The test issuer represents a trusted Host; this is not an OS principal proof.
+    """
+    key = b"audio-sc05-test-host-key-32bytes-minimum"
+    issuer = HostGrantIssuer(key)
+    adapter = SqliteHostGrantAdapter(key, tmp_path / "host-grant-ledger.db", "test-user")
+    source_by_id = {source.artifact_id: source for source in operation.input_artifacts}
+    grants = {
+        step.step_id: issuer.issue(
+            operation, plan, step, source_by_id[step.source_artifact_id],
+            verified_principal_id="test-user",
+            expires_at=(datetime.now(UTC) + timedelta(minutes=5)).isoformat(),
+            human_approved=step.step_id in approved_steps,
+        )
+        for step in plan.steps
+        if step.capability_id in operation.requested_capabilities
+    }
+    return adapter, grants
 
 
 def test_deterministic_planner_only_emits_registered_allowed_capabilities(tmp_path: Path) -> None:
@@ -62,11 +92,6 @@ def test_deterministic_planner_only_emits_registered_allowed_capabilities(tmp_pa
         for capability_id in ("media.probe", "audio.loudness.ebur128", "audio.analysis.spectral")
         if registry.describe(capability_id).availability == Availability.AVAILABLE
     )
-    if not allowed:
-        # SC05 policy: an empty requested scope cannot be planned at all, so
-        # the test premise needs at least one available inspection capability
-        # (runner images without ffmpeg have none).
-        pytest.skip("no baseline inspection capabilities available")
     operation = _operation(source, allowed)
     plan = DeterministicPlanner().plan(operation, registry)
     assert all(step.capability_id in allowed for step in plan.steps)
@@ -85,8 +110,12 @@ def test_deterministic_operation_executes_and_builds_decision_packet(tmp_path: P
         pytest.skip("no baseline inspection capabilities available")
     operation = _operation(source, allowed)
     plan = DeterministicPlanner().plan(operation, registry)
-    record = CapabilityExecutor(registry).execute(operation, plan)
+    host, grants = _host_grants(tmp_path, operation, plan)
+    record = CapabilityExecutor(registry, host_authorization=host).execute(
+        operation, plan, grants=grants
+    )
     assert record.status == "succeeded"
+    assert all(outcome.host_receipt_id for outcome in record.outcomes)
     packet = decision_packet(operation, plan, record)
     assert packet.operation_id == operation.operation_id
     assert packet.harness_snapshot_id == operation.harness_snapshot_id
@@ -278,8 +307,17 @@ def test_executor_transform_requires_host_approval_even_when_not_destructive(
     assert blocked.outcomes[0].status == "approval_required"
     assert calls == []
 
-    # The supplied callback is a test double, not proof of real Host identity.
-    approved = CapabilityExecutor(registry).execute(operation, plan, approve=lambda _: True)
+    # A boolean callback alone remains unauthorized. Only a signed Host grant
+    # with an independently recorded human approval may permit a transform.
+    callback_only = CapabilityExecutor(registry).execute(
+        operation, plan, approve=lambda _: True
+    )
+    assert callback_only.status == "blocked"
+    assert calls == []
+    host, grants = _host_grants(tmp_path, operation, plan, approved_steps=("transform",))
+    approved = CapabilityExecutor(registry, host_authorization=host).execute(
+        operation, plan, approve=lambda _: True, grants=grants
+    )
     assert approved.status == "succeeded"
     assert [outcome.status for outcome in approved.outcomes] == ["succeeded"]
     assert calls == ["test.transform.copy"]
@@ -376,7 +414,10 @@ def test_executor_stops_after_first_unrequested_capability(
             ),
         ),
     )
-    record = CapabilityExecutor(registry).execute(operation, plan)
+    host, grants = _host_grants(tmp_path, operation, plan)
+    record = CapabilityExecutor(registry, host_authorization=host).execute(
+        operation, plan, grants=grants
+    )
     assert record.status == "blocked"
     assert [outcome.status for outcome in record.outcomes] == [
         "succeeded",
@@ -444,7 +485,7 @@ def test_empty_capability_draft_direct_plan_never_invokes_provider_or_approval(
     record = CapabilityExecutor(registry).execute(operation, plan, approve=grant)
     assert record.status == "blocked"
     assert len(record.outcomes) == 1
-    assert record.outcomes[0].status == "disallowed_capability"
+    assert record.outcomes[0].status == "NO_CAPABILITY_SCOPE"
     assert "draft-only" in (record.outcomes[0].error or "")
     assert provider_calls == []
     assert approval_calls == []
@@ -461,238 +502,3 @@ def test_empty_capability_draft_empty_plan_cannot_succeed(tmp_path: Path) -> Non
     record = CapabilityExecutor(default_registry()).execute(operation, plan)
     assert record.status == "blocked"
     assert record.outcomes == ()
-
-
-def _transform_registry(calls: list[str]) -> CapabilityRegistry:
-    class TransformProvider:
-        def capabilities(self):
-            return (
-                AudioCapability(
-                    capability_id="test.transform.copy",
-                    category=CapabilityCategory.TRANSFORM,
-                    provider="test-only",
-                    destructive=False,
-                ),
-            )
-
-        def execute(self, capability_id, *, source_uri=None, parameters=None):
-            calls.append(capability_id)
-            from audio_kernel.capabilities import CapabilityResult
-
-            return CapabilityResult(capability_id, payload={"status": "ok"})
-
-    registry = CapabilityRegistry()
-    registry.register(TransformProvider())
-    return registry
-
-
-def _transform_plan(operation: AudioOperation, *, plan_id: str = "plan.host-grant") -> ActionPlan:
-    return ActionPlan(
-        plan_id=plan_id,
-        operation_id=operation.operation_id,
-        planner="untrusted",
-        steps=(
-            ActionStep(
-                step_id="transform",
-                capability_id="test.transform.copy",
-                source_artifact_id="source",
-                risk=StepRisk.LOW,
-                requires_approval=False,
-            ),
-        ),
-    )
-
-
-def _grant(**overrides: Any) -> HostGrant:
-    now = datetime.now(UTC)
-    values: dict[str, Any] = {
-        "grant_id": "grant.001",
-        "host_id": "host.owner",
-        "operation_id": "op.test.1",
-        "capability_id": "test.transform.copy",
-        "issued_at": now - timedelta(seconds=1),
-        "expires_at": now + timedelta(minutes=5),
-    }
-    values.update(overrides)
-    return HostGrant(**values)
-
-
-def test_host_grant_authorizes_transform_and_records_identity_provenance(
-    tmp_path: Path,
-) -> None:
-    calls: list[str] = []
-    registry = _transform_registry(calls)
-    operation = _operation(_tone(tmp_path / "granted.wav"), ("test.transform.copy",))
-    now = datetime.now(UTC)
-    grant = _grant(
-        operation_id=operation.operation_id, issued_at=now, expires_at=now + timedelta(minutes=5)
-    )
-    record = CapabilityExecutor(registry).execute(
-        operation,
-        _transform_plan(operation),
-        host_grants=(grant,),
-        now=now,
-    )
-    assert record.status == "succeeded"
-    assert calls == ["test.transform.copy"]
-    provenance = record.outcomes[0].payload["host_grant"]
-    assert provenance["grant_id"] == "grant.001"
-    assert provenance["host_id"] == "host.owner"
-    assert provenance["operation_id"] == operation.operation_id
-    assert provenance["consumed_at"] != ""
-    assert grant.consumed_at is not None
-
-
-def test_host_grant_for_other_capability_cannot_authorize(tmp_path: Path) -> None:
-    calls: list[str] = []
-    registry = _transform_registry(calls)
-    operation = _operation(_tone(tmp_path / "scope.wav"), ("test.transform.copy",))
-    record = CapabilityExecutor(registry).execute(
-        operation,
-        _transform_plan(operation),
-        host_grants=(_grant(capability_id="test.other.capability"),),
-    )
-    assert record.status == "blocked"
-    assert record.outcomes[0].status == "approval_required"
-    assert "no host grant covers capability test.transform.copy" in (record.outcomes[0].error or "")
-    assert calls == []
-
-
-def test_host_grant_for_other_operation_cannot_authorize(tmp_path: Path) -> None:
-    calls: list[str] = []
-    registry = _transform_registry(calls)
-    operation = _operation(_tone(tmp_path / "operation-scope.wav"), ("test.transform.copy",))
-    record = CapabilityExecutor(registry).execute(
-        operation,
-        _transform_plan(operation),
-        host_grants=(_grant(operation_id="op.other.1"),),
-    )
-    assert record.status == "blocked"
-    assert record.outcomes[0].status == "approval_required"
-    assert "no unconsumed host grant" in (record.outcomes[0].error or "")
-    assert calls == []
-
-
-def test_host_grant_bound_to_other_step_cannot_authorize(tmp_path: Path) -> None:
-    calls: list[str] = []
-    registry = _transform_registry(calls)
-    operation = _operation(_tone(tmp_path / "step-scope.wav"), ("test.transform.copy",))
-    record = CapabilityExecutor(registry).execute(
-        operation,
-        _transform_plan(operation),
-        host_grants=(_grant(step_id="step.other"),),
-    )
-    assert record.status == "blocked"
-    assert record.outcomes[0].status == "approval_required"
-    assert calls == []
-
-
-def test_expired_host_grant_is_fail_closed(tmp_path: Path) -> None:
-    calls: list[str] = []
-    registry = _transform_registry(calls)
-    operation = _operation(_tone(tmp_path / "expired.wav"), ("test.transform.copy",))
-    now = datetime.now(UTC)
-    grant = _grant(issued_at=now - timedelta(minutes=2), expires_at=now - timedelta(seconds=1))
-    record = CapabilityExecutor(registry).execute(
-        operation,
-        _transform_plan(operation),
-        host_grants=(grant,),
-        now=now,
-    )
-    assert record.status == "blocked"
-    assert record.outcomes[0].status == "approval_required"
-    assert "expired" in (record.outcomes[0].error or "")
-    assert calls == []
-
-
-def test_future_issued_host_grant_is_not_yet_valid(tmp_path: Path) -> None:
-    calls: list[str] = []
-    registry = _transform_registry(calls)
-    operation = _operation(_tone(tmp_path / "not-yet-valid.wav"), ("test.transform.copy",))
-    now = datetime.now(UTC)
-    grant = _grant(issued_at=now + timedelta(minutes=1), expires_at=now + timedelta(minutes=5))
-    record = CapabilityExecutor(registry).execute(
-        operation,
-        _transform_plan(operation),
-        host_grants=(grant,),
-        now=now,
-    )
-    assert record.status == "blocked"
-    assert record.outcomes[0].status == "approval_required"
-    assert "not yet valid" in (record.outcomes[0].error or "")
-    assert calls == []
-    assert grant.consumed_at is None
-
-
-def test_empty_host_grants_sequence_is_fail_closed(tmp_path: Path) -> None:
-    calls: list[str] = []
-    registry = _transform_registry(calls)
-    operation = _operation(_tone(tmp_path / "no-grants.wav"), ("test.transform.copy",))
-    record = CapabilityExecutor(registry).execute(
-        operation,
-        _transform_plan(operation),
-        host_grants=(),
-    )
-    assert record.status == "blocked"
-    assert record.outcomes[0].status == "approval_required"
-    assert calls == []
-
-
-def test_host_grant_cannot_be_replayed_across_steps_or_executions(tmp_path: Path) -> None:
-    calls: list[str] = []
-    registry = _transform_registry(calls)
-    operation = _operation(_tone(tmp_path / "replay.wav"), ("test.transform.copy",))
-    first = ActionPlan(
-        plan_id="plan.replay.first",
-        operation_id=operation.operation_id,
-        planner="untrusted",
-        steps=(
-            ActionStep(
-                step_id="transform-a",
-                capability_id="test.transform.copy",
-                source_artifact_id="source",
-            ),
-            ActionStep(
-                step_id="transform-b",
-                capability_id="test.transform.copy",
-                source_artifact_id="source",
-            ),
-        ),
-    )
-    grant = _grant()
-    record = CapabilityExecutor(registry).execute(operation, first, host_grants=(grant,))
-    assert record.status == "blocked"
-    assert [outcome.status for outcome in record.outcomes] == ["succeeded", "approval_required"]
-    assert "already consumed" in (record.outcomes[1].error or "")
-    assert calls == ["test.transform.copy"]
-    second = CapabilityExecutor(registry).execute(
-        operation, _transform_plan(operation), host_grants=(grant,)
-    )
-    assert second.status == "blocked"
-    assert second.outcomes[0].status == "approval_required"
-    assert calls == ["test.transform.copy"]
-
-
-def test_naive_host_grant_expiry_is_rejected() -> None:
-    with pytest.raises(ValueError, match="timezone-aware"):
-        HostGrant(
-            grant_id="grant.naive",
-            host_id="host.owner",
-            operation_id="op.test.1",
-            capability_id="test.transform.copy",
-            expires_at=datetime(2026, 1, 1),
-        )
-
-
-def test_host_grants_and_approve_callback_are_mutually_exclusive(tmp_path: Path) -> None:
-    calls: list[str] = []
-    registry = _transform_registry(calls)
-    operation = _operation(_tone(tmp_path / "exclusive.wav"), ("test.transform.copy",))
-    with pytest.raises(ValueError, match="mutually exclusive"):
-        CapabilityExecutor(registry).execute(
-            operation,
-            _transform_plan(operation),
-            approve=lambda step: True,
-            host_grants=(_grant(),),
-        )
-    assert calls == []
