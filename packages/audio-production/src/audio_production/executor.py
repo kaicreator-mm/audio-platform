@@ -4,7 +4,14 @@ from collections.abc import Callable, Mapping
 
 from audio_kernel.capabilities import Availability, CapabilityCategory, CapabilityRegistry
 
-from .contracts import ActionPlan, AudioOperation, ExecutionRecord, StepOutcome, StepOutcomeCode, StepRisk
+from .contracts import (
+    ActionPlan,
+    AudioOperation,
+    ExecutionRecord,
+    StepOutcome,
+    StepOutcomeCode,
+    StepRisk,
+)
 from .host_grants import HostAuthorizationPort, SignedHostGrant
 
 Approval = Callable[[object], bool]
@@ -68,7 +75,9 @@ class CapabilityExecutor:
             capability = self.registry.describe(step.capability_id)
             if capability.availability != Availability.AVAILABLE:
                 outcomes.append(
-                    StepOutcome(step.step_id, step.capability_id, StepOutcomeCode.CAPABILITY_UNAVAILABLE)
+                    StepOutcome(
+                        step.step_id, step.capability_id, StepOutcomeCode.CAPABILITY_UNAVAILABLE
+                    )
                 )
                 return ExecutionRecord(
                     operation.operation_id, plan.plan_id, tuple(outcomes), "blocked"
@@ -91,7 +100,10 @@ class CapabilityExecutor:
                 outcomes.append(
                     StepOutcome(
                         step.step_id, step.capability_id,
-                        StepOutcomeCode.APPROVAL_REQUIRED if must_approve else StepOutcomeCode.HOST_GRANT_REQUIRED,
+                        (
+                            StepOutcomeCode.APPROVAL_REQUIRED
+                            if must_approve else StepOutcomeCode.HOST_GRANT_REQUIRED
+                        ),
                         error="trusted Host grant is required before provider dispatch",
                     )
                 )
@@ -152,7 +164,9 @@ class CapabilityExecutor:
                     host_receipt_id=decision.receipt_id,
                 )
             )
-        return ExecutionRecord(operation.operation_id, plan.plan_id, tuple(outcomes), StepOutcomeCode.SUCCEEDED)
+        return ExecutionRecord(
+            operation.operation_id, plan.plan_id, tuple(outcomes), StepOutcomeCode.SUCCEEDED
+        )
 
 
 __all__ = ["CapabilityExecutor"]
