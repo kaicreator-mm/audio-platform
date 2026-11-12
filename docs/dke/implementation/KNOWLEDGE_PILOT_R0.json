@@ -245,35 +245,51 @@
     "replay_status": "NOT_RUN"
   },
   "qualification": {
-    "independent_critic": "FRESH_AGENT_SOURCE_FIRST_AUDIT_NO_P0_P1_EXECUTED",
+    "independent_critic": "FRESH_AGENT_SOURCE_FIRST_AUDIT_ACCEPT_WITH_NITS_NO_P0_P1_ALL_FINDINGS_REPAIRED",
     "native_tests_executed": true,
-    "owner_decision": "NOT_RUN",
+    "owner_decision": "SCOPED: Owner authorized landing the round chain on the split ref; real Host principal authentication remains NOT_RUN",
     "source_rights": "EXTERNAL_UNKNOWN",
     "professional_oracle": "NOT_ASSIGNED",
     "sap_qualified": false,
     "dis_eligible": false,
-    "native_scope": "APPROVAL_ALLOWLIST_HIGH_RISK_DESTRUCTIVE_AND_NONDESTRUCTIVE_TRANSFORM_NO_PROVIDER_EFFECT",
-    "formal_k4a": "SCOPED_SOURCE_FIRST_REVIEW_PASS"
+    "native_scope": "SC05_EMPTY_SCOPE_FAIL_CLOSED_PLUS_HOSTGRANT_IDENTITY_SCOPE_EXPIRY_REPLAY_NO_PROVIDER_EFFECT",
+    "formal_k4a": "SCOPED_SOURCE_FIRST_REVIEW_PASS_THROUGH_5b0b028"
   },
-  "next_action": "Run actual native pytest -q tests/test_audio_production.py on final PR HEAD and rederive approval/no-provider-effect negatives; independently source-first review P1 A05 transform category gate, requested_capabilities empty convention and Host callback identity; Owner must decide qualified approval authority. K4/K5 NOT_QUALIFIED.",
+  "next_action": "Controller reconciles concurrent writer series with the landed chain; real Host trust boundary (HMAC binding to plan/artifact/params, revocation ledger, nonce store, typed NO_CAPABILITY_SCOPE contract decision) and license/perceptual Oracle remain Owner/external items. K4c/G5/K5 NOT_QUALIFIED.",
   "native_execution": {
     "state": "PASS",
-    "tested_exact_head": "5b4c5174bc097d0c4056d5964b019b9cd5dbb930",
-    "native_receipt": "https://github.com/kaicreator-mm/audio-platform/pull/3#issuecomment-6781239594",
-    "review_receipt": "https://github.com/kaicreator-mm/audio-platform/pull/3#issuecomment-6781239594",
-    "environment": "Windows 10 x64, Python 3.13.15, uv 0.12.9, pytest 8.x, uv sync --frozen",
-    "focused": "pytest -q tests/test_audio_production.py: 11 passed, EXIT=0",
-    "adjacent": "pytest -q tests/test_audio_capabilities.py: 4 passed, 11 skipped (availability-gated)",
-    "independent_review": "Fresh source-first audit; no P0/P1; registry, executor caller graph and forged-plan paths checked",
-    "owner": "NOT_RUN; approve callback authenticity and empty requested_capabilities remain unresolved",
+    "tested_exact_head": "ccfae126008e0c3eb91381f183851200ede93bf7",
+    "chain": [
+      "9f76343894517f52ce0c3e69d214791710335b25 style: ruff I001 + format repair (pre-existing since <= 8049623b; was red in CI lint)",
+      "d0aff0bf3de080c839191e717df6a96e807f6688 feat: trusted HostGrant identity/scope/expiry/replay + mutual exclusion",
+      "5b0b028b2f0b509ea46f4b8e44ad24e7464bd9ed fix: close independent review findings (2xP2 + 5xP3)",
+      "ccfae126008e0c3eb91381f183851200ede93bf7 ci: fetch-depth 0 + ffmpeg install + planner probe skip guard"
+    ],
+    "native_receipt": "https://github.com/kaicreator-mm/audio-platform/pull/3#issuecomment-6821687407",
+    "review_receipt": "https://github.com/kaicreator-mm/audio-platform/pull/3#issuecomment-6821687407",
+    "environment": "Windows x64, Python 3.13.15, ruff 0.16.4, pytest 9.1.1, uv 0.12.9, uv sync --frozen",
+    "focused": "pytest -q tests/test_audio_production.py tests/test_audio_capabilities.py at 5d454f9: 18 passed, 11 skipped, EXIT=0 (3 SC05 negatives individually PASSED)",
+    "full_suite": "pytest -q at 5b0b028: 997 passed, 58 skipped, EXIT=0; at ccfae12: 997 passed, 58 skipped, EXIT=0",
+    "gates": "ruff check EXIT=0; ruff format --check EXIT=0 (658 files); uv run pyright packages verticals tools apps 0 errors EXIT=0 (canonical invocation)",
+    "independent_review": "Fresh-context source-first audit of d0aff0b: ACCEPT_WITH_NITS, no P0/P1; authorization chain re-derived, all 8 grant regressions mutation-verified, reviewer ran own natives (22 passed EXIT=0); all 7 findings repaired in 5b0b028",
+    "owner": "SC05 policy Owner-authorized (DIE #8); landing on split ref Owner-authorized this round; real Host principal/ACL authentication NOT_RUN",
     "source_rights": "EXTERNAL_UNKNOWN",
     "sap": "NOT_QUALIFIED"
   },
-  "next": "Native 11/11 and fresh source-first technical audit are already complete on pinned SHA; do not repeat. Obtain Owner decisions for empty requested_capabilities and authenticated Host approval callback. K5/SAP remains unqualified.",
+  "ref_split_anomaly": {
+    "window": "2026-11-12 10:37Z-11:22Z approx",
+    "evidence": "upload-pack advertised 5d454f9 while receive-pack advertised 9c1167f27edbf0cdcb3f788da8976ccd924a2172 ('not our ref' on fetch); concurrent writer force-push bursts (CI runs 108cabd2/955242de/9c1167f2 all failed at lint); first landing push 9f76343 was force-wiped once; Owner then authorized force landing; CI checkout intermittently served mixed trees containing the writer's docs/dke/check_handoff_consistency.py (absent from every tree of this branch)",
+    "resolution": "chain landed via Owner-authorized force push; write path converged; residual stale read replicas served mixed-tree lint failures on one matrix leg (retry pending full convergence)"
+  },
+  "next": "CI green on both matrix legs expected post-convergence (3.11 leg SUCCESS on ccfae12; 3.13 leg retried against stale replica). Do not repeat natives/review on this chain. Pending: concurrent-writer reconciliation, HMAC/revocation/nonce engineering round, typed NO_CAPABILITY_SCOPE Owner contract decision, real Host principal authentication, external license/perceptual Oracle. K5/SAP remains unqualified.",
   "evidence_sync": {
     "source_candidate_updated_from_native_receipt": true,
-    "tested_exact_head": "5b4c5174bc097d0c4056d5964b019b9cd5dbb930",
-    "source_and_test_blobs_unchanged": true,
-    "scope": "DOCS_ONLY_QUALIFICATION_RECEIPT_SYNC"
+    "tested_exact_head": "ccfae126008e0c3eb91381f183851200ede93bf7",
+    "source_and_test_blobs": {
+      "contracts": "6e3479cc198388e27412b943ea89d4420f3afb28",
+      "executor": "681d81f590beb6db653e24a4cecaafc0b00ef47e",
+      "tests": "535cd83130a0cf012f691a4965da687a02075103"
+    },
+    "scope": "DOCS_ONLY_QUALIFICATION_RECEIPT_SYNC_R6"
   }
 }
