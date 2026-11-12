@@ -13,11 +13,19 @@ from pathlib import Path
 
 import pytest
 from audio_kernel.capabilities import (
-    AudioCapability, CapabilityCategory, CapabilityRegistry, CapabilityResult,
+    AudioCapability,
+    CapabilityCategory,
+    CapabilityRegistry,
+    CapabilityResult,
 )
 from audio_production import (
-    ActionPlan, ActionStep, AudioArtifactRef, AudioOperation,
-    CapabilityExecutor, ContextSnapshot, StepRisk,
+    ActionPlan,
+    ActionStep,
+    AudioArtifactRef,
+    AudioOperation,
+    CapabilityExecutor,
+    ContextSnapshot,
+    StepRisk,
 )
 from audio_production.host_grants import HostGrantIssuer, SqliteHostGrantAdapter
 
