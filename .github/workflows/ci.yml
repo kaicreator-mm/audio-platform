@@ -10,10 +10,19 @@ jobs:
         # otherwise an agent writes 3.12-only syntax and every local run is green.
         python-version: ["3.11", "3.13"]
     steps:
+      # Full history: scripts/audit_p0_architecture.py measures new production
+      # files against the frozen baseline commit; a shallow clone measures 0
+      # and the architecture gate would assert-fail spuriously.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: ${{ matrix.python-version }}
+      # Availability-gated decode/measure capabilities (and the canonicalization
+      # tests exercising them) probe for an ffmpeg binary at runtime.
+      - name: install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: sync (locked)
         run: uv sync --locked
       - name: lint

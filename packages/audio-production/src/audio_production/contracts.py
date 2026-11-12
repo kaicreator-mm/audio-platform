@@ -120,14 +120,37 @@ class ActionPlan:
             raise ValueError("action step ids must be unique")
 
 
+class StepOutcomeCode(StrEnum):
+    """Typed step outcome; authorization denial is distinct from provider failure."""
+
+    SUCCEEDED = "succeeded"
+    FAILED = "failed"
+    APPROVAL_REQUIRED = "approval_required"
+    DISALLOWED_CAPABILITY = "disallowed_capability"
+    CAPABILITY_UNAVAILABLE = "capability_unavailable"
+    NO_CAPABILITY_SCOPE = "NO_CAPABILITY_SCOPE"
+    HOST_GRANT_REQUIRED = "HOST_GRANT_REQUIRED"
+    HOST_GRANT_INVALID = "HOST_GRANT_INVALID"
+    HOST_GRANT_PRINCIPAL_MISMATCH = "HOST_GRANT_PRINCIPAL_MISMATCH"
+    HOST_GRANT_EXPIRY_TOO_LONG = "HOST_GRANT_EXPIRY_TOO_LONG"
+    HOST_GRANT_EXPIRED = "HOST_GRANT_EXPIRED"
+    HOST_GRANT_SCOPE_MISMATCH = "HOST_GRANT_SCOPE_MISMATCH"
+    HOST_GRANT_SOURCE_UNVERIFIED = "HOST_GRANT_SOURCE_UNVERIFIED"
+    HOST_GRANT_SOURCE_MISMATCH = "HOST_GRANT_SOURCE_MISMATCH"
+    HOST_GRANT_REVOKED = "HOST_GRANT_REVOKED"
+    HOST_GRANT_REPLAYED = "HOST_GRANT_REPLAYED"
+
+
 @dataclass(frozen=True, slots=True)
 class StepOutcome:
     step_id: str
     capability_id: str
-    status: str
+    status: StepOutcomeCode
     payload: Mapping[str, object] = field(default_factory=dict)
     artifact_uris: tuple[str, ...] = ()
     error: str | None = None
+    # Receipt binds a consumed Host grant; it does not prove Provider output.
+    host_receipt_id: str | None = None
 
     def __post_init__(self) -> None:
         assert_canonical_data(self.payload, "audio_production.step_outcome.payload")
@@ -199,5 +222,6 @@ __all__ = [
     "ExecutionRecord",
     "OperationState",
     "StepOutcome",
+    "StepOutcomeCode",
     "StepRisk",
 ]

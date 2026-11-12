@@ -1,0 +1,295 @@
+{
+  "schema": "devkit/dke-project-knowledge-pilot-r0",
+  "project": "audio-platform",
+  "as_of": "2026-11-11",
+  "authority_issue": "https://github.com/kaicreator-mm/devkit/issues/7",
+  "preparation": {
+    "owner_issue": "https://github.com/kaicreator-mm/devkit/issues/5",
+    "pr": "https://github.com/kaicreator-mm/audio-platform/pull/1",
+    "head": "63ed943be25fbd6b03a5f0e57c9161884a21215b",
+    "packet_blob": "8976ff73125864ed08efc9c81272db8f79a699df",
+    "g5": "NOT_ACCEPTED"
+  },
+  "dke_method_issue": "https://github.com/kaicreator-mm/domain-forge/issues/209",
+  "classification": "BOUNDED_SOURCE_FIRST_AUDIO_TRANSFORM_APPROVAL_REPAIR_FRESH_REVIEW_AND_NATIVE_PASS_OWNER_PENDING",
+  "source_provenance": {
+    "original_revision": "56ba4fd888f85ac3a035575759b12f8e4a61634b",
+    "original_read_files": [
+      {
+        "path": "docs/product/PRD-v1.6.0.md",
+        "blob": "bdd07fdb87e8af8a31c829a91d629d0c00a7825c",
+        "kind": "PROJECT_POLICY"
+      },
+      {
+        "path": "packages/audio-production/src/audio_production/contracts.py",
+        "blob": "571940b6f1eaed77030805fab8964cc70ea670d2",
+        "kind": "IMPLEMENTATION"
+      },
+      {
+        "path": "packages/audio-production/src/audio_production/planner.py",
+        "blob": "ea6713b0210a0ed2150a8af90b7b8c1dcb380833",
+        "kind": "IMPLEMENTATION"
+      },
+      {
+        "path": "packages/audio-production/src/audio_production/executor.py",
+        "blob": "0a7493d80ad43cfaf18c8da454692e4e1c15e307",
+        "kind": "IMPLEMENTATION"
+      },
+      {
+        "path": "packages/audio-kernel/src/audio_kernel/capabilities.py",
+        "blob": "55976d74790d96fefe5f8f64a2356edf67cb71cb",
+        "kind": "IMPLEMENTATION"
+      },
+      {
+        "path": "packages/audio-production/src/audio_production/workflows.py",
+        "blob": "160e48cd8ab9bface4d5949b0ae4a6fff64ec45e",
+        "kind": "IMPLEMENTATION"
+      },
+      {
+        "path": "tests/test_audio_production.py",
+        "blob": "05bb87867302019cc7d3d00feae417bb03ca5897",
+        "kind": "TEST_DEFINITIONS_NOT_EXECUTION"
+      }
+    ],
+    "scoped_repair": {
+      "planner": {
+        "path": "packages/audio-production/src/audio_production/planner.py",
+        "blob": "7a1cc6754cee1510f8c4bb1c64ce529e2a650198",
+        "commit": "28704101c24308b97e5b752cc3e34ccab6224d64"
+      },
+      "executor": {
+        "path": "packages/audio-production/src/audio_production/executor.py",
+        "blob": "27a10c4ee5282754e6e67e3f61a601d768f2b463",
+        "kind": "HIGH_RISK_DESTRUCTIVE_TRANSFORM_APPROVAL_AND_OPERATION_CAPABILITY_ALLOWLIST"
+      },
+      "regression": {
+        "path": "tests/test_audio_production.py",
+        "blob": "5aab73f20ed4fd9482c455db0cb56929fff3af45",
+        "original_approval_negative_tests": 4,
+        "incremental_allowlist_negative_tests": 2,
+        "incremental_transform_approval_test_definitions": 1
+      },
+      "native_test_execution": "NOT_RUN",
+      "independent_review": "NOT_RUN",
+      "owner_acceptance": "NOT_RUN",
+      "new_finding": {
+        "id": "A04_EXECUTOR_ALLOWLIST_BYPASS",
+        "severity": "P1_CANDIDATE_SOURCE_FLOW_VERIFIED_NO_NATIVE_TEST",
+        "claim": "AIRuntimePlanner rejects capabilities outside a non-empty requested_capabilities tuple; CapabilityExecutor previously did not re-check this scope when passed a forged/external ActionPlan. Registered nondestructive unrequested capabilities could reach provider.execute without human approval.",
+        "repair": "Executor checks nonempty operation.requested_capabilities against each step's capability_id before calling capability registry or Host approval, and returns blocked with disallowed_capability outcome. Empty tuple semantics remain unchanged (unrestricted selection), matching both current planners but requiring owner policy decision.",
+        "counterexamples": [
+          "A forged registered LOW non-destructive unrequested step must not invoke provider",
+          "A plan containing allowed then unrequested step must stop before invoking the unrequested provider"
+        ],
+        "exact_previous_executor_blob": "d4596c38f652a2566ec0291778bf4582c14c9eac",
+        "repaired_executor_blob": "dd69b965518e4a626153952b0eea16af5b9d35ad",
+        "test_blob": "64f612d890f61e9a31209c8b2034e9eddbb77050",
+        "native_test_execution": "NOT_RUN",
+        "independent_review": "NOT_RUN",
+        "owner_decision": "NOT_RUN"
+      },
+      "new_transform_approval_finding": {
+        "id": "A05_TRANSFORM_CATEGORY_APPROVAL_GAP",
+        "severity": "P1_CANDIDATE_SOURCE_FLOW_VERIFIED_NATIVE_NOT_RUN",
+        "source_policy": "packages/audio-production/src/audio_production/workflows.py at Blob 160e48cd8ab9bface4d5949b0ae4a6fff64ec45e: transforms default to explicit human approval",
+        "counterexample": "Registry AudioCapability(category=TRANSFORM,destructive=False) plus forged LOW/false ActionStep passes previous executor must_approve and calls provider without Host approval",
+        "corroborating_provider_blobs": {
+          "packages/audio-providers/src/audio_providers/pedalboard.py": "1159d6fc2f82262cda3d8cc38f162af0430dc5e1",
+          "packages/audio-providers/src/audio_providers/ffmpeg.py": "f64eb48a70ff61b677a7fb247dde55ba763a19ad"
+        },
+        "repair": "CapabilityExecutor independently gates CapabilityCategory.TRANSFORM, even when non-destructive and planner risk LOW; missing Host approval blocks before registry.execute",
+        "code_commit": "f06278d1336390cd866abf420b6dbbd8625089a1",
+        "code_blob": "27a10c4ee5282754e6e67e3f61a601d768f2b463",
+        "test_commit": "9f6ce9eb6dcfddf06347c88489e10b9dd369ad40",
+        "test_blob": "5aab73f20ed4fd9482c455db0cb56929fff3af45",
+        "test_definition": "Non-destructive LOW transform without approve blocks and never calls provider; supplied approve test-double permits execution; Host identity unverified.",
+        "native_test_execution": "NOT_RUN",
+        "independent_reviewer": "NOT_ESTABLISHED_SHARED_GITHUB_PRINCIPAL",
+        "owner_decision": "NOT_RUN"
+      }
+    }
+  },
+  "claim_assessments": [
+    {
+      "id": "A01",
+      "kind": "PROJECT_POLICY_AND_IMPLEMENTATION",
+      "status": "SCOPED_ALLOWLIST_REPAIR_NATIVE_11_TEST_SUITE_PASS",
+      "scoped_statement": "The AI planner refuses unregistered capabilities, and for a nonempty requested_capabilities tuple it refuses nonselected capability IDs. The registry is authoritative for available/disallowed state; a model's own risk metadata is not authorization.",
+      "counterexample": "AI returns a registered capability with a model-supplied risk='low' despite registry destructive=true, or supplies unrequested capabilities when allowed list is empty; caller must enforce strict policies separately.",
+      "evidence_paths": [
+        "packages/audio-production/src/audio_production/planner.py",
+        "packages/audio-kernel/src/audio_kernel/capabilities.py",
+        "packages/audio-production/src/audio_production/executor.py"
+      ],
+      "needs": [
+        "Independent source review of allowed-list-empty semantics and registry availability",
+        "Execute denial fixtures against real Host approval boundary",
+        "Execute forged direct ActionPlan to executor allow-list negatives and demonstrate no unrequested Provider effect; evaluate empty-list request policy explicitly"
+      ]
+    },
+    {
+      "id": "A02",
+      "kind": "IMPLEMENTATION_BEHAVIOR_AND_POLICY",
+      "status": "SCOPED_HIGH_DESTRUCTIVE_TRANSFORM_APPROVAL_REPAIRS_NATIVE_11_TEST_SUITE_PASS",
+      "scoped_statement": "ContextSnapshot canonicalizes facts/measurements/human_choices; AudioOperation requires artifacts and a harness snapshot id. ActionStep HIGH approval previously could be overwritten by model-supplied false, while executor trusted requires_approval; scoped repair now rejects non-bool approval and enforces risk==HIGH OR registry.destructive before executing. Executor now also requires approval for all registered CapabilityCategory.TRANSFORM operations even when provider destructive=False and plan risk=LOW.",
+      "counterexample": "Model chooses HIGH with requires_approval=false, or marks destructive operation LOW; executor must return blocked without running provider absent Host approval. Registered non-destructive TRANSFORM with forged LOW/false must also block without Host approval.",
+      "evidence_paths": [
+        "packages/audio-production/src/audio_production/contracts.py",
+        "packages/audio-production/src/audio_production/planner.py",
+        "packages/audio-production/src/audio_production/executor.py",
+        "tests/test_audio_production.py"
+      ],
+      "needs": [
+        "Run baseline plus 7 newly introduced pytest test definitions (4 approval, 2 allow-list, 1 transform), style/type checks at final exact PR SHA",
+        "Check legitimate approve callback authentication, replay and provider-destructive classification",
+        "Review approval as identity/action-receipt boundary, not as a bare Boolean"
+      ]
+    },
+    {
+      "id": "A03",
+      "kind": "EXTERNAL_PROVIDER_OR_PERCEPTUAL_CLAIM",
+      "status": "UNKNOWN_EXTERNAL_RIGHTS_AND_PROFESSIONAL_ORACLE",
+      "scoped_statement": "Registry describes provider availability, license and capability attributes; ExecutionRecord or DecisionPacket alone cannot prove legally licensed DSP usage or subjective output quality.",
+      "counterexample": "Measured technical loudness PASS but a copyrighted/licensed provider is unavailable or listening evaluation rejects result.",
+      "evidence_paths": [
+        "docs/product/PRD-v1.6.0.md",
+        "packages/audio-kernel/src/audio_kernel/capabilities.py",
+        "packages/audio-production/src/audio_production/contracts.py"
+      ],
+      "needs": [
+        "Provider licensing/availability receipts, professional blind listening Oracle, human decision evidence"
+      ]
+    }
+  ],
+  "relation_candidate": {
+    "id": "R-AUDIO-01",
+    "subject": "AudioProduction.ActionStep",
+    "predicate": "requires_registered_capability_and_trusted_host_approval",
+    "object": "AudioProvider.Capability",
+    "status": "SCOPED_IMPLEMENTATION_REPAIR_PENDING_NATIVE_REPLAY_AND_OWNER",
+    "ownership": "Audio Platform governs plan/approval; capability registry governs destructive metadata; audio provider/license owner governs external availability"
+  },
+  "element_strategy_candidates": [
+    {
+      "id": "A",
+      "root": "AudioProductionKnowledge",
+      "children": [
+        "OperationContext",
+        "CapabilitySelection",
+        "HostApprovalBoundary",
+        "ExecutionAndDecisionEvidence"
+      ],
+      "global_semantic_element": null,
+      "owner_rules": [
+        "CapabilitySelection does not own license/rights truth",
+        "HostApprovalBoundary owns admitted vs blocked transitions",
+        "ExecutionEvidence does not prove listening quality"
+      ],
+      "status": "STRUCTURAL_PROPOSAL"
+    },
+    {
+      "id": "B",
+      "root": "AudioOperation",
+      "children": [
+        "IntentAndContext",
+        "ExecutionRecord"
+      ],
+      "separate_contexts": [
+        "ProviderCapabilityMetadata",
+        "RiskAndApprovalAuthority",
+        "PerceptualQualityOracle"
+      ],
+      "global_semantic_element": "NoUnapprovedHighRiskExecution (conditional across planners and executors)",
+      "status": "COMPETING_MODEL_UNQUALIFIED"
+    }
+  ],
+  "cq_worklist": [
+    {
+      "id": "CQ1",
+      "owner": "CapabilitySelection",
+      "positive": "registered requested capability selected",
+      "negative": "AI planner and executor both reject registered-but-unrequested capabilities when request has nonempty selection, including direct forged ActionPlan and allowlisted first step followed by unrequested second; a Provider invocation for unrequested step is forbidden.",
+      "state": "SEVEN_TOTAL_NEW_NEGATIVE_TEST_DEFINITIONS_NATIVE_11_OF_11_PASS"
+    },
+    {
+      "id": "CQ2",
+      "owner": "HostApprovalBoundary",
+      "positive": "LOW non-transform probe may run without approval; LOW non-destructive transform runs only with explicit approve callback (test-double, not authenticated Host proof)",
+      "negative": "AI 'high' + false; forged step high+false; registered destructive+low+false all blocked without Host approval; string 'false' rejected; forged LOW/false non-destructive TRANSFORM blocks without callback and never invokes provider",
+      "state": "TRANSFORM_APPROVAL_NEGATIVE_NATIVE_11_OF_11_PASS"
+    },
+    {
+      "id": "CQ3",
+      "owner": "ExecutionAndDecisionEvidence",
+      "positive": "scoped execution and harness snapshot identity are linked",
+      "negative": "provider licensing unavailable or output unlistened cannot be promoted to professional audio quality",
+      "state": "NOT_RUN"
+    }
+  ],
+  "incremental_invalidation": {
+    "trigger_paths": [
+      "planner.py",
+      "executor.py",
+      "capabilities.py",
+      "provider license/availability/version",
+      "tests/test_audio_production.py",
+      "CapabilityExecutor.operation.requested_capabilities direct plan execution boundary"
+    ],
+    "affected": [
+      "A01/A02/A03",
+      "R-AUDIO-01",
+      "CQ1/CQ2/CQ3",
+      "approval ownership and optional Global invariant",
+      "A05_TRANSFORM_CATEGORY_APPROVAL_GAP"
+    ],
+    "replay_status": "NOT_RUN"
+  },
+  "qualification": {
+    "independent_critic": "FRESH_AGENT_SOURCE_FIRST_AUDIT_ACCEPT_WITH_NITS_NO_P0_P1_ALL_FINDINGS_REPAIRED",
+    "native_tests_executed": true,
+    "owner_decision": "SCOPED: Owner authorized landing the round chain on the split ref; real Host principal authentication remains NOT_RUN",
+    "source_rights": "EXTERNAL_UNKNOWN",
+    "professional_oracle": "NOT_ASSIGNED",
+    "sap_qualified": false,
+    "dis_eligible": false,
+    "native_scope": "SC05_EMPTY_SCOPE_FAIL_CLOSED_PLUS_HOSTGRANT_IDENTITY_SCOPE_EXPIRY_REPLAY_NO_PROVIDER_EFFECT",
+    "formal_k4a": "SCOPED_SOURCE_FIRST_REVIEW_PASS_THROUGH_5b0b028"
+  },
+  "next_action": "Controller reconciles concurrent writer series with the landed chain; real Host trust boundary (HMAC binding to plan/artifact/params, revocation ledger, nonce store, typed NO_CAPABILITY_SCOPE contract decision) and license/perceptual Oracle remain Owner/external items. K4c/G5/K5 NOT_QUALIFIED.",
+  "native_execution": {
+    "state": "PASS",
+    "tested_exact_head": "ccfae126008e0c3eb91381f183851200ede93bf7",
+    "chain": [
+      "9f76343894517f52ce0c3e69d214791710335b25 style: ruff I001 + format repair (pre-existing since <= 8049623b; was red in CI lint)",
+      "d0aff0bf3de080c839191e717df6a96e807f6688 feat: trusted HostGrant identity/scope/expiry/replay + mutual exclusion",
+      "5b0b028b2f0b509ea46f4b8e44ad24e7464bd9ed fix: close independent review findings (2xP2 + 5xP3)",
+      "ccfae126008e0c3eb91381f183851200ede93bf7 ci: fetch-depth 0 + ffmpeg install + planner probe skip guard"
+    ],
+    "native_receipt": "https://github.com/kaicreator-mm/audio-platform/pull/3#issuecomment-6821687407",
+    "review_receipt": "https://github.com/kaicreator-mm/audio-platform/pull/3#issuecomment-6821687407",
+    "environment": "Windows x64, Python 3.13.15, ruff 0.16.4, pytest 9.1.1, uv 0.12.9, uv sync --frozen",
+    "focused": "pytest -q tests/test_audio_production.py tests/test_audio_capabilities.py at 5d454f9: 18 passed, 11 skipped, EXIT=0 (3 SC05 negatives individually PASSED)",
+    "full_suite": "pytest -q at 5b0b028: 997 passed, 58 skipped, EXIT=0; at ccfae12: 997 passed, 58 skipped, EXIT=0",
+    "gates": "ruff check EXIT=0; ruff format --check EXIT=0 (658 files); uv run pyright packages verticals tools apps 0 errors EXIT=0 (canonical invocation)",
+    "independent_review": "Fresh-context source-first audit of d0aff0b: ACCEPT_WITH_NITS, no P0/P1; authorization chain re-derived, all 8 grant regressions mutation-verified, reviewer ran own natives (22 passed EXIT=0); all 7 findings repaired in 5b0b028",
+    "owner": "SC05 policy Owner-authorized (DIE #8); landing on split ref Owner-authorized this round; real Host principal/ACL authentication NOT_RUN",
+    "source_rights": "EXTERNAL_UNKNOWN",
+    "sap": "NOT_QUALIFIED"
+  },
+  "ref_split_anomaly": {
+    "window": "2026-11-12 10:37Z-11:22Z approx",
+    "evidence": "upload-pack advertised 5d454f9 while receive-pack advertised 9c1167f27edbf0cdcb3f788da8976ccd924a2172 ('not our ref' on fetch); concurrent writer force-push bursts (CI runs 108cabd2/955242de/9c1167f2 all failed at lint); first landing push 9f76343 was force-wiped once; Owner then authorized force landing; CI checkout intermittently served mixed trees containing the writer's docs/dke/check_handoff_consistency.py (absent from every tree of this branch)",
+    "resolution": "chain landed via Owner-authorized force push; write path converged; residual stale read replicas served mixed-tree lint failures on one matrix leg (retry pending full convergence)"
+  },
+  "next": "CI green on both matrix legs expected post-convergence (3.11 leg SUCCESS on ccfae12; 3.13 leg retried against stale replica). Do not repeat natives/review on this chain. Pending: concurrent-writer reconciliation, HMAC/revocation/nonce engineering round, typed NO_CAPABILITY_SCOPE Owner contract decision, real Host principal authentication, external license/perceptual Oracle. K5/SAP remains unqualified.",
+  "evidence_sync": {
+    "source_candidate_updated_from_native_receipt": true,
+    "tested_exact_head": "ccfae126008e0c3eb91381f183851200ede93bf7",
+    "source_and_test_blobs": {
+      "contracts": "6e3479cc198388e27412b943ea89d4420f3afb28",
+      "executor": "681d81f590beb6db653e24a4cecaafc0b00ef47e",
+      "tests": "535cd83130a0cf012f691a4965da687a02075103"
+    },
+    "scope": "DOCS_ONLY_QUALIFICATION_RECEIPT_SYNC_R6"
+  }
+}
