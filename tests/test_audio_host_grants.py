@@ -38,12 +38,16 @@ def _scene(tmp_path: Path, *, transform: bool = False):
 
     class Provider:
         def capabilities(self):
-            return (AudioCapability(
-                name,
-                category=CapabilityCategory.TRANSFORM if transform else CapabilityCategory.PROBE,
-                provider="host-grants-test",
-                destructive=False,
-            ),)
+            return (
+                AudioCapability(
+                    name,
+                    category=CapabilityCategory.TRANSFORM
+                    if transform
+                    else CapabilityCategory.PROBE,
+                    provider="host-grants-test",
+                    destructive=False,
+                ),
+            )
 
         def execute(self, capability_id, *, source_uri=None, parameters=None):
             calls.append((capability_id, source_uri))
@@ -64,17 +68,23 @@ def _scene(tmp_path: Path, *, transform: bool = False):
         context=ContextSnapshot("context.1"),
     )
     step = ActionStep(
-        "step.1", name, "src", parameters={"strict": True},
-        risk=StepRisk.LOW, requires_approval=False,
+        "step.1",
+        name,
+        "src",
+        parameters={"strict": True},
+        risk=StepRisk.LOW,
+        requires_approval=False,
     )
     plan = ActionPlan("plan.1", operation.operation_id, (step,), "test")
     return registry, operation, plan, step, calls, source
 
 
-def _grant(operation, plan, step, *,
-           approved=False, expires_minutes=5, principal="host-user"):
+def _grant(operation, plan, step, *, approved=False, expires_minutes=5, principal="host-user"):
     return HostGrantIssuer(KEY).issue(
-        operation, plan, step, operation.input_artifacts[0],
+        operation,
+        plan,
+        step,
+        operation.input_artifacts[0],
         verified_principal_id=principal,
         expires_at=(datetime.now(UTC) + timedelta(minutes=expires_minutes)).isoformat(),
         human_approved=approved,
@@ -87,7 +97,9 @@ def _adapter(tmp_path):
 
 def _run(registry, operation, plan, adapter=None, grant=None, approve=None):
     return CapabilityExecutor(registry, host_authorization=adapter).execute(
-        operation, plan, approve=approve,
+        operation,
+        plan,
+        approve=approve,
         grants=None if grant is None else {plan.steps[0].step_id: grant},
     )
 
@@ -123,13 +135,16 @@ def test_signed_local_host_grant_binds_bytes_and_consumes_once_durably(tmp_path)
     assert len(calls) == 1
 
 
-@pytest.mark.parametrize("mutation,expected", [
-    ("bad_mac", "HOST_GRANT_INVALID"),
-    ("wrong_principal", "HOST_GRANT_PRINCIPAL_MISMATCH"),
-    ("other_operation", "HOST_GRANT_INVALID"),
-    ("other_artifact", "HOST_GRANT_INVALID"),
-    ("other_harness", "HOST_GRANT_INVALID"),
-])
+@pytest.mark.parametrize(
+    "mutation,expected",
+    [
+        ("bad_mac", "HOST_GRANT_INVALID"),
+        ("wrong_principal", "HOST_GRANT_PRINCIPAL_MISMATCH"),
+        ("other_operation", "HOST_GRANT_INVALID"),
+        ("other_artifact", "HOST_GRANT_INVALID"),
+        ("other_harness", "HOST_GRANT_INVALID"),
+    ],
+)
 def test_signed_binding_rejects_counterfeit_or_context_mismatch(tmp_path, mutation, expected):
     registry, operation, plan, step, calls, _ = _scene(tmp_path)
     grant = _grant(operation, plan, step)
@@ -184,18 +199,20 @@ def test_expired_and_revoked_grants_cannot_reach_provider(tmp_path):
 def test_transform_cannot_use_approval_callback_or_unsigned_human_consent(tmp_path):
     registry, operation, plan, step, calls, _ = _scene(tmp_path, transform=True)
     adapter = _adapter(tmp_path)
-    assert _run(registry, operation, plan, adapter, approve=lambda _: True).outcomes[
-        0
-    ].status == "approval_required"
+    assert (
+        _run(registry, operation, plan, adapter, approve=lambda _: True).outcomes[0].status
+        == "approval_required"
+    )
     signed_without_approval = _grant(operation, plan, step, approved=False)
-    assert _run(
-        registry, operation, plan, adapter, signed_without_approval, approve=lambda _: True
-    ).outcomes[0].status == "approval_required"
+    assert (
+        _run(registry, operation, plan, adapter, signed_without_approval, approve=lambda _: True)
+        .outcomes[0]
+        .status
+        == "approval_required"
+    )
     assert calls == []
     signed_with_approval = _grant(operation, plan, step, approved=True)
-    success = _run(
-        registry, operation, plan, adapter, signed_with_approval, approve=lambda _: True
-    )
+    success = _run(registry, operation, plan, adapter, signed_with_approval, approve=lambda _: True)
     assert success.status == "succeeded"
     assert success.outcomes[0].host_receipt_id
     assert len(calls) == 1
@@ -206,8 +223,12 @@ def test_draft_no_capabilities_returns_typed_denial_and_zero_effect(tmp_path):
     empty = replace(operation, requested_capabilities=())
     with pytest.raises(ValueError, match="unrequested capability"):
         HostGrantIssuer(KEY).issue(
-            empty, plan, step, operation.input_artifacts[0],
-            verified_principal_id="host-user", expires_at="2099-01-01T00:00:00Z",
+            empty,
+            plan,
+            step,
+            operation.input_artifacts[0],
+            verified_principal_id="host-user",
+            expires_at="2099-01-01T00:00:00Z",
         )
     outcome = _run(registry, empty, plan, _adapter(tmp_path))
     assert outcome.status == "blocked"
@@ -273,7 +294,10 @@ def test_host_issuer_rejects_nonboolean_human_approval(tmp_path):
     _, operation, plan, step, _, _ = _scene(tmp_path, transform=True)
     with pytest.raises(ValueError, match="verified Host boolean"):
         HostGrantIssuer(KEY).issue(
-            operation, plan, step, operation.input_artifacts[0],
+            operation,
+            plan,
+            step,
+            operation.input_artifacts[0],
             verified_principal_id="host-user",
             expires_at=(datetime.now(UTC) + timedelta(minutes=1)).isoformat(),
             human_approved="true",  # type: ignore[arg-type]

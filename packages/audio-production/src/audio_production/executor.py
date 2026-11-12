@@ -19,7 +19,9 @@ Approval = Callable[[object], bool]
 
 class CapabilityExecutor:
     def __init__(
-        self, registry: CapabilityRegistry, *,
+        self,
+        registry: CapabilityRegistry,
+        *,
         host_authorization: SqliteHostGrantAdapter | None = None,
     ) -> None:
         # Reject arbitrary duck-typed authorizers: returning allowed=True is
@@ -106,10 +108,12 @@ class CapabilityExecutor:
             if self.host_authorization is None or grant is None:
                 outcomes.append(
                     StepOutcome(
-                        step.step_id, step.capability_id,
+                        step.step_id,
+                        step.capability_id,
                         (
                             StepOutcomeCode.APPROVAL_REQUIRED
-                            if must_approve else StepOutcomeCode.HOST_GRANT_REQUIRED
+                            if must_approve
+                            else StepOutcomeCode.HOST_GRANT_REQUIRED
                         ),
                         error="trusted Host grant is required before provider dispatch",
                     )
@@ -127,13 +131,18 @@ class CapabilityExecutor:
                     operation.operation_id, plan.plan_id, tuple(outcomes), "blocked"
                 )
             decision = self.host_authorization.authorize_and_consume(
-                grant, operation, plan, step, source,
+                grant,
+                operation,
+                plan,
+                step,
+                source,
                 human_approval_required=must_approve,
             )
             if not decision.allowed:
                 outcomes.append(
                     StepOutcome(
-                        step.step_id, step.capability_id,
+                        step.step_id,
+                        step.capability_id,
                         StepOutcomeCode(decision.code)
                         if decision.code in StepOutcomeCode._value2member_map_
                         else StepOutcomeCode.HOST_GRANT_INVALID,

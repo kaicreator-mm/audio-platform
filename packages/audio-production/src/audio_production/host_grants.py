@@ -32,21 +32,26 @@ def _digest(value: object) -> str:
 
 def plan_digest(plan: ActionPlan) -> str:
     """Bind all ordered steps, parameters and risk/approval metadata, not only plan_id."""
-    return _digest({
-        "plan_id": plan.plan_id,
-        "operation_id": plan.operation_id,
-        "planner": plan.planner,
-        "ai_runtime_operation_id": plan.ai_runtime_operation_id,
-        "steps": [{
-            "step_id": s.step_id,
-            "capability_id": s.capability_id,
-            "source_artifact_id": s.source_artifact_id,
-            "parameters": dict(s.parameters),
-            "risk": str(s.risk),
-            "requires_approval": s.requires_approval,
-            "output_role": s.output_role,
-        } for s in plan.steps],
-    })
+    return _digest(
+        {
+            "plan_id": plan.plan_id,
+            "operation_id": plan.operation_id,
+            "planner": plan.planner,
+            "ai_runtime_operation_id": plan.ai_runtime_operation_id,
+            "steps": [
+                {
+                    "step_id": s.step_id,
+                    "capability_id": s.capability_id,
+                    "source_artifact_id": s.source_artifact_id,
+                    "parameters": dict(s.parameters),
+                    "risk": str(s.risk),
+                    "requires_approval": s.requires_approval,
+                    "output_role": s.output_role,
+                }
+                for s in plan.steps
+            ],
+        }
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -141,9 +146,7 @@ class HostGrantIssuer:
             "nonce": value,
             "human_approved": human_approved,
         }
-        signature = hmac.new(
-            self._key, _digest(claims).encode("ascii"), hashlib.sha256
-        ).hexdigest()
+        signature = hmac.new(self._key, _digest(claims).encode("ascii"), hashlib.sha256).hexdigest()
         return SignedHostGrant(
             principal_id=verified_principal_id,
             operation_id=operation.operation_id,
@@ -185,9 +188,7 @@ class SqliteHostGrantAdapter:
                 "CREATE TABLE IF NOT EXISTS consumed ("
                 "nonce TEXT PRIMARY KEY, receipt_id TEXT NOT NULL, consumed_at TEXT NOT NULL)"
             )
-            db.execute(
-                "CREATE TABLE IF NOT EXISTS revoked (nonce TEXT PRIMARY KEY)"
-            )
+            db.execute("CREATE TABLE IF NOT EXISTS revoked (nonce TEXT PRIMARY KEY)")
 
     def revoke(self, nonce: str) -> None:
         """Host-only administrative revocation; revoking never grants authority."""
@@ -254,16 +255,19 @@ class SqliteHostGrantAdapter:
             with path.open("rb") as stream:
                 for block in iter(lambda: stream.read(1024 * 1024), b""):
                     actual.update(block)
-            if not hmac.compare_digest(
-                artifact.content_hash, "sha256:" + actual.hexdigest()
-            ):
+            if not hmac.compare_digest(artifact.content_hash, "sha256:" + actual.hexdigest()):
                 return deny("HOST_GRANT_SOURCE_MISMATCH")
 
-            receipt_id = _digest({
-                "principal": grant.principal_id, "nonce": grant.nonce,
-                "operation": operation.operation_id, "plan": grant.plan_hash,
-                "step": step.step_id, "source": artifact.content_hash,
-            })
+            receipt_id = _digest(
+                {
+                    "principal": grant.principal_id,
+                    "nonce": grant.nonce,
+                    "operation": operation.operation_id,
+                    "plan": grant.plan_hash,
+                    "step": step.step_id,
+                    "source": artifact.content_hash,
+                }
+            )
             # BEGIN IMMEDIATE serializes competing consumers (including processes).
             # A one-shot nonce is never restored after a failed effect.
             with sqlite3.connect(self._path, timeout=5, isolation_level=None) as db:
@@ -292,6 +296,10 @@ class SqliteHostGrantAdapter:
 
 
 __all__ = [
-    "HostAuthorizationPort", "HostGrantDecision", "HostGrantIssuer",
-    "SignedHostGrant", "SqliteHostGrantAdapter", "plan_digest",
+    "HostAuthorizationPort",
+    "HostGrantDecision",
+    "HostGrantIssuer",
+    "SignedHostGrant",
+    "SqliteHostGrantAdapter",
+    "plan_digest",
 ]

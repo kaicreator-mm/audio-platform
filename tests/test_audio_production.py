@@ -47,21 +47,25 @@ def _operation(path: Path, capabilities: tuple[str, ...]) -> AudioOperation:
         operation_id="op.test.1",
         operation_kind="source_inspection",
         goal="Inspect source before processing",
-        input_artifacts=(AudioArtifactRef(
-            "source",
-            str(path),
-            content_hash="sha256:" + hashlib.sha256(path.read_bytes()).hexdigest(),
-        ),),
+        input_artifacts=(
+            AudioArtifactRef(
+                "source",
+                str(path),
+                content_hash="sha256:" + hashlib.sha256(path.read_bytes()).hexdigest(),
+            ),
+        ),
         harness_snapshot_id="harness.snapshot.test",
         requested_capabilities=capabilities,
         context=ContextSnapshot("ctx.test", facts={"delivery": "internal"}),
     )
 
 
-
 def _host_grants(
-    tmp_path: Path, operation: AudioOperation, plan: ActionPlan,
-    *, approved_steps: tuple[str, ...] = (),
+    tmp_path: Path,
+    operation: AudioOperation,
+    plan: ActionPlan,
+    *,
+    approved_steps: tuple[str, ...] = (),
 ):
     """Real SQLite-backed, single-use, Host-signed local-file grant fixture.
 
@@ -73,7 +77,10 @@ def _host_grants(
     source_by_id = {source.artifact_id: source for source in operation.input_artifacts}
     grants = {
         step.step_id: issuer.issue(
-            operation, plan, step, source_by_id[step.source_artifact_id],
+            operation,
+            plan,
+            step,
+            source_by_id[step.source_artifact_id],
             verified_principal_id="test-user",
             expires_at=(datetime.now(UTC) + timedelta(minutes=5)).isoformat(),
             human_approved=step.step_id in approved_steps,
@@ -309,9 +316,7 @@ def test_executor_transform_requires_host_approval_even_when_not_destructive(
 
     # A boolean callback alone remains unauthorized. Only a signed Host grant
     # with an independently recorded human approval may permit a transform.
-    callback_only = CapabilityExecutor(registry).execute(
-        operation, plan, approve=lambda _: True
-    )
+    callback_only = CapabilityExecutor(registry).execute(operation, plan, approve=lambda _: True)
     assert callback_only.status == "blocked"
     assert calls == []
     host, grants = _host_grants(tmp_path, operation, plan, approved_steps=("transform",))
