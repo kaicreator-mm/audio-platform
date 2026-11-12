@@ -62,6 +62,11 @@ def test_deterministic_planner_only_emits_registered_allowed_capabilities(tmp_pa
         for capability_id in ("media.probe", "audio.loudness.ebur128", "audio.analysis.spectral")
         if registry.describe(capability_id).availability == Availability.AVAILABLE
     )
+    if not allowed:
+        # SC05 policy: an empty requested scope cannot be planned at all, so
+        # the test premise needs at least one available inspection capability
+        # (runner images without ffmpeg have none).
+        pytest.skip("no baseline inspection capabilities available")
     operation = _operation(source, allowed)
     plan = DeterministicPlanner().plan(operation, registry)
     assert all(step.capability_id in allowed for step in plan.steps)
