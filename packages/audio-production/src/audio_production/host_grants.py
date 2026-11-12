@@ -54,6 +54,11 @@ def plan_digest(plan: ActionPlan) -> str:
     )
 
 
+def _grant_expired(grant: SignedHostGrant, now: datetime) -> bool:
+    expires = datetime.fromisoformat(grant.expires_at.replace("Z", "+00:00"))
+    return expires.tzinfo is None or expires <= now
+
+
 @dataclass(frozen=True, slots=True)
 class SignedHostGrant:
     principal_id: str
@@ -238,11 +243,11 @@ class SqliteHostGrantAdapter:
             ).hexdigest()
             if not hmac.compare_digest(expected, grant.signature):
                 return deny("HOST_GRANT_INVALID")
-            expires = datetime.fromisoformat(grant.expires_at.replace("Z", "+00:00"))
             now = datetime.now(UTC)
-            if expires.tzinfo is None or expires <= now:
+            if _grant_expired(grant, now):
                 return deny("HOST_GRANT_EXPIRED")
             # SC05 grants are short-lived, never evergreen capability rights.
+            expires = datetime.fromisoformat(grant.expires_at.replace("Z", "+00:00"))
             if expires > now + timedelta(minutes=5):
                 return deny("HOST_GRANT_EXPIRY_TOO_LONG")
             if human_approval_required and not grant.human_approved:
@@ -308,6 +313,11 @@ class SqliteHostGrantAdapter:
                     ).fetchone():
                         db.execute("ROLLBACK")
                         return deny("HOST_GRANT_REVOKED")
+                    # Source hashing and ledger I/O take wall time; a grant that
+                    # expired inside that window must not be consumed or effected.
+                    if _grant_expired(grant, datetime.now(UTC)):
+                        db.execute("ROLLBACK")
+                        return deny("HOST_GRANT_EXPIRED")
                     db.execute(
                         "INSERT INTO consumed VALUES (?, ?, ?)",
                         (grant.nonce, receipt_id, datetime.now(UTC).isoformat()),

@@ -7,6 +7,7 @@ tests do NOT assert that real Windows ACL/SID or external consent was observed.
 from __future__ import annotations
 
 import hashlib
+import sqlite3
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -270,6 +271,47 @@ def test_expired_and_revoked_grants_cannot_reach_provider(tmp_path):
         "HOST_GRANT_REVOKED"
     )
     assert calls == []
+
+
+def test_grant_expiring_during_verification_window_is_denied_at_consumption(tmp_path, monkeypatch):
+    """Expiry is rechecked inside the consumption transaction, not only at entry.
+
+    Hashing and ledger I/O consume wall time, so a grant valid at validation
+    entry can lapse before its nonce is consumed. The scripted clock passes the
+    entry check and then expires inside the BEGIN IMMEDIATE window; the nonce
+    must stay unconsumed and no Provider effect may occur.
+    """
+    import audio_production.host_grants as host_grants_module
+
+    registry, operation, plan, step, calls, _ = _scene(tmp_path)
+    adapter = _adapter(tmp_path)
+    base = datetime.now(UTC)
+    grant = HostGrantIssuer(KEY).issue(
+        operation,
+        plan,
+        step,
+        operation.input_artifacts[0],
+        verified_principal_id="host-user",
+        expires_at=(base + timedelta(minutes=4)).isoformat(),
+    )
+    times = iter([base, base + timedelta(minutes=10), base])
+
+    class ScriptedDatetime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return next(times)
+
+    monkeypatch.setattr(host_grants_module, "datetime", ScriptedDatetime)
+    outcome = _run(registry, operation, plan, adapter, grant)
+    assert outcome.outcomes[0].status == "HOST_GRANT_EXPIRED"
+    assert calls == []
+    # Both clock reads happened: entry check (valid) then in-transaction
+    # recheck (lapsed). The third scripted value is never consumed.
+    assert next(times, None) == base
+    with sqlite3.connect(tmp_path / "host-authority.sqlite3") as db:
+        consumed = db.execute("SELECT 1 FROM consumed WHERE nonce = ?", (grant.nonce,)).fetchone()
+    assert consumed is None
+    assert not list((tmp_path / "grant_snapshots").iterdir())
 
 
 def test_transform_cannot_use_approval_callback_or_unsigned_human_consent(tmp_path):
