@@ -12,6 +12,7 @@ from .contracts import (
     ExecutionRecord,
     OperationState,
     StepOutcome,
+    StepOutcomeCode,
     StepRisk,
 )
 from .creative import CreativeAlternative, CreativeDomain, CreativePlan, diversity_score
@@ -56,6 +57,7 @@ __all__ = [
     "ReasoningProposalPort",
     "ShadowEvaluation",
     "StepOutcome",
+    "StepOutcomeCode",
     "StepRisk",
     "WORKFLOWS",
     "WorkflowSpec",
