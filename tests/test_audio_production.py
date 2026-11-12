@@ -349,3 +349,80 @@ def test_executor_stops_after_first_unrequested_capability(
         "disallowed_capability",
     ]
     assert calls == ["test.allowed"]
+
+def test_empty_capability_request_remains_draft_and_cannot_plan(tmp_path: Path) -> None:
+    source = _tone(tmp_path / "empty-scope-plan.wav")
+    operation = _operation(source, ())
+    assert operation.state == "draft"
+    registry = default_registry()
+    with pytest.raises(ValueError, match="requested_capabilities must be nonempty"):
+        DeterministicPlanner().plan(operation, registry)
+
+    class UnexpectedAIRuntime:
+        def execute(self, request):
+            raise AssertionError("draft-only empty capability request must not invoke AI Runtime")
+
+    with pytest.raises(ValueError, match="requested_capabilities must be nonempty"):
+        AIRuntimePlanner(UnexpectedAIRuntime()).plan(operation, registry)
+
+
+def test_empty_capability_draft_direct_plan_never_invokes_provider_or_approval(
+    tmp_path: Path,
+) -> None:
+    provider_calls: list[str] = []
+    approval_calls: list[str] = []
+
+    class ProbeProvider:
+        def capabilities(self):
+            return (
+                AudioCapability(
+                    capability_id="test.draft.probe",
+                    category=CapabilityCategory.PROBE,
+                    provider="test-only",
+                ),
+            )
+
+        def execute(self, capability_id, *, source_uri=None, parameters=None):
+            provider_calls.append(capability_id)
+            raise AssertionError("draft-only operation must not reach provider")
+
+    registry = CapabilityRegistry()
+    registry.register(ProbeProvider())
+    operation = _operation(_tone(tmp_path / "empty-scope-executor.wav"), ())
+    plan = ActionPlan(
+        plan_id="plan.empty-scope",
+        operation_id=operation.operation_id,
+        planner="untrusted",
+        steps=(
+            ActionStep(
+                step_id="unrequested",
+                capability_id="test.draft.probe",
+                source_artifact_id="source",
+            ),
+        ),
+    )
+
+    def grant(step):
+        approval_calls.append(step.step_id)
+        return True
+
+    record = CapabilityExecutor(registry).execute(operation, plan, approve=grant)
+    assert record.status == "blocked"
+    assert len(record.outcomes) == 1
+    assert record.outcomes[0].status == "disallowed_capability"
+    assert "draft-only" in (record.outcomes[0].error or "")
+    assert provider_calls == []
+    assert approval_calls == []
+
+
+def test_empty_capability_draft_empty_plan_cannot_succeed(tmp_path: Path) -> None:
+    operation = _operation(_tone(tmp_path / "empty-steps.wav"), ())
+    plan = ActionPlan(
+        plan_id="plan.empty-steps",
+        operation_id=operation.operation_id,
+        planner="untrusted",
+        steps=(),
+    )
+    record = CapabilityExecutor(default_registry()).execute(operation, plan)
+    assert record.status == "blocked"
+    assert record.outcomes == ()
