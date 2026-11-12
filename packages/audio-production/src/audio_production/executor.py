@@ -1,17 +1,22 @@
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 
-from audio_kernel.capabilities import CapabilityCategory, CapabilityRegistry
+from audio_kernel.capabilities import Availability, CapabilityCategory, CapabilityRegistry
 
 from .contracts import ActionPlan, AudioOperation, ExecutionRecord, StepOutcome, StepRisk
+from .host_grants import HostAuthorizationPort, SignedHostGrant
 
 Approval = Callable[[object], bool]
 
 
 class CapabilityExecutor:
-    def __init__(self, registry: CapabilityRegistry) -> None:
+    def __init__(
+        self, registry: CapabilityRegistry, *,
+        host_authorization: HostAuthorizationPort | None = None,
+    ) -> None:
         self.registry = registry
+        self.host_authorization = host_authorization
 
     def execute(
         self,
@@ -19,6 +24,7 @@ class CapabilityExecutor:
         plan: ActionPlan,
         *,
         approve: Approval | None = None,
+        grants: Mapping[str, SignedHostGrant] | None = None,
     ) -> ExecutionRecord:
         if plan.operation_id != operation.operation_id:
             raise ValueError("plan does not belong to operation")
@@ -32,7 +38,7 @@ class CapabilityExecutor:
                     StepOutcome(
                         step.step_id,
                         step.capability_id,
-                        "disallowed_capability",
+                        "NO_CAPABILITY_SCOPE",
                         error="empty requested_capabilities is draft-only",
                     )
                     for step in plan.steps
@@ -57,24 +63,9 @@ class CapabilityExecutor:
                     operation.operation_id, plan.plan_id, tuple(outcomes), "blocked"
                 )
             capability = self.registry.describe(step.capability_id)
-            # A planner-authored LOW risk / false flag cannot override the
-            # workflow's human-approval default for audio transforms. Transform
-            # providers commonly preserve the original file and therefore set
-            # destructive=False; that flag alone is not an approval policy.
-            must_approve = (
-                step.requires_approval
-                or step.risk == StepRisk.HIGH
-                or capability.destructive
-                or capability.category == CapabilityCategory.TRANSFORM
-            )
-            if must_approve and not (approve and approve(step)):
+            if capability.availability != Availability.AVAILABLE:
                 outcomes.append(
-                    StepOutcome(
-                        step.step_id,
-                        step.capability_id,
-                        "approval_required",
-                        error="human approval is required",
-                    )
+                    StepOutcome(step.step_id, step.capability_id, "capability_unavailable")
                 )
                 return ExecutionRecord(
                     operation.operation_id, plan.plan_id, tuple(outcomes), "blocked"
@@ -82,6 +73,51 @@ class CapabilityExecutor:
             source = artifact_map.get(step.source_artifact_id)
             if source is None:
                 raise ValueError(f"missing source artifact: {step.source_artifact_id}")
+            # Registry availability is NOT an authorization. Every step,
+            # including LOW/PROBE, requires a Host-issued bound one-use grant.
+            # HIGH/destructive/TRANSFORM additionally requires Host-authenticated
+            # human consent, even for an AI-forged LOW/false ActionStep.
+            must_approve = (
+                step.requires_approval
+                or step.risk == StepRisk.HIGH
+                or capability.destructive
+                or capability.category == CapabilityCategory.TRANSFORM
+            )
+            grant = grants.get(step.step_id) if grants is not None else None
+            if self.host_authorization is None or grant is None:
+                outcomes.append(
+                    StepOutcome(
+                        step.step_id, step.capability_id,
+                        "approval_required" if must_approve else "HOST_GRANT_REQUIRED",
+                        error="trusted Host grant is required before provider dispatch",
+                    )
+                )
+                return ExecutionRecord(
+                    operation.operation_id, plan.plan_id, tuple(outcomes), "blocked"
+                )
+            # A caller callback can veto a Host-approved action, but a True
+            # return cannot mint or substitute for the Host's signed grant.
+            if must_approve and approve is not None and not approve(step):
+                outcomes.append(
+                    StepOutcome(step.step_id, step.capability_id, "approval_required")
+                )
+                return ExecutionRecord(
+                    operation.operation_id, plan.plan_id, tuple(outcomes), "blocked"
+                )
+            decision = self.host_authorization.authorize_and_consume(
+                grant, operation, plan, step, source,
+                human_approval_required=must_approve,
+            )
+            if not decision.allowed:
+                outcomes.append(
+                    StepOutcome(
+                        step.step_id, step.capability_id, decision.code,
+                        error="trusted Host denied the effect",
+                    )
+                )
+                return ExecutionRecord(
+                    operation.operation_id, plan.plan_id, tuple(outcomes), "blocked"
+                )
             try:
                 result = self.registry.execute(
                     step.capability_id,
@@ -107,6 +143,7 @@ class CapabilityExecutor:
                     "succeeded",
                     payload=result.payload,
                     artifact_uris=result.artifact_uris,
+                    host_receipt_id=decision.receipt_id,
                 )
             )
         return ExecutionRecord(operation.operation_id, plan.plan_id, tuple(outcomes), "succeeded")
