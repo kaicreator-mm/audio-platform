@@ -14,9 +14,9 @@ from audio_kernel.capabilities import (
     CapabilityRegistry,
 )
 from audio_production import (
-    AIRuntimePlanner,
     ActionPlan,
     ActionStep,
+    AIRuntimePlanner,
     AudioArtifactRef,
     AudioOperation,
     CapabilityExecutor,
@@ -126,12 +126,14 @@ def test_ai_runtime_high_risk_cannot_downgrade_explicit_approval(tmp_path: Path)
     fake = FakeAIExecution(
         responses={
             "audio.production.plan": {
-                "steps": [{
-                    "capability_id": "media.probe",
-                    "source_artifact_id": "source",
-                    "risk": "high",
-                    "requires_approval": False,
-                }]
+                "steps": [
+                    {
+                        "capability_id": "media.probe",
+                        "source_artifact_id": "source",
+                        "risk": "high",
+                        "requires_approval": False,
+                    }
+                ]
             }
         }
     )
@@ -148,12 +150,18 @@ def test_ai_runtime_rejects_non_boolean_approval_flag(tmp_path: Path) -> None:
     source = _tone(tmp_path / "flag.wav")
     operation = _operation(source, ("media.probe",))
     fake = FakeAIExecution(
-        responses={"audio.production.plan": {"steps": [{
-            "capability_id": "media.probe",
-            "source_artifact_id": "source",
-            "risk": "high",
-            "requires_approval": "false",
-        }]}}
+        responses={
+            "audio.production.plan": {
+                "steps": [
+                    {
+                        "capability_id": "media.probe",
+                        "source_artifact_id": "source",
+                        "risk": "high",
+                        "requires_approval": "false",
+                    }
+                ]
+            }
+        }
     )
     with pytest.raises(ValueError, match="requires_approval must be a boolean"):
         AIRuntimePlanner(fake).plan(operation, default_registry())
@@ -163,12 +171,17 @@ def test_executor_rechecks_high_risk_even_for_forged_unapproved_step(tmp_path: P
     source = _tone(tmp_path / "forged.wav")
     operation = _operation(source, ("media.probe",))
     step = ActionStep(
-        step_id="unsafe", capability_id="media.probe", source_artifact_id="source",
-        risk=StepRisk.HIGH, requires_approval=False,
+        step_id="unsafe",
+        capability_id="media.probe",
+        source_artifact_id="source",
+        risk=StepRisk.HIGH,
+        requires_approval=False,
     )
     plan = ActionPlan(
-        plan_id="plan.forged", operation_id=operation.operation_id,
-        planner="untrusted", steps=(step,),
+        plan_id="plan.forged",
+        operation_id=operation.operation_id,
+        planner="untrusted",
+        steps=(step,),
     )
     record = CapabilityExecutor(default_registry()).execute(operation, plan)
     assert record.status == "blocked"
@@ -178,10 +191,14 @@ def test_executor_rechecks_high_risk_even_for_forged_unapproved_step(tmp_path: P
 def test_executor_registry_destructive_capability_requires_host_approval(tmp_path: Path) -> None:
     class DestructiveProvider:
         def capabilities(self):
-            return (AudioCapability(
-                capability_id="test.destructive", category=CapabilityCategory.TRANSFORM,
-                provider="test-only", destructive=True,
-            ),)
+            return (
+                AudioCapability(
+                    capability_id="test.destructive",
+                    category=CapabilityCategory.TRANSFORM,
+                    provider="test-only",
+                    destructive=True,
+                ),
+            )
 
         def execute(self, capability_id, *, source_uri=None, parameters=None):
             raise AssertionError("destructive provider must not be invoked without approval")
@@ -190,12 +207,17 @@ def test_executor_registry_destructive_capability_requires_host_approval(tmp_pat
     registry.register(DestructiveProvider())
     operation = _operation(_tone(tmp_path / "destructive.wav"), ("test.destructive",))
     step = ActionStep(
-        step_id="destructive", capability_id="test.destructive",
-        source_artifact_id="source", risk=StepRisk.LOW, requires_approval=False,
+        step_id="destructive",
+        capability_id="test.destructive",
+        source_artifact_id="source",
+        risk=StepRisk.LOW,
+        requires_approval=False,
     )
     plan = ActionPlan(
-        plan_id="plan.destructive", operation_id=operation.operation_id,
-        steps=(step,), planner="untrusted",
+        plan_id="plan.destructive",
+        operation_id=operation.operation_id,
+        steps=(step,),
+        planner="untrusted",
     )
     record = CapabilityExecutor(registry).execute(operation, plan)
     assert record.status == "blocked"
@@ -209,12 +231,14 @@ def test_executor_transform_requires_host_approval_even_when_not_destructive(
 
     class NonDestructiveTransformProvider:
         def capabilities(self):
-            return (AudioCapability(
-                capability_id="test.transform.copy",
-                category=CapabilityCategory.TRANSFORM,
-                provider="test-only",
-                destructive=False,
-            ),)
+            return (
+                AudioCapability(
+                    capability_id="test.transform.copy",
+                    category=CapabilityCategory.TRANSFORM,
+                    provider="test-only",
+                    destructive=False,
+                ),
+            )
 
         def execute(self, capability_id, *, source_uri=None, parameters=None):
             calls.append(capability_id)
@@ -231,13 +255,15 @@ def test_executor_transform_requires_host_approval_even_when_not_destructive(
         plan_id="plan.unapproved-transform",
         operation_id=operation.operation_id,
         planner="untrusted",
-        steps=(ActionStep(
-            step_id="transform",
-            capability_id="test.transform.copy",
-            source_artifact_id="source",
-            risk=StepRisk.LOW,
-            requires_approval=False,
-        ),),
+        steps=(
+            ActionStep(
+                step_id="transform",
+                capability_id="test.transform.copy",
+                source_artifact_id="source",
+                risk=StepRisk.LOW,
+                requires_approval=False,
+            ),
+        ),
     )
     blocked = CapabilityExecutor(registry).execute(operation, plan)
     assert blocked.status == "blocked"
@@ -349,6 +375,7 @@ def test_executor_stops_after_first_unrequested_capability(
         "disallowed_capability",
     ]
     assert calls == ["test.allowed"]
+
 
 def test_empty_capability_request_remains_draft_and_cannot_plan(tmp_path: Path) -> None:
     source = _tone(tmp_path / "empty-scope-plan.wav")
