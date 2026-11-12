@@ -36,9 +36,12 @@ class CapabilityExecutor:
             raise ValueError(
                 "approve callback and host_grants are mutually exclusive; pass host_grants only"
             )
-        clock = now if now is not None else _utc_now()
-        if clock.tzinfo is None:
-            raise ValueError("now must be timezone-aware UTC")
+        # An injected ``now`` is an explicit deterministic override (tests).
+        # Without it each step re-reads the real clock, so a grant that
+        # expires while an earlier provider call is still running cannot
+        # authorize a later step of the same plan.
+        if now is not None and now.tzinfo is None:
+            raise ValueError("now must be timezone-aware")
         # SC05 Owner policy: an empty capability tuple is a draft/no-effect
         # request, not permission to execute any registered capability.
         if not operation.requested_capabilities:
@@ -74,6 +77,12 @@ class CapabilityExecutor:
                     operation.operation_id, plan.plan_id, tuple(outcomes), "blocked"
                 )
             capability = self.registry.describe(step.capability_id)
+            # Resolve the step's source artifact before any approval is
+            # consumed: a malformed plan must fail fast instead of burning a
+            # real Host grant on a step that can never run.
+            source = artifact_map.get(step.source_artifact_id)
+            if source is None:
+                raise ValueError(f"missing source artifact: {step.source_artifact_id}")
             # A planner-authored LOW risk / false flag cannot override the
             # workflow's human-approval default for audio transforms. Transform
             # providers commonly preserve the original file and therefore set
@@ -84,6 +93,7 @@ class CapabilityExecutor:
                 or capability.destructive
                 or capability.category == CapabilityCategory.TRANSFORM
             )
+            step_now = now if now is not None else _utc_now()
             grant_provenance: dict[str, str] | None = None
             if must_approve:
                 if host_grants is not None:
@@ -98,14 +108,21 @@ class CapabilityExecutor:
                         and (grant.step_id is None or grant.step_id == step.step_id)
                         and grant.consumed_at is None
                     ]
-                    live = [grant for grant in matching if not grant.is_expired(now=clock)]
+                    live = [
+                        grant
+                        for grant in matching
+                        if not grant.is_expired(now=step_now)
+                        and (grant.issued_at is None or step_now >= grant.issued_at)
+                    ]
                     if live:
                         grant = live[0]
-                        grant.consume(now=clock)
+                        grant.consume(now=step_now)
                         grant_provenance = grant.provenance()
                     else:
                         if matching:
-                            reason = f"host grant for {step.capability_id} expired"
+                            reason = (
+                                f"host grant for {step.capability_id} expired or is not yet valid"
+                            )
                         elif any(
                             grant.operation_id == operation.operation_id
                             and grant.capability_id == step.capability_id
@@ -148,9 +165,6 @@ class CapabilityExecutor:
                     return ExecutionRecord(
                         operation.operation_id, plan.plan_id, tuple(outcomes), "blocked"
                     )
-            source = artifact_map.get(step.source_artifact_id)
-            if source is None:
-                raise ValueError(f"missing source artifact: {step.source_artifact_id}")
             try:
                 result = self.registry.execute(
                     step.capability_id,
@@ -158,11 +172,17 @@ class CapabilityExecutor:
                     parameters=step.parameters,
                 )
             except Exception as exc:
+                # The grant was spent on this attempt, so the failure record
+                # must still carry its provenance for audit.
+                failed_payload: dict[str, object] = {}
+                if grant_provenance is not None:
+                    failed_payload["host_grant"] = grant_provenance
                 outcomes.append(
                     StepOutcome(
                         step.step_id,
                         step.capability_id,
                         "failed",
+                        payload=failed_payload,
                         error=f"{type(exc).__name__}: {exc}",
                     )
                 )

@@ -145,17 +145,22 @@ class HostGrant:
     What the platform enforces deterministically is the token's structure:
 
     - identity provenance: ``grant_id`` and ``host_id`` are recorded on the
-      StepOutcome payload of every step the grant authorized;
+      StepOutcome payload of each step whose execution the grant authorized,
+      including provider-failure outcomes;
     - scope: the grant names exactly one ``operation_id`` and
-      ``capability_id`` and, when ``step_id`` is set, only that step;
-    - expiry: ``expires_at`` must be timezone-aware UTC and a grant past its
-      expiry authorizes nothing;
+      ``capability_id`` and, when ``step_id`` is set, only that step; when
+      ``issued_at`` is set, the grant is invalid before that moment;
+    - validity window: ``expires_at`` and ``issued_at`` must be timezone-aware
+      datetimes (compared as absolute time; UTC recommended) and a grant
+      outside its window authorizes nothing;
     - replay: a grant is consumed on first use and can never authorize a
       second execution.
 
     This dataclass is deliberately not frozen: consumption is state the
     token itself owns, so a shared grant cannot be double-spent by passing
-    it to two executors.
+    it to two executors. That guarantee is in-process only — code holding
+    the token can reset ``consumed_at``; durable replay/revocation state
+    belongs to the real Host boundary and is out of scope here.
     """
 
     grant_id: str
@@ -173,21 +178,21 @@ class HostGrant:
         if not self.capability_id:
             raise ValueError("capability_id is required")
         if self.expires_at.tzinfo is None:
-            raise ValueError("expires_at must be timezone-aware UTC")
+            raise ValueError("expires_at must be timezone-aware")
         if self.issued_at is not None and self.issued_at.tzinfo is None:
-            raise ValueError("issued_at must be timezone-aware UTC")
+            raise ValueError("issued_at must be timezone-aware")
         if self.issued_at is not None and self.expires_at <= self.issued_at:
             raise ValueError("expires_at must be after issued_at")
 
     def is_expired(self, *, now: datetime) -> bool:
         if now.tzinfo is None:
-            raise ValueError("now must be timezone-aware UTC")
+            raise ValueError("now must be timezone-aware")
         return now >= self.expires_at
 
     def consume(self, *, now: datetime) -> None:
         """Spend the grant; a second call is a replay and is rejected."""
         if now.tzinfo is None:
-            raise ValueError("now must be timezone-aware UTC")
+            raise ValueError("now must be timezone-aware")
         if self.consumed_at is not None:
             raise ValueError(f"host grant {self.grant_id} was already consumed")
         self.consumed_at = now
@@ -197,8 +202,10 @@ class HostGrant:
         return {
             "grant_id": self.grant_id,
             "host_id": self.host_id,
+            "operation_id": self.operation_id,
             "capability_id": self.capability_id,
             "expires_at": self.expires_at.isoformat(),
+            "consumed_at": self.consumed_at.isoformat() if self.consumed_at else "",
         }
 
 

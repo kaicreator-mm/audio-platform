@@ -533,6 +533,8 @@ def test_host_grant_authorizes_transform_and_records_identity_provenance(
     provenance = record.outcomes[0].payload["host_grant"]
     assert provenance["grant_id"] == "grant.001"
     assert provenance["host_id"] == "host.owner"
+    assert provenance["operation_id"] == operation.operation_id
+    assert provenance["consumed_at"] != ""
     assert grant.consumed_at is not None
 
 
@@ -595,6 +597,39 @@ def test_expired_host_grant_is_fail_closed(tmp_path: Path) -> None:
     assert record.status == "blocked"
     assert record.outcomes[0].status == "approval_required"
     assert "expired" in (record.outcomes[0].error or "")
+    assert calls == []
+
+
+def test_future_issued_host_grant_is_not_yet_valid(tmp_path: Path) -> None:
+    calls: list[str] = []
+    registry = _transform_registry(calls)
+    operation = _operation(_tone(tmp_path / "not-yet-valid.wav"), ("test.transform.copy",))
+    now = datetime.now(UTC)
+    grant = _grant(issued_at=now + timedelta(minutes=1), expires_at=now + timedelta(minutes=5))
+    record = CapabilityExecutor(registry).execute(
+        operation,
+        _transform_plan(operation),
+        host_grants=(grant,),
+        now=now,
+    )
+    assert record.status == "blocked"
+    assert record.outcomes[0].status == "approval_required"
+    assert "not yet valid" in (record.outcomes[0].error or "")
+    assert calls == []
+    assert grant.consumed_at is None
+
+
+def test_empty_host_grants_sequence_is_fail_closed(tmp_path: Path) -> None:
+    calls: list[str] = []
+    registry = _transform_registry(calls)
+    operation = _operation(_tone(tmp_path / "no-grants.wav"), ("test.transform.copy",))
+    record = CapabilityExecutor(registry).execute(
+        operation,
+        _transform_plan(operation),
+        host_grants=(),
+    )
+    assert record.status == "blocked"
+    assert record.outcomes[0].status == "approval_required"
     assert calls == []
 
 
