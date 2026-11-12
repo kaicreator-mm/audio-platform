@@ -118,9 +118,9 @@ def test_signed_local_host_grant_binds_bytes_and_consumes_once_durably(tmp_path)
 @pytest.mark.parametrize("mutation,expected", [
     ("bad_mac", "HOST_GRANT_INVALID"),
     ("wrong_principal", "HOST_GRANT_PRINCIPAL_MISMATCH"),
-    ("other_operation", "HOST_GRANT_SCOPE_MISMATCH"),
-    ("other_artifact", "HOST_GRANT_SCOPE_MISMATCH"),
-    ("other_harness", "HOST_GRANT_SCOPE_MISMATCH"),
+    ("other_operation", "HOST_GRANT_INVALID"),
+    ("other_artifact", "HOST_GRANT_INVALID"),
+    ("other_harness", "HOST_GRANT_INVALID"),
 ])
 def test_signed_binding_rejects_counterfeit_or_context_mismatch(tmp_path, mutation, expected):
     registry, operation, plan, step, calls, _ = _scene(tmp_path)
