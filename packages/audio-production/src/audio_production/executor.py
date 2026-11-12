@@ -1,12 +1,17 @@
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
+from datetime import UTC, datetime
 
 from audio_kernel.capabilities import CapabilityCategory, CapabilityRegistry
 
-from .contracts import ActionPlan, AudioOperation, ExecutionRecord, StepOutcome, StepRisk
+from .contracts import ActionPlan, AudioOperation, ExecutionRecord, HostGrant, StepOutcome, StepRisk
 
 Approval = Callable[[object], bool]
+
+
+def _utc_now() -> datetime:
+    return datetime.now(UTC)
 
 
 class CapabilityExecutor:
@@ -19,9 +24,21 @@ class CapabilityExecutor:
         plan: ActionPlan,
         *,
         approve: Approval | None = None,
+        host_grants: Sequence[HostGrant] | None = None,
+        now: datetime | None = None,
     ) -> ExecutionRecord:
         if plan.operation_id != operation.operation_id:
             raise ValueError("plan does not belong to operation")
+        # The unauthenticated approve callback (a test double by nature) and
+        # structured Host grants must never both be active: a caller that
+        # holds real grants must not keep a wildcard callback as fallback.
+        if host_grants is not None and approve is not None:
+            raise ValueError(
+                "approve callback and host_grants are mutually exclusive; pass host_grants only"
+            )
+        clock = now if now is not None else _utc_now()
+        if clock.tzinfo is None:
+            raise ValueError("now must be timezone-aware UTC")
         # SC05 Owner policy: an empty capability tuple is a draft/no-effect
         # request, not permission to execute any registered capability.
         if not operation.requested_capabilities:
@@ -67,18 +84,70 @@ class CapabilityExecutor:
                 or capability.destructive
                 or capability.category == CapabilityCategory.TRANSFORM
             )
-            if must_approve and not (approve and approve(step)):
-                outcomes.append(
-                    StepOutcome(
-                        step.step_id,
-                        step.capability_id,
-                        "approval_required",
-                        error="human approval is required",
+            grant_provenance: dict[str, str] | None = None
+            if must_approve:
+                if host_grants is not None:
+                    # Structured grants are the trusted path. Every rejection
+                    # reason is fail-closed and names why the token was not
+                    # spent, so a forged or stale grant can never widen scope.
+                    matching = [
+                        grant
+                        for grant in host_grants
+                        if grant.operation_id == operation.operation_id
+                        and grant.capability_id == step.capability_id
+                        and (grant.step_id is None or grant.step_id == step.step_id)
+                        and grant.consumed_at is None
+                    ]
+                    live = [grant for grant in matching if not grant.is_expired(now=clock)]
+                    if live:
+                        grant = live[0]
+                        grant.consume(now=clock)
+                        grant_provenance = grant.provenance()
+                    else:
+                        if matching:
+                            reason = f"host grant for {step.capability_id} expired"
+                        elif any(
+                            grant.operation_id == operation.operation_id
+                            and grant.capability_id == step.capability_id
+                            and (grant.step_id is None or grant.step_id == step.step_id)
+                            and grant.consumed_at is not None
+                            for grant in host_grants
+                        ):
+                            reason = f"host grant for {step.capability_id} was already consumed"
+                        elif any(
+                            grant.operation_id == operation.operation_id
+                            and grant.consumed_at is None
+                            for grant in host_grants
+                        ):
+                            reason = (
+                                f"no host grant covers capability {step.capability_id}"
+                                " in this operation"
+                            )
+                        else:
+                            reason = f"no unconsumed host grant covers step {step.step_id}"
+                        outcomes.append(
+                            StepOutcome(
+                                step.step_id,
+                                step.capability_id,
+                                "approval_required",
+                                error=reason,
+                            )
+                        )
+                        return ExecutionRecord(
+                            operation.operation_id, plan.plan_id, tuple(outcomes), "blocked"
+                        )
+                elif not (approve and approve(step)):
+                    outcomes.append(
+                        StepOutcome(
+                            step.step_id,
+                            step.capability_id,
+                            "approval_required",
+                            error="human approval is required",
+                        )
                     )
-                )
-                return ExecutionRecord(
-                    operation.operation_id, plan.plan_id, tuple(outcomes), "blocked"
-                )
+                    return ExecutionRecord(
+                        operation.operation_id, plan.plan_id, tuple(outcomes), "blocked"
+                    )
             source = artifact_map.get(step.source_artifact_id)
             if source is None:
                 raise ValueError(f"missing source artifact: {step.source_artifact_id}")
@@ -100,12 +169,15 @@ class CapabilityExecutor:
                 return ExecutionRecord(
                     operation.operation_id, plan.plan_id, tuple(outcomes), "failed"
                 )
+            payload: dict[str, object] = dict(result.payload)
+            if grant_provenance is not None:
+                payload["host_grant"] = grant_provenance
             outcomes.append(
                 StepOutcome(
                     step.step_id,
                     step.capability_id,
                     "succeeded",
-                    payload=result.payload,
+                    payload=payload,
                     artifact_uris=result.artifact_uris,
                 )
             )

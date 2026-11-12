@@ -3,7 +3,9 @@ from __future__ import annotations
 import math
 import struct
 import wave
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Any
 
 import pytest
 from adapters.ai_runtime import FakeAIExecution
@@ -22,6 +24,7 @@ from audio_production import (
     CapabilityExecutor,
     ContextSnapshot,
     DeterministicPlanner,
+    HostGrant,
     StepRisk,
     decision_packet,
 )
@@ -453,3 +456,203 @@ def test_empty_capability_draft_empty_plan_cannot_succeed(tmp_path: Path) -> Non
     record = CapabilityExecutor(default_registry()).execute(operation, plan)
     assert record.status == "blocked"
     assert record.outcomes == ()
+
+
+def _transform_registry(calls: list[str]) -> CapabilityRegistry:
+    class TransformProvider:
+        def capabilities(self):
+            return (
+                AudioCapability(
+                    capability_id="test.transform.copy",
+                    category=CapabilityCategory.TRANSFORM,
+                    provider="test-only",
+                    destructive=False,
+                ),
+            )
+
+        def execute(self, capability_id, *, source_uri=None, parameters=None):
+            calls.append(capability_id)
+            from audio_kernel.capabilities import CapabilityResult
+
+            return CapabilityResult(capability_id, payload={"status": "ok"})
+
+    registry = CapabilityRegistry()
+    registry.register(TransformProvider())
+    return registry
+
+
+def _transform_plan(operation: AudioOperation, *, plan_id: str = "plan.host-grant") -> ActionPlan:
+    return ActionPlan(
+        plan_id=plan_id,
+        operation_id=operation.operation_id,
+        planner="untrusted",
+        steps=(
+            ActionStep(
+                step_id="transform",
+                capability_id="test.transform.copy",
+                source_artifact_id="source",
+                risk=StepRisk.LOW,
+                requires_approval=False,
+            ),
+        ),
+    )
+
+
+def _grant(**overrides: Any) -> HostGrant:
+    now = datetime.now(UTC)
+    values: dict[str, Any] = {
+        "grant_id": "grant.001",
+        "host_id": "host.owner",
+        "operation_id": "op.test.1",
+        "capability_id": "test.transform.copy",
+        "issued_at": now - timedelta(seconds=1),
+        "expires_at": now + timedelta(minutes=5),
+    }
+    values.update(overrides)
+    return HostGrant(**values)
+
+
+def test_host_grant_authorizes_transform_and_records_identity_provenance(
+    tmp_path: Path,
+) -> None:
+    calls: list[str] = []
+    registry = _transform_registry(calls)
+    operation = _operation(_tone(tmp_path / "granted.wav"), ("test.transform.copy",))
+    now = datetime.now(UTC)
+    grant = _grant(
+        operation_id=operation.operation_id, issued_at=now, expires_at=now + timedelta(minutes=5)
+    )
+    record = CapabilityExecutor(registry).execute(
+        operation,
+        _transform_plan(operation),
+        host_grants=(grant,),
+        now=now,
+    )
+    assert record.status == "succeeded"
+    assert calls == ["test.transform.copy"]
+    provenance = record.outcomes[0].payload["host_grant"]
+    assert provenance["grant_id"] == "grant.001"
+    assert provenance["host_id"] == "host.owner"
+    assert grant.consumed_at is not None
+
+
+def test_host_grant_for_other_capability_cannot_authorize(tmp_path: Path) -> None:
+    calls: list[str] = []
+    registry = _transform_registry(calls)
+    operation = _operation(_tone(tmp_path / "scope.wav"), ("test.transform.copy",))
+    record = CapabilityExecutor(registry).execute(
+        operation,
+        _transform_plan(operation),
+        host_grants=(_grant(capability_id="test.other.capability"),),
+    )
+    assert record.status == "blocked"
+    assert record.outcomes[0].status == "approval_required"
+    assert "no host grant covers capability test.transform.copy" in (record.outcomes[0].error or "")
+    assert calls == []
+
+
+def test_host_grant_for_other_operation_cannot_authorize(tmp_path: Path) -> None:
+    calls: list[str] = []
+    registry = _transform_registry(calls)
+    operation = _operation(_tone(tmp_path / "operation-scope.wav"), ("test.transform.copy",))
+    record = CapabilityExecutor(registry).execute(
+        operation,
+        _transform_plan(operation),
+        host_grants=(_grant(operation_id="op.other.1"),),
+    )
+    assert record.status == "blocked"
+    assert record.outcomes[0].status == "approval_required"
+    assert "no unconsumed host grant" in (record.outcomes[0].error or "")
+    assert calls == []
+
+
+def test_host_grant_bound_to_other_step_cannot_authorize(tmp_path: Path) -> None:
+    calls: list[str] = []
+    registry = _transform_registry(calls)
+    operation = _operation(_tone(tmp_path / "step-scope.wav"), ("test.transform.copy",))
+    record = CapabilityExecutor(registry).execute(
+        operation,
+        _transform_plan(operation),
+        host_grants=(_grant(step_id="step.other"),),
+    )
+    assert record.status == "blocked"
+    assert record.outcomes[0].status == "approval_required"
+    assert calls == []
+
+
+def test_expired_host_grant_is_fail_closed(tmp_path: Path) -> None:
+    calls: list[str] = []
+    registry = _transform_registry(calls)
+    operation = _operation(_tone(tmp_path / "expired.wav"), ("test.transform.copy",))
+    now = datetime.now(UTC)
+    grant = _grant(issued_at=now - timedelta(minutes=2), expires_at=now - timedelta(seconds=1))
+    record = CapabilityExecutor(registry).execute(
+        operation,
+        _transform_plan(operation),
+        host_grants=(grant,),
+        now=now,
+    )
+    assert record.status == "blocked"
+    assert record.outcomes[0].status == "approval_required"
+    assert "expired" in (record.outcomes[0].error or "")
+    assert calls == []
+
+
+def test_host_grant_cannot_be_replayed_across_steps_or_executions(tmp_path: Path) -> None:
+    calls: list[str] = []
+    registry = _transform_registry(calls)
+    operation = _operation(_tone(tmp_path / "replay.wav"), ("test.transform.copy",))
+    first = ActionPlan(
+        plan_id="plan.replay.first",
+        operation_id=operation.operation_id,
+        planner="untrusted",
+        steps=(
+            ActionStep(
+                step_id="transform-a",
+                capability_id="test.transform.copy",
+                source_artifact_id="source",
+            ),
+            ActionStep(
+                step_id="transform-b",
+                capability_id="test.transform.copy",
+                source_artifact_id="source",
+            ),
+        ),
+    )
+    grant = _grant()
+    record = CapabilityExecutor(registry).execute(operation, first, host_grants=(grant,))
+    assert record.status == "blocked"
+    assert [outcome.status for outcome in record.outcomes] == ["succeeded", "approval_required"]
+    assert "already consumed" in (record.outcomes[1].error or "")
+    assert calls == ["test.transform.copy"]
+    second = CapabilityExecutor(registry).execute(
+        operation, _transform_plan(operation), host_grants=(grant,)
+    )
+    assert second.status == "blocked"
+    assert second.outcomes[0].status == "approval_required"
+    assert calls == ["test.transform.copy"]
+
+
+def test_naive_host_grant_expiry_is_rejected() -> None:
+    with pytest.raises(ValueError, match="timezone-aware"):
+        HostGrant(
+            grant_id="grant.naive",
+            host_id="host.owner",
+            operation_id="op.test.1",
+            capability_id="test.transform.copy",
+            expires_at=datetime(2026, 1, 1),
+        )
+
+
+def test_host_grants_and_approve_callback_are_mutually_exclusive(tmp_path: Path) -> None:
+    calls: list[str] = []
+    registry = _transform_registry(calls)
+    operation = _operation(_tone(tmp_path / "exclusive.wav"), ("test.transform.copy",))
+    with pytest.raises(ValueError, match="mutually exclusive"):
+        CapabilityExecutor(registry).execute(
+            operation,
+            _transform_plan(operation),
+            approve=lambda step: True,
+            host_grants=(_grant(),),
+        )
+    assert calls == []
