@@ -4,7 +4,7 @@ from collections.abc import Callable, Mapping
 
 from audio_kernel.capabilities import Availability, CapabilityCategory, CapabilityRegistry
 
-from .contracts import ActionPlan, AudioOperation, ExecutionRecord, StepOutcome, StepRisk
+from .contracts import ActionPlan, AudioOperation, ExecutionRecord, StepOutcome, StepOutcomeCode, StepRisk
 from .host_grants import HostAuthorizationPort, SignedHostGrant
 
 Approval = Callable[[object], bool]
@@ -38,7 +38,7 @@ class CapabilityExecutor:
                     StepOutcome(
                         step.step_id,
                         step.capability_id,
-                        "NO_CAPABILITY_SCOPE",
+                        StepOutcomeCode.NO_CAPABILITY_SCOPE,
                         error="empty requested_capabilities is draft-only",
                     )
                     for step in plan.steps
@@ -58,7 +58,7 @@ class CapabilityExecutor:
                     StepOutcome(
                         step.step_id,
                         step.capability_id,
-                        "disallowed_capability",
+                        StepOutcomeCode.DISALLOWED_CAPABILITY,
                         error="capability was not requested for this operation",
                     )
                 )
@@ -68,7 +68,7 @@ class CapabilityExecutor:
             capability = self.registry.describe(step.capability_id)
             if capability.availability != Availability.AVAILABLE:
                 outcomes.append(
-                    StepOutcome(step.step_id, step.capability_id, "capability_unavailable")
+                    StepOutcome(step.step_id, step.capability_id, StepOutcomeCode.CAPABILITY_UNAVAILABLE)
                 )
                 return ExecutionRecord(
                     operation.operation_id, plan.plan_id, tuple(outcomes), "blocked"
@@ -91,7 +91,7 @@ class CapabilityExecutor:
                 outcomes.append(
                     StepOutcome(
                         step.step_id, step.capability_id,
-                        "approval_required" if must_approve else "HOST_GRANT_REQUIRED",
+                        StepOutcomeCode.APPROVAL_REQUIRED if must_approve else StepOutcomeCode.HOST_GRANT_REQUIRED,
                         error="trusted Host grant is required before provider dispatch",
                     )
                 )
@@ -102,7 +102,7 @@ class CapabilityExecutor:
             # return cannot mint or substitute for the Host's signed grant.
             if must_approve and approve is not None and not approve(step):
                 outcomes.append(
-                    StepOutcome(step.step_id, step.capability_id, "approval_required")
+                    StepOutcome(step.step_id, step.capability_id, StepOutcomeCode.APPROVAL_REQUIRED)
                 )
                 return ExecutionRecord(
                     operation.operation_id, plan.plan_id, tuple(outcomes), "blocked"
@@ -114,7 +114,10 @@ class CapabilityExecutor:
             if not decision.allowed:
                 outcomes.append(
                     StepOutcome(
-                        step.step_id, step.capability_id, decision.code,
+                        step.step_id, step.capability_id,
+                        StepOutcomeCode(decision.code)
+                        if decision.code in StepOutcomeCode._value2member_map_
+                        else StepOutcomeCode.HOST_GRANT_INVALID,
                         error="trusted Host denied the effect",
                     )
                 )
@@ -132,24 +135,24 @@ class CapabilityExecutor:
                     StepOutcome(
                         step.step_id,
                         step.capability_id,
-                        "failed",
+                        StepOutcomeCode.FAILED,
                         error=f"{type(exc).__name__}: {exc}",
                     )
                 )
                 return ExecutionRecord(
-                    operation.operation_id, plan.plan_id, tuple(outcomes), "failed"
+                    operation.operation_id, plan.plan_id, tuple(outcomes), StepOutcomeCode.FAILED
                 )
             outcomes.append(
                 StepOutcome(
                     step.step_id,
                     step.capability_id,
-                    "succeeded",
+                    StepOutcomeCode.SUCCEEDED,
                     payload=result.payload,
                     artifact_uris=result.artifact_uris,
                     host_receipt_id=decision.receipt_id,
                 )
             )
-        return ExecutionRecord(operation.operation_id, plan.plan_id, tuple(outcomes), "succeeded")
+        return ExecutionRecord(operation.operation_id, plan.plan_id, tuple(outcomes), StepOutcomeCode.SUCCEEDED)
 
 
 __all__ = ["CapabilityExecutor"]
