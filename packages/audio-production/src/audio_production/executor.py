@@ -22,18 +22,29 @@ class CapabilityExecutor:
     ) -> ExecutionRecord:
         if plan.operation_id != operation.operation_id:
             raise ValueError("plan does not belong to operation")
+        # SC05 Owner policy: an empty capability tuple is a draft/no-effect
+        # request, not permission to execute any registered capability.
+        if not operation.requested_capabilities:
+            return ExecutionRecord(
+                operation.operation_id,
+                plan.plan_id,
+                tuple(
+                    StepOutcome(
+                        step.step_id,
+                        step.capability_id,
+                        "disallowed_capability",
+                        error="empty requested_capabilities is draft-only",
+                    )
+                    for step in plan.steps
+                ),
+                "blocked",
+            )
         artifact_map = {item.artifact_id: item for item in operation.input_artifacts}
         outcomes: list[StepOutcome] = []
         for step in plan.steps:
-            # An ActionPlan can arrive from a different planner or an untrusted
-            # handoff: the executor must re-check the operation's declared
-            # capability subset before it can invoke any registered provider.
-            # An empty requested_capabilities tuple means no subset restriction,
-            # consistent with the deterministic and AI planners.
-            if (
-                operation.requested_capabilities
-                and step.capability_id not in operation.requested_capabilities
-            ):
+            # Direct/forged plans must respect the nonempty request allow-list,
+            # even when the planner was bypassed.
+            if step.capability_id not in operation.requested_capabilities:
                 outcomes.append(
                     StepOutcome(
                         step.step_id,
