@@ -115,6 +115,8 @@ class HostGrantIssuer:
     ) -> SignedHostGrant:
         if not verified_principal_id:
             raise ValueError("Host must identify a verified principal")
+        if not isinstance(human_approved, bool):
+            raise ValueError("human_approved must be a verified Host boolean")
         if plan.operation_id != operation.operation_id:
             raise ValueError("plan does not belong to operation")
         if step not in plan.steps or artifact.artifact_id != step.source_artifact_id:
@@ -142,7 +144,22 @@ class HostGrantIssuer:
         signature = hmac.new(
             self._key, _digest(claims).encode("ascii"), hashlib.sha256
         ).hexdigest()
-        return SignedHostGrant(**claims, signature=signature)
+        return SignedHostGrant(
+            principal_id=verified_principal_id,
+            operation_id=operation.operation_id,
+            plan_hash=plan_digest(plan),
+            step_id=step.step_id,
+            capability_id=step.capability_id,
+            source_artifact_id=artifact.artifact_id,
+            source_uri=artifact.uri,
+            source_revision=artifact.content_hash or "",
+            harness_revision=operation.harness_snapshot_id,
+            parameters_hash=_digest(dict(step.parameters)),
+            expires_at=expires_at,
+            nonce=value,
+            human_approved=human_approved,
+            signature=signature,
+        )
 
 
 class SqliteHostGrantAdapter:
@@ -191,6 +208,8 @@ class SqliteHostGrantAdapter:
             return HostGrantDecision(False, code)
 
         if not isinstance(grant, SignedHostGrant):
+            return deny("HOST_GRANT_INVALID")
+        if not isinstance(grant.human_approved, bool):
             return deny("HOST_GRANT_INVALID")
         if not grant.principal_id or grant.principal_id != self._principal:
             return deny("HOST_GRANT_PRINCIPAL_MISMATCH")
