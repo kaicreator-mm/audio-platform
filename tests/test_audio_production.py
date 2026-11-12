@@ -4,7 +4,7 @@ import hashlib
 import math
 import struct
 import wave
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -75,7 +75,7 @@ def _host_grants(
         step.step_id: issuer.issue(
             operation, plan, step, source_by_id[step.source_artifact_id],
             verified_principal_id="test-user",
-            expires_at=(datetime.now(timezone.utc) + timedelta(minutes=5)).isoformat(),
+            expires_at=(datetime.now(UTC) + timedelta(minutes=5)).isoformat(),
             human_approved=step.step_id in approved_steps,
         )
         for step in plan.steps
