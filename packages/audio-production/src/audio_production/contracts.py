@@ -128,6 +128,8 @@ class StepOutcome:
     payload: Mapping[str, object] = field(default_factory=dict)
     artifact_uris: tuple[str, ...] = ()
     error: str | None = None
+    # Receipt binds a consumed Host grant; it does not prove Provider output.
+    host_receipt_id: str | None = None
 
     def __post_init__(self) -> None:
         assert_canonical_data(self.payload, "audio_production.step_outcome.payload")
