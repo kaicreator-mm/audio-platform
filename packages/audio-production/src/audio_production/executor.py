@@ -24,7 +24,10 @@ class CapabilityExecutor:
     ) -> None:
         # Reject arbitrary duck-typed authorizers: returning allowed=True is
         # not proof of a Host signature or a durable one-use receipt.
-        if host_authorization is not None and type(host_authorization) is not SqliteHostGrantAdapter:
+        if (
+            host_authorization is not None
+            and type(host_authorization) is not SqliteHostGrantAdapter
+        ):
             raise TypeError("trusted Host grant adapter required")
         self.registry = registry
         self.host_authorization = host_authorization
