@@ -1,0 +1,53 @@
+{
+  "schema": "die/dke9/r58-original-consumer-experience/v1",
+  "experience_id": "DKE9-XP-AUDIO-PLATFORM-R58-01",
+  "project": "audio-platform",
+  "date": "2026-11-13",
+  "source_owner": "#8",
+  "model_owner": "#9",
+  "method_owner": "#24",
+  "bounded_context": "ORIGINAL_CODE_CONSUMER_VS_PROFESSIONAL_FIELD",
+  "goal_and_constraints": "Make one falsifiable source-grounded DKE-only modeling correction without modifying product/code/test/build or implementing runtime",
+  "original_hypothesis": "Top-level dict(value) copying is sufficient to prove every nested ContextSnapshot is immutable and version-valid.",
+  "considered_alternatives": [
+    "Declare deep mutability vulnerability from syntax alone",
+    "Trust top-level copy as full semantic snapshot proof",
+    "Model snapshot identity, canonical validator, nested content/version and harness binding separately pending targeted evidence"
+  ],
+  "selection_rationale": "Third option: recognize actual canonical-data assertions/top-level copies/harness_snapshot_id but leave deep alias and revision semantics unproved until validator and focused mutation evidence.",
+  "source_and_exact_revision": {
+    "repo": "kaicreator-mm/audio-platform",
+    "head": "deb98fcc8db0c117b686904fd46e4bb95151b22e",
+    "actualProducer": {
+      "path": "packages/audio-production/src/audio_production/contracts.py",
+      "gitBlob": "571940b6f1eaed77030805fab8964cc70ea670d2",
+      "readback": "MATCHED_IN_CURRENT_PASS"
+    },
+    "sourceR77": {
+      "repo": "kaicreator-mm/domain-intelligence-engineering",
+      "path": "portfolio/preparation/ORIGINAL_CONSUMER_SOURCE_BOUNDARIES_R77_20261113.json",
+      "gitBlob": "116c11ef554881a122884a108a075b4785534c42"
+    },
+    "claimKey": "kaicreator-mm/audio-platform@deb98fcc8db0c117b686904fd46e4bb95151b22e:A02",
+    "sourceQualification": "REFERENCE_ONLY_NOT_B5"
+  },
+  "observed_outcome": "Pinned contracts.py calls assert_canonical_data, performs top-level dict(value) copy and requires harness_snapshot_id for operation; direct Git Blob matched. No nested alias experiment executed.",
+  "success_or_failure_cause": "Earlier hypothesis is overbroad; tracing actual producer/consumer establishes bounded positive evidence but not external professional truth",
+  "counterexample_or_negative": "If allowed nested structures contain mutable aliases, an external change could alter a later view; this must first be checked against actual audio_harness.assert_canonical_data before claiming a bug.",
+  "UNKNOWN": "Nested-type acceptance, time/version-currentness, full mutation semantics, rights and independent listening/production quality.",
+  "domain_model_action": "R58 splits snapshot canonicality, value ownership, operation binding, revision invalidation and art/recording rights.",
+  "applicability_and_exclusion": "Applies only to pinned original source revision and affected Claim; does not prove real product Native, third-party rights, professional outcomes or other project scope",
+  "scoped_evolution": "Invalidate this claim's technical consumer mapping only on actual source/guard revision; independently invalidate rights/Oracle when license, version, owner or real witness changes; never propagate STALE across unrelated claims",
+  "proposed_improvement": "Require a producer→bypass/consumer→rights→field Oracle evidence ladder, recording both existing guards and missing independent proof",
+  "verification_plan": "Independent Source-first reviewer inspects producer and relevant bypass/delegate paths at deb98fcc8db0c117b686904fd46e4bb95151b22e, challenges the negative case, then qualified reviewer Independent audio domain expert plus software contract specialist validates actual professional field scope; #8 owner signs B5 if supported",
+  "reusable_method_candidate": "TRUST_BOUNDARY_PROOF_LADDER_AND_GUARD_PRESENCE_NOT_OUTCOME",
+  "evidence_limits": {
+    "sourceCodeReadback": true,
+    "originalNative": "NOT_RUN",
+    "independentDomainReview": "NOT_RUN",
+    "qualifiedOriginalSAP": 0,
+    "formalB5": false
+  },
+  "status": "TESTED_IN_CONTEXT_STATIC_GIT_ONLY_INDEPENDENT_REVIEW_PENDING",
+  "mergedIntoOriginalDefault": false
+}
