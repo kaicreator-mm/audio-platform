@@ -1,0 +1,159 @@
+{
+  "schema": "die/dke9-experience-case-revision-r60/v1",
+  "experience_id": "DKE9-XP-AUDIO-PLATFORM-R58-01",
+  "experience_revision": "R60",
+  "project": "audio-platform",
+  "evidence_date": "2026-11-13",
+  "case_lineage": {
+    "supersedes_revision": "R58",
+    "prior_experience": {
+      "commit": "a9089a353ba7ab3fafa68a348ffd73d5962aa95d",
+      "path": "docs/dke/experience/DKE_EXPERIENCE_R58_20261113.json",
+      "gitBlob": "bb223d7147529dd3241d7030cb22b88ce169e0f5"
+    },
+    "revision_count_policy": "SAME_EXPERIENCE_ID__DO_NOT_INCREMENT_DISTINCT_CASE_COUNT"
+  },
+  "boundaries": {
+    "model_owner": "#9",
+    "source_claim_rights_owner": "#8",
+    "method_owner": "#24",
+    "original_product_owner": "audio-platform original authorized Product Owner",
+    "original_code_test_build": "READ_ONLY",
+    "runtime_function_ecp_aot_sdk": "NOT_IMPLEMENTED"
+  },
+  "original_hypothesis": "Frozen ContextSnapshot + assert_canonical_data + dict(value) suffices to preserve nested snapshot values and time-version consistency",
+  "competing_methods": [
+    {
+      "approach": "Assume all nested structures are immutable because dataclass is frozen",
+      "decision": "REJECTED",
+      "reason": "Python frozen dataclass only protects rebinding, not nested mutable references"
+    },
+    {
+      "approach": "Compare two shallow as_mapping() snapshots before and after mutation",
+      "decision": "REJECTED_AS_ORACLE",
+      "reason": "Shared nested references mutate the observation baseline as well, producing false negative"
+    },
+    {
+      "approach": "Freeze an independent pre-state by deep-copy or canonical bytes; mutate nested source; compare post-state and inspect original validator+consumer",
+      "decision": "SELECTED_FOR_SCOPED_SOURCE_SEAM",
+      "reason": "Independent witness distinguishes value mutation from observer alias; requires original package Native for stronger implementation proof"
+    },
+    {
+      "approach": "Declare the original Product/Host unsafe and automatically fix source code",
+      "decision": "EXCLUDED",
+      "reason": "Original authorized Product owner must decide whether deep immutability required, and #9 forbids modifying original business source"
+    }
+  ],
+  "evidence": {
+    "sourceR79": {
+      "repo": "kaicreator-mm/domain-intelligence-engineering",
+      "revision": "c6b77050fd871150fd9e5ac3bb1d91b26519cff5",
+      "path": "portfolio/preparation/AUDIO_CONTEXT_SNAPSHOT_SOURCE_ALIAS_R79_20261113.json",
+      "gitBlob": "0eca627352f7b21012751943211113e1f9ed5107",
+      "authority": "SOURCE_REFERENCE_ONLY_NO_B5"
+    },
+    "original": {
+      "repo": "kaicreator-mm/audio-platform",
+      "exactHEAD": "deb98fcc8db0c117b686904fd46e4bb95151b22e",
+      "claimKey": "kaicreator-mm/audio-platform@deb98fcc8db0c117b686904fd46e4bb95151b22e:A02",
+      "paths": [
+        {
+          "path": "docs/product/PRD-v1.6.0.md",
+          "blob": "bdd07fdb87e8af8a31c829a91d629d0c00a7825c",
+          "role": "FROZEN_PRODUCT_INTERPRETATION_PENDING"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/contracts/canonical.py",
+          "blob": "63fe9571fcc839c7dd2a24981d3dad6afcdf7df4",
+          "role": "RECURSIVE_CANONICAL_DATA_TYPE_VALIDATION_NOT_FREEZE"
+        },
+        {
+          "path": "packages/audio-harness/src/audio_harness/contracts/__init__.py",
+          "blob": "8bfd6ea37eaa8f423ca462e3b768615708640704",
+          "role": "PUBLIC_CANONICAL_VALIDATOR_EXPORT"
+        },
+        {
+          "path": "packages/audio-production/src/audio_production/contracts.py",
+          "blob": "571940b6f1eaed77030805fab8964cc70ea670d2",
+          "role": "CONTEXT_SHALLOW_COPY_FROZEN_ATTRIBUTE"
+        },
+        {
+          "path": "packages/audio-production/src/audio_production/planner.py",
+          "blob": "ea6713b0210a0ed2150a8af90b7b8c1dcb380833",
+          "role": "REAL_CONSUMER_CONTEXT_AS_MAPPING"
+        },
+        {
+          "path": "tests/test_audio_production.py",
+          "blob": "05bb87867302019cc7d3d00feae417bb03ca5897",
+          "role": "ORIGINAL_FLAT_FIXTURE_MISSING_NESTED_ALIAS_TEST"
+        }
+      ],
+      "allDirectReadback": "5_OF_5_KEY_CODE_TEST_READS_MATCHED_THIS_PASS__PRODUCT_FROM_R79"
+    },
+    "independentReview": "NOT_RUN",
+    "originalPackageNative": "NOT_RUN",
+    "isolatedSeamExecution": "REUSED_FROM_#8_R79_PYTHON_3_13_5_NOT_EXECUTED_IN_THIS_PASS"
+  },
+  "observed_result": {
+    "source_positive": "Canonical validator recursively accepts nested JSON primitives plus mappings and lists; frozen dataclass blocks attribute rebinding and copies top-level mappings",
+    "source_negative": "Top-level dict(value) and as_mapping() retain nested object references; isolating original source semantics demonstrates nested gain_db and list mutation can alter later ContextSnapshot view",
+    "initial_experiment_false_negative": "before=snapshot.as_mapping() holds nested aliases; post mutation changes both before and after, so comparing them incorrectly suggests no change",
+    "corrected_observation": "deepcopy(snapshot.as_mapping()) or canonical immutable bytes freezes baseline; after mutating original nested dict/list source the later snapshot differs from pre-state in R79 isolated Python reproduction",
+    "consumer_link": "Original AIRuntimePlanner requests context=operation.context.as_mapping(); source-level risk can propagate to decision input but no actual production TOCTOU or provider effect is proven"
+  },
+  "falsifiable_sap_cases": [
+    {
+      "type": "POSITIVE",
+      "given": "Only flat JSON scalars passed to a frozen ContextSnapshot",
+      "expect": "TOP_LEVEL_ATTR_REBIND_REJECTED_AND_SOURCE_ASSERT_CANONICAL",
+      "proof": "PINNED_SOURCE_ONLY"
+    },
+    {
+      "type": "NEGATIVE",
+      "given": "Nested facts contains microphone.gain_db=-3 and flags=['calibrated']; external nested source is mutated to +10 and appends flag after construction",
+      "expect": "ISOLATED_SEAM_REPRO_FINDS_SNAPSHOT_VIEW_CHANGE",
+      "proof": "SOURCE_FIRST_ISOLATED_REPRO_R79_NOT_ORIGINAL_PACKAGE_NATIVE"
+    },
+    {
+      "type": "NEGATIVE_OBSERVER",
+      "given": "Pre-observation = shallow as_mapping(); mutate shared nested value; compare shallow pre/post",
+      "expect": "FALSE_NEGATIVE_POSSIBLE__OBSERVER_NOT_INDEPENDENT",
+      "proof": "R79_OBSERVER_FAILURE"
+    },
+    {
+      "type": "UNKNOWN",
+      "given": "Original Product describes canonical snapshot with no mutable runtime objects",
+      "expect": "HOLD_OWNER_DECISION_ON_DEEP_VALUE_IMMUTABILITY_AND_QUALIFIED_ORACLE",
+      "proof": "OWNER_NOT_SIGNED"
+    },
+    {
+      "type": "STALE",
+      "given": "Nested Source Fact changes but context_id/harness_snapshot_id remain",
+      "expect": "INVALIDATE_ONLY_DEPENDENT_AUDIO_FACT_ELEMENT_AND_SAP_UNTIL_REPIN",
+      "proof": "DKE_MODEL_CANDIDATE_NOT_ORIGINAL_RUNTIME_ENFORCEMENT"
+    }
+  ],
+  "outcome_classification": "SOURCE_LEVEL_NESTED_ALIAS_COUNTEREXAMPLE_CONFIRMED_IN_ISOLATED_REPRO__PRODUCT_CONFORMANCE_UNKNOWN",
+  "underlying_failure_cause": "Shallow copies preserve nested mutable references; independent witness also failed if it itself retained those aliases",
+  "model_improvement": "Split CANONICAL_TYPE_VALIDITY, SNAPSHOT_VALUE_OWNERSHIP, INDEPENDENT_WITNESS, SNAPSHOT_CONTENT_VERSION, AI_PLANNER_CONSUMER, PROFESSIONAL_AUDIO_ORACLE and RIGHTS as separate recursive Elements and bounded contexts",
+  "applicability": "Exact original audio-platform A02 at pinned SHA; no claim that every snapshot containing JSON is noncompliant or production effects occurred",
+  "exclusions": [
+    "Original source writes",
+    "Original native package regression",
+    "Formal B5/P5",
+    "Professional music/recording rights Oracle",
+    "Automatic global Source/Element invalidation",
+    "Publishing a falsely accepted Product/Domain App"
+  ],
+  "future_independent_validation": "Non-Writer reviewer execute read-only actual audio-harness+audio-production Python original package using nested dict/list inputs, freeze pre-state separately, compare as_mapping/AIExecutionPort contract, inspect original PRD requirement with authorized Product Owner",
+  "method_candidate": "#24 TRUST_BOUNDARY_PROOF_LADDER: PROOF_WITNESS_MUST_NOT_ALIAS_TESTED_OBJECT",
+  "method_status": "AUTHOR_VERIFIED_SOURCE_EVIDENCE_R79__CROSS_PROJECT_REVIEW_NOT_RUN",
+  "domain_qualification": {
+    "sourceB5": false,
+    "sourceP5": false,
+    "originalSAPQualified": false,
+    "professionalOracle": false,
+    "DomainAppRefactorReady": false
+  },
+  "status": "REVISED_WITH_BOUNDED_REPRO_AND_OBSERVER_FALSE_NEGATIVE__EXTERNAL_REVIEW_PENDING"
+}
