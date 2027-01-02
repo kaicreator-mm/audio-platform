@@ -1,5 +1,5 @@
 # L3 Task Packs · R3 开发 DAG
-设计输入为同一规划提交的 README、PRD-L1、L2、L3、原型及 sources.json。以下每行与 HANDOFF 的公共条款合并构成一个 Task Pack。路径均相对 mixstudio/，单项只改自有范围。工作区根配置及共享锁文件统一由 A01 持有并预建后续包清单，后续新增依赖回到契约负责人，避免并行争抢。应用仓库级 CI 变更须单列写集，本轮仅提供可调用验证脚本。
+设计输入为同一规划提交的 README、PRD-L1、L2、L3、原型及 sources.json。以下每行与 HANDOFF 的公共条款合并构成一个 Task Pack。路径均相对 mixstudio/，单项只改自有范围。工作区根配置及共享锁文件统一由 A01 持有并预建后续包清单，后续新增依赖由 A01 契约负责人在新的 Builder dispatch 中独占修改，避免并行争抢。workers/ 按 L2 为 Python Worker，不属于 npm workspace；A01 预建的 npm manifest 仅 packages/*、apps/host 与 apps/web。应用仓库级 CI 变更须单列写集，本轮仅提供可调用验证脚本。
 
 |任务与需求|前置|交付和写集|验收正反例|
 |---|---|---|---|
