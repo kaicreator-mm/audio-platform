@@ -84,7 +84,9 @@ function validateJsonValue(value: unknown, path: string, errors: ErrorList, stac
   const kind = typeof value
   if (kind === 'boolean' || kind === 'string') return
   if (kind === 'number') {
-    if (!Number.isFinite(value)) errors.push(err('INVALID_SCHEMA', path, 'invalid-json-value'))
+    if (!Number.isInteger(value) || !Number.isSafeInteger(value)) {
+      errors.push(err('INVALID_SCHEMA', path, 'not-safe-integer'))
+    }
     return
   }
   if (kind !== 'object') {
@@ -428,10 +430,236 @@ function validateShape(shape: Shape, value: unknown, path: string, errors: Error
   }
 }
 
-function runRoot(typeName: string, value: unknown): Verdict {
+class StrictJsonNumberError extends Error {
+  readonly failure: VerdictError
+
+  constructor(failure: VerdictError) {
+    super(failure.detail)
+    this.failure = failure
+  }
+}
+
+class StrictJsonReader {
+  private index = 0
+  private readonly text: string
+
+  constructor(text: string) {
+    this.text = text
+  }
+
+  parse(): unknown {
+    this.skipWhitespace()
+    const value = this.readValue('$')
+    this.skipWhitespace()
+    if (this.index !== this.text.length) throw new Error('STRICT_JSON_SYNTAX')
+    return value
+  }
+
+  private peek(): string {
+    return this.text.charAt(this.index)
+  }
+
+  private skipWhitespace(): void {
+    while (this.index < this.text.length) {
+      const ch = this.peek()
+      if (ch === ' ' || ch === '\t' || ch === '\n' || ch === '\r') this.index += 1
+      else break
+    }
+  }
+
+  private readValue(path: string): unknown {
+    this.skipWhitespace()
+    const ch = this.peek()
+    if (ch === '{') return this.readObject(path)
+    if (ch === '[') return this.readArray(path)
+    if (ch === '"') return this.readString()
+    if (ch === 't') return this.readLiteral('true', true)
+    if (ch === 'f') return this.readLiteral('false', false)
+    if (ch === 'n') return this.readLiteral('null', null)
+    if (ch === '-' || (ch >= '0' && ch <= '9')) return this.readNumber(path)
+    throw new Error('STRICT_JSON_SYNTAX')
+  }
+
+  private readLiteral(token: string, value: unknown): unknown {
+    if (!this.text.startsWith(token, this.index)) throw new Error('STRICT_JSON_SYNTAX')
+    this.index += token.length
+    return value
+  }
+
+  private readString(): string {
+    const start = this.index
+    this.index += 1
+    let closed = false
+    while (this.index < this.text.length) {
+      const ch = this.peek()
+      if (ch === '"') {
+        this.index += 1
+        closed = true
+        break
+      }
+      if (ch === '\\') {
+        this.index += 2
+        continue
+      }
+      this.index += 1
+    }
+    if (!closed) throw new Error('STRICT_JSON_SYNTAX')
+    try {
+      const decoded = JSON.parse(this.text.slice(start, this.index)) as unknown
+      if (typeof decoded !== 'string') throw new Error('STRICT_JSON_SYNTAX')
+      return decoded
+    } catch {
+      throw new Error('STRICT_JSON_SYNTAX')
+    }
+  }
+
+  private readDigits(): void {
+    while (this.index < this.text.length) {
+      const ch = this.peek()
+      if (ch >= '0' && ch <= '9') this.index += 1
+      else break
+    }
+  }
+
+  private readNumber(path: string): number {
+    const start = this.index
+    if (this.peek() === '-') this.index += 1
+    const firstDigit = this.peek()
+    if (firstDigit < '0' || firstDigit > '9') throw new Error('STRICT_JSON_SYNTAX')
+    if (firstDigit === '0') {
+      this.index += 1
+      const next = this.peek()
+      if (next >= '0' && next <= '9') throw new Error('STRICT_JSON_SYNTAX')
+    } else {
+      this.readDigits()
+    }
+    let fractional = false
+    if (this.peek() === '.') {
+      fractional = true
+      this.index += 1
+      const digit = this.peek()
+      if (digit < '0' || digit > '9') throw new Error('STRICT_JSON_SYNTAX')
+      this.readDigits()
+    }
+    const exponentChar = this.peek()
+    if (exponentChar === 'e' || exponentChar === 'E') {
+      fractional = true
+      this.index += 1
+      const sign = this.peek()
+      if (sign === '+' || sign === '-') this.index += 1
+      const digit = this.peek()
+      if (digit < '0' || digit > '9') throw new Error('STRICT_JSON_SYNTAX')
+      this.readDigits()
+    }
+    const token = this.text.slice(start, this.index)
+    if (fractional) throw new StrictJsonNumberError(err('INVALID_SCHEMA', path, 'not-safe-integer'))
+    const digits = token.startsWith('-') ? token.slice(1) : token
+    if (digits.length > 16) {
+      throw new StrictJsonNumberError(err('INVALID_SCHEMA', path, 'not-safe-integer'))
+    }
+    const numeric = Number(token)
+    if (!Number.isInteger(numeric) || !Number.isSafeInteger(numeric)) {
+      throw new StrictJsonNumberError(err('INVALID_SCHEMA', path, 'not-safe-integer'))
+    }
+    return numeric === 0 ? 0 : numeric
+  }
+
+  private readArray(path: string): unknown[] {
+    this.index += 1
+    const result: unknown[] = []
+    this.skipWhitespace()
+    if (this.peek() === ']') {
+      this.index += 1
+      return result
+    }
+    for (;;) {
+      result.push(this.readValue(`${path}[${result.length}]`))
+      this.skipWhitespace()
+      const ch = this.peek()
+      if (ch === ',') {
+        this.index += 1
+        continue
+      }
+      if (ch === ']') {
+        this.index += 1
+        return result
+      }
+      throw new Error('STRICT_JSON_SYNTAX')
+    }
+  }
+
+  private readObject(path: string): Record<string, unknown> {
+    this.index += 1
+    const result: Record<string, unknown> = {}
+    this.skipWhitespace()
+    if (this.peek() === '}') {
+      this.index += 1
+      return result
+    }
+    for (;;) {
+      this.skipWhitespace()
+      if (this.peek() !== '"') throw new Error('STRICT_JSON_SYNTAX')
+      const key = this.readString()
+      this.skipWhitespace()
+      if (this.peek() !== ':') throw new Error('STRICT_JSON_SYNTAX')
+      this.index += 1
+      const value = this.readValue(childPath(path, key))
+      Object.defineProperty(result, key, {
+        value,
+        enumerable: true,
+        writable: true,
+        configurable: true,
+      })
+      this.skipWhitespace()
+      const ch = this.peek()
+      if (ch === ',') {
+        this.index += 1
+        continue
+      }
+      if (ch === '}') {
+        this.index += 1
+        return result
+      }
+      throw new Error('STRICT_JSON_SYNTAX')
+    }
+  }
+}
+
+export function parseContractJson(text: unknown): ValueVerdict<unknown> {
+  if (typeof text !== 'string') {
+    return { ok: false, errors: [err('INVALID_SCHEMA', '$', 'expected-string')] }
+  }
+  try {
+    const value = new StrictJsonReader(text).parse()
+    return { ok: true, value }
+  } catch (error) {
+    if (error instanceof StrictJsonNumberError) {
+      return { ok: false, errors: [error.failure] }
+    }
+    return { ok: false, errors: [err('INVALID_SCHEMA', '$', 'invalid-json')] }
+  }
+}
+
+function runRootValue(typeName: string, value: unknown): Verdict {
   const errors: ErrorList = []
   validateShape({ ref: typeName }, value, '$', errors)
   return errors.length === 0 ? { ok: true } : { ok: false, errors }
+}
+
+function runRoot(typeName: string, value: unknown): Verdict {
+  if (typeof value !== 'string') return runRootValue(typeName, value)
+  const parsed = parseContractJson(value)
+  if (!parsed.ok) return { ok: false, errors: parsed.errors }
+  return runRootValue(typeName, parsed.value)
+}
+
+export function validateRawJson(typeName: unknown, text: unknown): Verdict {
+  if (typeof typeName !== 'string' || !hasOwn(CONTRACT.types as Record<string, unknown>, typeName)) {
+    return { ok: false, errors: [err('INVALID_SCHEMA', '$', 'unknown-type')] }
+  }
+  const parsed = parseContractJson(text)
+  if (!parsed.ok) return { ok: false, errors: parsed.errors }
+  return runRootValue(typeName, parsed.value)
 }
 
 export function validateSpan(value: unknown): Verdict {
@@ -522,8 +750,18 @@ function requiredScopesFor(command: Record<string, any>): string[] {
 
 export function validateCommandSubmission(command: unknown, context: unknown): Verdict {
   const errors: ErrorList = []
+  if (typeof context === 'string') {
+    const parsed = parseContractJson(context)
+    if (!parsed.ok) return { ok: false, errors: parsed.errors }
+    context = parsed.value
+  }
   validateShape({ ref: 'CommandContext' }, context, '$.context', errors)
   if (errors.length > 0) return { ok: false, errors }
+  if (typeof command === 'string') {
+    const parsed = parseContractJson(command)
+    if (!parsed.ok) return { ok: false, errors: parsed.errors }
+    command = parsed.value
+  }
   validateShape({ ref: 'Command' }, command, '$', errors)
   if (errors.length > 0) return { ok: false, errors }
   const cmd = command as Record<string, any>
@@ -575,11 +813,21 @@ export function validateCommandSubmission(command: unknown, context: unknown): V
 
 export function validateChatRequest(request: unknown, context: unknown): Verdict {
   const errors: ErrorList = []
+  if (typeof request === 'string') {
+    const parsed = parseContractJson(request)
+    if (!parsed.ok) return { ok: false, errors: parsed.errors }
+    request = parsed.value
+  }
   validateShape({ ref: 'IpcRequest' }, request, '$', errors)
   if (errors.length > 0) return { ok: false, errors }
   const req = request as Record<string, any>
   if (req.op !== 'Chat') {
     return { ok: false, errors: [err('INVALID_SCHEMA', '$.op', 'expected-chat-op')] }
+  }
+  if (typeof context === 'string') {
+    const parsed = parseContractJson(context)
+    if (!parsed.ok) return { ok: false, errors: parsed.errors }
+    context = parsed.value
   }
   validateShape({ ref: 'ScopeContext' }, context, '$.context', errors)
   if (errors.length > 0) return { ok: false, errors }
@@ -611,8 +859,18 @@ export function validateChatRequest(request: unknown, context: unknown): Verdict
 
 export function validateEventForCommand(command: unknown, event: unknown): Verdict {
   const errors: ErrorList = []
+  if (typeof command === 'string') {
+    const parsed = parseContractJson(command)
+    if (!parsed.ok) return { ok: false, errors: parsed.errors }
+    command = parsed.value
+  }
   validateShape({ ref: 'Command' }, command, '$', errors)
   if (errors.length > 0) return { ok: false, errors }
+  if (typeof event === 'string') {
+    const parsed = parseContractJson(event)
+    if (!parsed.ok) return { ok: false, errors: parsed.errors }
+    event = parsed.value
+  }
   if (!isPlainObject(event)) {
     validateShape({ ref: 'ProjectEvent' }, event, '$', errors)
     return errors.length === 0 ? { ok: true } : { ok: false, errors }
@@ -659,7 +917,9 @@ export function canonicalJson(value: unknown): string {
   if (value === null) return 'null'
   if (typeof value === 'boolean') return value ? 'true' : 'false'
   if (typeof value === 'number') {
-    if (!Number.isFinite(value)) throw new Error('CANONICAL_NON_FINITE_NUMBER')
+    if (!Number.isInteger(value) || !Number.isSafeInteger(value)) {
+      throw new Error('CANONICAL_NON_SAFE_NUMBER')
+    }
     return JSON.stringify(value)
   }
   if (typeof value === 'string') return JSON.stringify(value)

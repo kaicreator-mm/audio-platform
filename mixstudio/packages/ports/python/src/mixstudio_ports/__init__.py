@@ -20,6 +20,7 @@ from .schema_v1 import (
     compute_timebase,
     decide_idempotency,
     frame_range_to_span,
+    parse_contract_json,
     validate_byte_range,
     validate_chat_request,
     validate_clip,
@@ -39,6 +40,7 @@ from .schema_v1 import (
     validate_project_spec,
     validate_proposal,
     validate_rational,
+    validate_raw_json,
     validate_ref,
     validate_span,
     validate_sse_frame,
@@ -62,6 +64,7 @@ __all__ = [
     "frame_range_to_span",
     "IPC_OPS",
     "MAX_SAFE_INTEGER",
+    "parse_contract_json",
     "PATTERNS",
     "PLAN_BOUND_COMMANDS",
     "SCHEMA_VERSION",
@@ -84,10 +87,11 @@ __all__ = [
     "validate_project_spec",
     "validate_proposal",
     "validate_rational",
+    "validate_raw_json",
     "validate_ref",
     "validate_span",
     "validate_sse_frame",
     "validate_task",
 ]
 
-__contract_sha256__ = "c067f71655a6a445040b1ac928edfd761bfb75b032250b7a9e312b2f1e4dbe50"
+__contract_sha256__ = "21ab4ecf53434e183f29a4f680b0104c417332e2c13030b5c134227ec75aab1e"

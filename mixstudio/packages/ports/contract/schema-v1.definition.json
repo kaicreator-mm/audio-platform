@@ -39,6 +39,7 @@
       "LOCKED",
       "INVALID_SCHEMA",
       "INVALID_PLAN",
+      "EVENT_CONTRACT_MISMATCH",
       "UNKNOWN_CAPABILITY",
       "PROVIDER_UNAVAILABLE"
     ]
@@ -52,6 +53,7 @@
     "LOCKED": 409,
     "INVALID_SCHEMA": 422,
     "INVALID_PLAN": 422,
+    "EVENT_CONTRACT_MISMATCH": 422,
     "UNKNOWN_CAPABILITY": 422,
     "PROVIDER_UNAVAILABLE": 503
   },
@@ -680,6 +682,9 @@
     "scopeKinds": ["project", "track", "clip", "task", "resource", "fact", "export"],
     "chatRequiredScopes": ["project:{projectId}"],
     "timestampTicks": "safe-integer",
-    "spanIntervals": "[start,end)"
+    "spanIntervals": "[start,end)",
+    "jsonNumbers": "safe-integer-only",
+    "rawJsonNumbers": "strict-integer-tokens",
+    "eventContractMismatchStatus": 422
   }
 }

@@ -68,13 +68,17 @@ test('single authority definition freezes L3 schema v1 discriminants and semanti
     schema: string
     contractVersion: string
     authority: string
-    enums: { commandType: string[] }
+    enums: { commandType: string[]; errorCode: string[] }
+    errors: Record<string, number>
     commands: Record<string, { payload: string; event: string; requiresPlanDigest: boolean }>
     types: Record<string, unknown>
     semantics: {
       planRequiringPlanDigest: string[]
       spanIntervals: string
       timestampTicks: string
+      jsonNumbers: string
+      rawJsonNumbers: string
+      eventContractMismatchStatus: number
     }
   }
   assert.equal(definition.schema, 'mixstudio-r3/ports-contract-definition/v1')
@@ -110,9 +114,13 @@ test('single authority definition freezes L3 schema v1 discriminants and semanti
     'validate_ipc_response',
     'validate_sse_frame',
     'validate_proposal',
+    'parse_contract_json',
+    'validate_raw_json',
   ]) {
     assert.ok(generatedPy.includes(`def ${validator}(`), validator)
   }
+  assert.ok(generatedTs.includes('export function parseContractJson('))
+  assert.ok(generatedTs.includes('export function validateRawJson('))
   assert.equal(new Set(Object.values(definition.commands).map((entry) => entry.event)).size, 12)
   assert.deepEqual(definition.semantics.planRequiringPlanDigest, [
     'RevisePlan',
@@ -122,4 +130,14 @@ test('single authority definition freezes L3 schema v1 discriminants and semanti
   ])
   assert.equal(definition.semantics.spanIntervals, '[start,end)')
   assert.equal(definition.semantics.timestampTicks, 'safe-integer')
+  assert.equal(definition.semantics.jsonNumbers, 'safe-integer-only')
+  assert.equal(definition.semantics.rawJsonNumbers, 'strict-integer-tokens')
+  assert.equal(definition.semantics.eventContractMismatchStatus, 422)
+  assert.ok(definition.enums.errorCode.includes('EVENT_CONTRACT_MISMATCH'))
+  assert.equal(definition.errors.EVENT_CONTRACT_MISMATCH, 422)
+  assert.deepEqual(Object.keys(definition.errors).sort(), [...definition.enums.errorCode].sort())
+  for (const [code, status] of Object.entries(definition.errors)) {
+    assert.equal(Number.isInteger(status), true, code)
+    assert.equal(status >= 400 && status <= 599, true, code)
+  }
 })

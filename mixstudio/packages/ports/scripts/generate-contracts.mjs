@@ -404,6 +404,8 @@ const EXPORTED_PY_NAMES = [
   'validate_ipc_response',
   'validate_sse_frame',
   'validate_chat_request',
+  'parse_contract_json',
+  'validate_raw_json',
   'compute_input_hash',
   'compute_plan_digest',
   'decide_idempotency',

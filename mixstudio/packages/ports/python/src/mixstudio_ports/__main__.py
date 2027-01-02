@@ -47,6 +47,10 @@ def _dispatch(fn_name: str, case: dict[str, Any]) -> Any:
         return schema.validate_event_for_command(value["command"], value["event"])
     if fn_name == "validateChatRequest":
         return schema.validate_chat_request(value, case.get("context"))
+    if fn_name == "parseContractJson":
+        return schema.parse_contract_json(value)
+    if fn_name == "validateRawJson":
+        return schema.validate_raw_json(value["typeName"], value["text"])
     if fn_name == "computeTimebase":
         return schema.compute_timebase(value["fps"], value["sampleRate"])
     if fn_name == "frameRangeToSpan":

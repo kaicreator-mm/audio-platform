@@ -254,11 +254,11 @@ def test_negative_schema_cases_fail_closed_without_unknown_passing() -> None:
 
 def test_canonical_json_and_hashes_are_deterministic() -> None:
     assert canonical_json({"b": 1, "a": [True, None, "x"]}) == '{"a":[true,null,"x"],"b":1}'
-    assert canonical_json({"z": 1.0, "a": 0.5}) == '{"a":0.5,"z":1}'
-    assert canonical_json(1e-7) == "1e-7"
-    assert canonical_json(1e21) == "1e+21"
-    assert canonical_json(-0.0) == "0"
-    assert canonical_json(12345.6789) == "12345.6789"
+    assert (
+        canonical_json({"z": -6, "a": [0, 9007199254740991]}) == '{"a":[0,9007199254740991],"z":-6}'
+    )
+    assert canonical_json(-6) == "-6"
+    assert canonical_json(0) == "0"
 
     ad = load_fixture("ad-umbrella-12s.json")
     command = find_command(ad, "Confirm")["command"]

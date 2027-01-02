@@ -28,10 +28,17 @@ node packages/ports/scripts/generate-contracts.mjs --check
 
 ## Frozen semantics
 
-- **Ticks**: all tick values (`Span.start/end`, `Clip.sourceIn`, `Task.planRev`, `Command.expectedRev`,
-  frame conversions) are non-negative JavaScript safe integers (Python `int`, never `bool`/`float`).
-  `Span` is half-open `[start, end)` with `end > start`; `[288000, 432000)` is exactly frames `[150, 225)`
-  at 12 s / 25 fps / 48 kHz (`timebase=48000`, `ticksPerFrame=1920`).
+- **Numbers and ticks**: every JSON number in contract inputs, including free-form `transforms`, must be a
+  safe integer (`Number.isSafeInteger` / Python `int` within ±9007199254740991, never `bool`/`float`).
+  `canonicalJson` and all hashing reject floats and integers outside that range on both ends. Wire/raw JSON
+  text must additionally use integer number tokens only: `parseContractJson` (Python
+  `parse_contract_json`) rejects decimal/exponent tokens such as `150.0`, `3.0`, `48000.0` and unsafe
+  integer tokens such as `9007199254740993` anywhere in the document, and all validators accept either a
+  parsed value or a raw JSON string; `validateRawJson` (Python `validate_raw_json`) parses and validates a
+  named contract type from raw text. All tick values (`Span.start/end`, `Clip.sourceIn`, `Task.planRev`,
+  `Command.expectedRev`, frame conversions) are non-negative safe integers. `Span` is half-open
+  `[start, end)` with `end > start`; `[288000, 432000)` is exactly frames `[150, 225)` at 12 s / 25 fps /
+  48 kHz (`timebase=48000`, `ticksPerFrame=1920`).
 - **Core types**: `Span`, `Ref`, `Clip`, `Link`, `Task`, `Plan` follow L3 field names exactly; empty IDs,
   malformed digests, unknown fields, dangling references, duplicate IDs/links, self-links and dependency
   cycles fail closed (`INVALID_SCHEMA` / `INVALID_PLAN`).
@@ -48,10 +55,11 @@ node packages/ports/scripts/generate-contracts.mjs --check
   `decideIdempotency` returns `NEW` / `REPLAY` / `CONFLICT` (`IDEMPOTENCY_CONFLICT`).
 - **Events**: discriminated union on `type`; each event binds `projectId`, `commandId`, matching event type,
   `inputHash`, `planDigest` presence/value and body equality with the command payload.
+  `EVENT_CONTRACT_MISMATCH` is a first-class error code mapped to HTTP-like status `422` in the error table.
 - **IPC**: discriminated requests on `op` (`CreateProject`, `GetProject`, `ImportMedia`, `GetMedia`,
   `SubmitCommand`, `StreamEvents`, `Chat`) and strict `status: ok|error` responses with mapped HTTP-like
-  error codes/statuses; SSE frames bind `id` to `data.seq`. `Chat` only proposes commands and requires
-  authorized project scope.
+  error codes/statuses (including `EVENT_CONTRACT_MISMATCH -> 422`); SSE frames bind `id` to `data.seq`.
+  `Chat` only proposes commands and requires authorized project scope.
 
 ## Verification
 

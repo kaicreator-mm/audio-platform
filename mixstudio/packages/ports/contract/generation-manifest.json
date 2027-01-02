@@ -2,11 +2,11 @@
   "schema": "mixstudio-r3/ports-generation-manifest/v1",
   "contractVersion": "1",
   "definition": "mixstudio/packages/ports/contract/schema-v1.definition.json",
-  "definitionSha256": "c067f71655a6a445040b1ac928edfd761bfb75b032250b7a9e312b2f1e4dbe50",
+  "definitionSha256": "21ab4ecf53434e183f29a4f680b0104c417332e2c13030b5c134227ec75aab1e",
   "generator": "mixstudio/packages/ports/scripts/generate-contracts.mjs",
   "outputs": {
-    "src/index.ts": "cd215d4aedffac873e0a30b4729798945fc6b3536844ad606b42dd9cb219e823",
-    "python/src/mixstudio_ports/schema_v1.py": "871a1d103bce2db30e00d1db2a96cd2801e857fc6833db8c9e5636f961311791",
-    "python/src/mixstudio_ports/__init__.py": "9c2fc4017c0dba8e2d5e1df8571dbcac6786d6520210091a7d4888fff1b653f5"
+    "src/index.ts": "a091f295864255330eeca2c8d2c959e896bc736592e634c7eed09496306e7e3b",
+    "python/src/mixstudio_ports/schema_v1.py": "c5dce79b084c11af7130bdd192e1839250bfa34dda9c2592bb8337bda870be7a",
+    "python/src/mixstudio_ports/__init__.py": "9f66859dffff14e9c93142bf0ffa65e195b50b7450a13e2c2737a37aecf9c8e4"
   }
 }

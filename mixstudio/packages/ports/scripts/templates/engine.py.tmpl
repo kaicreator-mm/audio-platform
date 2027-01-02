@@ -49,11 +49,14 @@ def _timebase_math(
 
 
 def _validate_json_value(value: Any, path: str, errors: list[dict[str, str]], stack: set[int]) -> None:
-    if value is None or isinstance(value, (bool, str, int)):
+    if value is None or isinstance(value, (bool, str)):
+        return
+    if isinstance(value, int):
+        if abs(value) > MAX_SAFE_INTEGER:
+            errors.append(_err("INVALID_SCHEMA", path, "not-safe-integer"))
         return
     if isinstance(value, float):
-        if not math.isfinite(value):
-            errors.append(_err("INVALID_SCHEMA", path, "invalid-json-value"))
+        errors.append(_err("INVALID_SCHEMA", path, "not-safe-integer"))
         return
     if isinstance(value, list):
         marker = id(value)
@@ -379,12 +382,220 @@ def _validate_shape(shape: dict[str, Any], value: Any, path: str, errors: list[d
     errors.append(_err("INVALID_SCHEMA", path, "unknown-shape"))
 
 
-def _run_root(type_name: str, value: Any) -> dict[str, Any]:
+class _StrictJsonNumberError(Exception):
+    def __init__(self, failure: dict[str, str]) -> None:
+        super().__init__(failure["detail"])
+        self.failure = failure
+
+
+class _StrictJsonReader:
+    def __init__(self, text: str) -> None:
+        self.text = text
+        self.index = 0
+
+    def _peek(self) -> str:
+        if self.index >= len(self.text):
+            return ""
+        return self.text[self.index]
+
+    def parse(self) -> Any:
+        self._skip_whitespace()
+        value = self._read_value("$")
+        self._skip_whitespace()
+        if self.index != len(self.text):
+            raise ValueError("STRICT_JSON_SYNTAX")
+        return value
+
+    def _skip_whitespace(self) -> None:
+        while self.index < len(self.text):
+            ch = self._peek()
+            if ch in (" ", "\t", "\n", "\r"):
+                self.index += 1
+            else:
+                break
+
+    def _read_value(self, path: str) -> Any:
+        self._skip_whitespace()
+        ch = self._peek()
+        if ch == "{":
+            return self._read_object(path)
+        if ch == "[":
+            return self._read_array(path)
+        if ch == '"':
+            return self._read_string()
+        if ch == "t":
+            return self._read_literal("true", True)
+        if ch == "f":
+            return self._read_literal("false", False)
+        if ch == "n":
+            return self._read_literal("null", None)
+        if ch == "-" or ("0" <= ch <= "9"):
+            return self._read_number(path)
+        raise ValueError("STRICT_JSON_SYNTAX")
+
+    def _read_literal(self, token: str, value: Any) -> Any:
+        if not self.text.startswith(token, self.index):
+            raise ValueError("STRICT_JSON_SYNTAX")
+        self.index += len(token)
+        return value
+
+    def _read_string(self) -> str:
+        start = self.index
+        self.index += 1
+        closed = False
+        while self.index < len(self.text):
+            ch = self._peek()
+            if ch == '"':
+                self.index += 1
+                closed = True
+                break
+            if ch == "\\":
+                self.index += 2
+                continue
+            self.index += 1
+        if not closed:
+            raise ValueError("STRICT_JSON_SYNTAX")
+        raw = self.text[start : self.index]
+        decoded = json.loads(raw)
+        if not isinstance(decoded, str):
+            raise ValueError("STRICT_JSON_SYNTAX")
+        return decoded
+
+    def _read_digits(self) -> None:
+        while self.index < len(self.text):
+            ch = self._peek()
+            if "0" <= ch <= "9":
+                self.index += 1
+            else:
+                break
+
+    def _read_number(self, path: str) -> int:
+        start = self.index
+        if self._peek() == "-":
+            self.index += 1
+        first_digit = self._peek()
+        if first_digit == "" or first_digit < "0" or first_digit > "9":
+            raise ValueError("STRICT_JSON_SYNTAX")
+        if first_digit == "0":
+            self.index += 1
+            next_digit = self._peek()
+            if "0" <= next_digit <= "9":
+                raise ValueError("STRICT_JSON_SYNTAX")
+        else:
+            self._read_digits()
+        fractional = False
+        if self._peek() == ".":
+            fractional = True
+            self.index += 1
+            digit = self._peek()
+            if digit == "" or digit < "0" or digit > "9":
+                raise ValueError("STRICT_JSON_SYNTAX")
+            self._read_digits()
+        exponent_char = self._peek()
+        if exponent_char in ("e", "E"):
+            fractional = True
+            self.index += 1
+            sign = self._peek()
+            if sign in ("+", "-"):
+                self.index += 1
+            digit = self._peek()
+            if digit == "" or digit < "0" or digit > "9":
+                raise ValueError("STRICT_JSON_SYNTAX")
+            self._read_digits()
+        token = self.text[start : self.index]
+        if fractional:
+            raise _StrictJsonNumberError(_err("INVALID_SCHEMA", path, "not-safe-integer"))
+        digits = token[1:] if token.startswith("-") else token
+        if len(digits) > 16:
+            raise _StrictJsonNumberError(_err("INVALID_SCHEMA", path, "not-safe-integer"))
+        numeric = int(token)
+        if abs(numeric) > MAX_SAFE_INTEGER:
+            raise _StrictJsonNumberError(_err("INVALID_SCHEMA", path, "not-safe-integer"))
+        return numeric
+
+    def _read_array(self, path: str) -> list[Any]:
+        self.index += 1
+        result: list[Any] = []
+        self._skip_whitespace()
+        if self._peek() == "]":
+            self.index += 1
+            return result
+        while True:
+            result.append(self._read_value(f"{path}[{len(result)}]"))
+            self._skip_whitespace()
+            ch = self._peek()
+            if ch == ",":
+                self.index += 1
+                continue
+            if ch == "]":
+                self.index += 1
+                return result
+            raise ValueError("STRICT_JSON_SYNTAX")
+
+    def _read_object(self, path: str) -> dict[str, Any]:
+        self.index += 1
+        result: dict[str, Any] = {}
+        self._skip_whitespace()
+        if self._peek() == "}":
+            self.index += 1
+            return result
+        while True:
+            self._skip_whitespace()
+            if self._peek() != '"':
+                raise ValueError("STRICT_JSON_SYNTAX")
+            key = self._read_string()
+            self._skip_whitespace()
+            if self._peek() != ":":
+                raise ValueError("STRICT_JSON_SYNTAX")
+            self.index += 1
+            result[key] = self._read_value(_child_path(path, key))
+            self._skip_whitespace()
+            ch = self._peek()
+            if ch == ",":
+                self.index += 1
+                continue
+            if ch == "}":
+                self.index += 1
+                return result
+            raise ValueError("STRICT_JSON_SYNTAX")
+
+
+def parse_contract_json(text: Any) -> dict[str, Any]:
+    if not isinstance(text, str):
+        return {"ok": False, "errors": [_err("INVALID_SCHEMA", "$", "expected-string")]}
+    try:
+        value = _StrictJsonReader(text).parse()
+        return {"ok": True, "value": value}
+    except _StrictJsonNumberError as exc:
+        return {"ok": False, "errors": [exc.failure]}
+    except Exception:
+        return {"ok": False, "errors": [_err("INVALID_SCHEMA", "$", "invalid-json")]}
+
+
+def _run_root_value(type_name: str, value: Any) -> dict[str, Any]:
     errors: list[dict[str, str]] = []
     _validate_shape({"ref": type_name}, value, "$", errors)
     if not errors:
         return {"ok": True}
     return {"ok": False, "errors": errors}
+
+
+def _run_root(type_name: str, value: Any) -> dict[str, Any]:
+    if isinstance(value, str):
+        parsed = parse_contract_json(value)
+        if not parsed["ok"]:
+            return parsed
+        value = parsed["value"]
+    return _run_root_value(type_name, value)
+
+
+def validate_raw_json(type_name: Any, text: Any) -> dict[str, Any]:
+    if not isinstance(type_name, str) or not _has_own(CONTRACT["types"], type_name):
+        return {"ok": False, "errors": [_err("INVALID_SCHEMA", "$", "unknown-type")]}
+    parsed = parse_contract_json(text)
+    if not parsed["ok"]:
+        return parsed
+    return _run_root_value(type_name, parsed["value"])
 
 
 def validate_span(value: Any) -> dict[str, Any]:
@@ -494,9 +705,19 @@ def _required_scopes_for(command: dict[str, Any]) -> list[str]:
 
 def validate_command_submission(command: Any, context: Any) -> dict[str, Any]:
     errors: list[dict[str, str]] = []
+    if isinstance(context, str):
+        parsed = parse_contract_json(context)
+        if not parsed["ok"]:
+            return parsed
+        context = parsed["value"]
     _validate_shape({"ref": "CommandContext"}, context, "$.context", errors)
     if errors:
         return {"ok": False, "errors": errors}
+    if isinstance(command, str):
+        parsed = parse_contract_json(command)
+        if not parsed["ok"]:
+            return parsed
+        command = parsed["value"]
     _validate_shape({"ref": "Command"}, command, "$", errors)
     if errors:
         return {"ok": False, "errors": errors}
@@ -547,12 +768,22 @@ def validate_command_submission(command: Any, context: Any) -> dict[str, Any]:
 
 def validate_chat_request(request: Any, context: Any) -> dict[str, Any]:
     errors: list[dict[str, str]] = []
+    if isinstance(request, str):
+        parsed = parse_contract_json(request)
+        if not parsed["ok"]:
+            return parsed
+        request = parsed["value"]
     _validate_shape({"ref": "IpcRequest"}, request, "$", errors)
     if errors:
         return {"ok": False, "errors": errors}
     req: dict[str, Any] = request
     if req.get("op") != "Chat":
         return {"ok": False, "errors": [_err("INVALID_SCHEMA", "$.op", "expected-chat-op")]}
+    if isinstance(context, str):
+        parsed = parse_contract_json(context)
+        if not parsed["ok"]:
+            return parsed
+        context = parsed["value"]
     _validate_shape({"ref": "ScopeContext"}, context, "$.context", errors)
     if errors:
         return {"ok": False, "errors": errors}
@@ -582,9 +813,19 @@ def validate_chat_request(request: Any, context: Any) -> dict[str, Any]:
 
 def validate_event_for_command(command: Any, event: Any) -> dict[str, Any]:
     errors: list[dict[str, str]] = []
+    if isinstance(command, str):
+        parsed = parse_contract_json(command)
+        if not parsed["ok"]:
+            return parsed
+        command = parsed["value"]
     _validate_shape({"ref": "Command"}, command, "$", errors)
     if errors:
         return {"ok": False, "errors": errors}
+    if isinstance(event, str):
+        parsed = parse_contract_json(event)
+        if not parsed["ok"]:
+            return parsed
+        event = parsed["value"]
     if not _is_plain_object(event):
         _validate_shape({"ref": "ProjectEvent"}, event, "$", errors)
         return {"ok": True} if not errors else {"ok": False, "errors": errors}
@@ -638,56 +879,17 @@ def validate_event_for_command(command: Any, event: Any) -> dict[str, Any]:
     return {"ok": True} if not errors else {"ok": False, "errors": errors}
 
 
-def _js_number(value: float) -> str:
-    if value == 0:
-        return "0"
-    if not math.isfinite(value):
-        raise ValueError("CANONICAL_NON_FINITE_NUMBER")
-    if value.is_integer() and abs(value) < 1e21:
-        return str(int(value))
-    text = repr(float(value))
-    sign = ""
-    if text.startswith("-"):
-        sign = "-"
-        text = text[1:]
-    if "e" in text or "E" in text:
-        mantissa, exponent_text = re.split("[eE]", text)
-        exponent = int(exponent_text)
-    else:
-        mantissa = text
-        exponent = 0
-    if "." in mantissa:
-        int_part, frac_part = mantissa.split(".")
-    else:
-        int_part, frac_part = mantissa, ""
-    raw = int_part + frac_part
-    point_position = len(int_part)
-    leading = len(raw) - len(raw.lstrip("0"))
-    digits = raw.lstrip("0")
-    if digits == "":
-        return "0"
-    n = point_position - leading + exponent
-    k = len(digits)
-    if k <= n <= 21:
-        return sign + digits + "0" * (n - k)
-    if 0 < n <= 21:
-        return sign + digits[:n] + "." + digits[n:]
-    if -6 < n <= 0:
-        return sign + "0." + "0" * (-n) + digits
-    exponent_out = n - 1
-    mantissa_out = digits if k == 1 else digits[0] + "." + digits[1:]
-    return sign + mantissa_out + "e" + ("+" if exponent_out >= 0 else "-") + str(abs(exponent_out))
-
-
 def canonical_json(value: Any) -> str:
     if value is None:
         return "null"
     if isinstance(value, bool):
         return "true" if value else "false"
     if isinstance(value, int):
+        if abs(value) > MAX_SAFE_INTEGER:
+            raise ValueError("CANONICAL_NON_SAFE_NUMBER")
         return str(value)
     if isinstance(value, float):
-        return _js_number(value)
+        raise ValueError("CANONICAL_NON_SAFE_NUMBER")
     if isinstance(value, str):
         return json.dumps(value, ensure_ascii=False)
     if isinstance(value, list):

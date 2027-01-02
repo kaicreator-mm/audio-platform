@@ -12,6 +12,7 @@ import {
   computeTimebase,
   decideIdempotency,
   frameRangeToSpan,
+  parseContractJson,
   validateChatRequest,
   validateClip,
   validateCommand,
@@ -26,6 +27,7 @@ import {
   validateProjectProjection,
   validateProjectSpec,
   validateProposal,
+  validateRawJson,
   validateRef,
   validateSpan,
   validateSseFrame,
@@ -53,6 +55,7 @@ const fixturesDir = join(root, 'tests', 'A02', 'fixtures')
 const portsPythonSrc = join(root, 'packages', 'ports', 'python', 'src')
 
 const sha256 = (text: string): string => createHash('sha256').update(text, 'utf8').digest('hex')
+const UNSAFE_INT = Number.MAX_SAFE_INTEGER + 1
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T
 
 interface FixtureCommand {
@@ -104,6 +107,8 @@ type FnName =
   | 'validateCommandSubmission'
   | 'validateEventForCommand'
   | 'validateChatRequest'
+  | 'parseContractJson'
+  | 'validateRawJson'
   | 'computeTimebase'
   | 'frameRangeToSpan'
   | 'computeInputHash'
@@ -753,21 +758,185 @@ function addAdversarialCases(): void {
     sampleRate: 48000,
   })
 
-  // Canonical JSON and hash parity (including float formatting).
+  // Canonical JSON and hash parity over safe integers only.
   for (const [id, value] of [
     ['object-sorted', { b: 1, a: [true, null, 'x'] }],
-    ['nested', { z: { y: 1, x: [1, 2, 3] }, a: '值' }],
-    ['float-half', 0.5],
-    ['float-integral', 1.0],
-    ['float-neg-zero', -0],
-    ['float-small', 1e-7],
-    ['float-large', 1e21],
-    ['float-decimal', 12345.6789],
+    ['nested', { z: { y: -6, x: [0, 1, 2] }, a: '值' }],
+    ['zero', 0],
+    ['negative', -6],
+    ['max-safe', 9007199254740991],
+    ['min-safe', -9007199254740991],
     ['string-escapes', 'line\n"quote"\\tab\t'],
     ['empty', {}],
   ] as Array<[string, unknown]>) {
     addCase(`adv:canonical:${id}`, 'canonicalJson', value)
   }
+
+  // Strict raw JSON text must reject float ticks and unsafe numbers identically.
+  const rawClip = JSON.stringify(baseClip)
+  const rawTask = JSON.stringify(baseTask)
+  const rawPlanSpec = JSON.stringify(ad.project.spec)
+  const rawConfirm = JSON.stringify(confirm.command)
+  for (const [id, raw] of [
+    ['span-float-start', '{"start":150.0,"end":225}'],
+    ['span-float-end', '{"start":0,"end":225.0}'],
+    ['span-exponent', '{"start":1.5e2,"end":225}'],
+    ['span-unsafe-int', '{"start":0,"end":9007199254740993}'],
+    ['span-valid-raw', '{"start":288000,"end":432000}'],
+    ['span-negative-valid', '{"start":0,"end":1}'],
+    ['span-malformed', '{"start":01,"end":2}'],
+  ] as Array<[string, string]>) {
+    addCase(`raw:span:${id}`, 'validateSpan', raw)
+  }
+  addCase(
+    'raw:clip-sourcein-float',
+    'validateClip',
+    rawClip.replace('"sourceIn":0', '"sourceIn":0.0'),
+  )
+  addCase(
+    'raw:clip-transforms-float',
+    'validateClip',
+    rawClip.replace('"transforms":{', '"transforms":{"opacity":0.5,'),
+  )
+  addCase(
+    'raw:clip-transforms-unsafe',
+    'validateClip',
+    rawClip.replace('"transforms":{', '"transforms":{"gain":9007199254740993,'),
+  )
+  addCase('raw:clip-valid', 'validateClip', rawClip)
+  addCase(
+    'raw:task-planrev-float',
+    'validateTask',
+    rawTask.replace('"planRev":1', '"planRev":1.0'),
+  )
+  addCase(
+    'raw:command-rev-float',
+    'validateCommand',
+    rawConfirm.replace('"expectedRev":6', '"expectedRev":6.0'),
+  )
+  addCase(
+    'raw:spec-samplerate-float',
+    'validateProjectSpec',
+    rawPlanSpec.replace('"sampleRate":48000', '"sampleRate":48000.0'),
+  )
+  addCase(
+    'raw:plan-sourcein-float',
+    'validatePlan',
+    JSON.stringify(basePlan).replace('"sourceIn":0', '"sourceIn":0.0'),
+  )
+  addCase(
+    'raw:plan-transforms-unsafe',
+    'validatePlan',
+    JSON.stringify(basePlan).replace('"transforms":{', '"transforms":{"gain":9007199254740993,'),
+  )
+  addCase(
+    'raw:ipc-stream-after-seq-float',
+    'validateIpcRequest',
+    '{"schemaVersion":"1","op":"StreamEvents","projectId":"proj-ad-umbrella-j1","afterSeq":0.0}',
+  )
+  const streamRequest = ad.ipc.requests.find((request) => request.op === 'StreamEvents')
+  assert.ok(streamRequest)
+  addCase('raw:ipc-stream-valid', 'validateIpcRequest', JSON.stringify(streamRequest))
+  const rawContext = JSON.stringify(confirmContext)
+  addCase(
+    'raw:context-current-rev-float',
+    'validateCommandSubmission',
+    confirm.command,
+    rawContext.replace('"currentRev":6', '"currentRev":6.0'),
+  )
+  addCase('raw:context-valid', 'validateCommandSubmission', confirm.command, rawContext)
+  addCase(
+    'raw:chat-request-string',
+    'validateChatRequest',
+    JSON.stringify(chatRequest),
+    chatContext,
+  )
+
+  for (const [id, value] of [
+    ['transforms-unsafe', { ...baseClip, transforms: { opacity: UNSAFE_INT } }],
+    ['transforms-unsafe-nested', { ...baseClip, transforms: { nested: { values: [1, UNSAFE_INT] } } }],
+    ['transforms-float', { ...baseClip, transforms: { opacity: 0.5 } }],
+    ['transforms-safe-negative', { ...baseClip, transforms: { gainDb: -6, fadeMs: 1000 } }],
+  ] as Array<[string, unknown]>) {
+    addCase(`obj:clip:${id}`, 'validateClip', value)
+  }
+  addCase('obj:plan:transforms-unsafe', 'validatePlan', {
+    ...basePlan,
+    clips: basePlan.clips.map((clip) =>
+      clip.id === baseClip.id
+        ? { ...clip, transforms: { opacity: UNSAFE_INT } }
+        : clip,
+    ),
+  })
+
+  for (const [id, raw] of [
+    ['parse-valid', '{"a":1,"b":[-6,0,9007199254740991],"c":"x","d":true,"e":null}'],
+    ['parse-float', '{"a":150.0}'],
+    ['parse-exponent', '{"a":1e2}'],
+    ['parse-unsafe', '{"a":9007199254740993}'],
+    ['parse-nested-float', '{"a":{"b":[1,2.0]}}'],
+    ['parse-nested-unsafe', '{"a":{"b":[1,9007199254740993]}}'],
+    ['parse-leading-zero', '{"a":01}'],
+    ['parse-trailing-comma', '{"a":1,}'],
+    ['parse-trailing-garbage', '{"a":1} x'],
+    ['parse-empty', ''],
+    ['parse-float-in-string', '{"a":"150.0"}'],
+    ['parse-escaped-string', '{"a":"line\\n\\u4e2d\\""}'],
+    ['parse-negative-unsafe', '{"a":-9007199254740993}'],
+    ['parse-max-safe-negative', '{"a":-9007199254740991}'],
+    ['parse-negative-zero', '{"a":-0}'],
+    ['parse-dot-leading', '.5'],
+    ['parse-plus', '+1'],
+    ['parse-nan', 'NaN'],
+    ['parse-array-trailing', '[1,2,]'],
+    ['parse-two-values', '{"a":1}{"b":2}'],
+    ['parse-unterminated-string', '{"a":"x}'],
+    ['parse-invalid-escape', '{"a":"\\x"}'],
+    ['parse-duplicate-key', '{"a":1,"a":2}'],
+    ['parse-dotted-key', '{"a.b":1}'],
+    ['parse-unicode-key', '{"中":1}'],
+  ] as Array<[string, string]>) {
+    addCase(`raw:${id}`, 'parseContractJson', raw)
+  }
+
+  for (const [id, typeName, text] of [
+    ['span-float', 'Span', '{"start":150.0,"end":225}'],
+    ['span-valid', 'Span', '{"start":0,"end":1}'],
+    ['clip-float', 'Clip', rawClip.replace('"sourceIn":0', '"sourceIn":0.0')],
+    ['task-float', 'Task', rawTask.replace('"planRev":1', '"planRev":1.0')],
+    ['command-float', 'Command', rawConfirm.replace('"expectedRev":6', '"expectedRev":6.0')],
+    ['spec-float', 'ProjectSpec', rawPlanSpec.replace('"sampleRate":48000', '"sampleRate":48000.0')],
+    ['plan-unsafe', 'Plan', JSON.stringify(basePlan).replace('"transforms":{', '"transforms":{"gain":9007199254740993,')],
+    ['unknown-type', 'NoSuchType', '{"start":0,"end":1}'],
+    ['non-string', 'Span', 150],
+  ] as Array<[string, string, unknown]>) {
+    addCase(`raw:validateRaw:${id}`, 'validateRawJson', { typeName, text })
+  }
+
+  addCase('adv:error-event-mismatch-ok', 'validateIpcResponse', {
+    schemaVersion: '1',
+    status: 'error',
+    op: 'SubmitCommand',
+    error: {
+      code: 'EVENT_CONTRACT_MISMATCH',
+      status: 422,
+      message: 'event does not match command',
+      object: confirm.command.id,
+      recovery: 'rebuild the event from the submitted command and replay',
+    },
+  })
+  addCase('adv:error-event-mismatch-status', 'validateIpcResponse', {
+    schemaVersion: '1',
+    status: 'error',
+    op: 'SubmitCommand',
+    error: {
+      code: 'EVENT_CONTRACT_MISMATCH',
+      status: 409,
+      message: 'event does not match command',
+      object: confirm.command.id,
+      recovery: 'rebuild the event from the submitted command and replay',
+    },
+  })
 }
 
 test('TypeScript and Python validators return identical verdicts on the same inputs', () => {
@@ -839,6 +1008,14 @@ test('TypeScript and Python validators return identical verdicts on the same inp
       case 'validateChatRequest':
         result = validateChatRequest(entry.input, entry.context)
         break
+      case 'parseContractJson':
+        result = parseContractJson(entry.input)
+        break
+      case 'validateRawJson': {
+        const input = entry.input as { typeName: unknown; text: unknown }
+        result = validateRawJson(input.typeName, input.text)
+        break
+      }
       case 'computeTimebase': {
         const input = entry.input as {
           fps: unknown
