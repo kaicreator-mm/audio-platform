@@ -9,7 +9,7 @@
  */
 import { analyzeDag } from '@kaicreator/de-core/dag'
 import { draftController, draftJournal } from '@kaicreator/de-core/draft'
-import { graphIndex } from '@kaicreator/de-core/graph'
+import { canonical, graphIndex } from '@kaicreator/de-core/graph'
 import { isForbiddenInheritKey, prefillValues, reduceProposal } from '@kaicreator/de-core/proposal'
 import { planRoutes } from '@kaicreator/de-core/router'
 import { bindTask, selectionIndex } from '@kaicreator/de-core/task-dag'
@@ -33,6 +33,10 @@ import type { GraphReference, GraphV1 } from '@kaicreator/de-core/graph'
 import type { ProposalIssue, ProposalReduction } from '@kaicreator/de-core/proposal'
 import type { RoutePlan } from '@kaicreator/de-core/router'
 import type { MemoryPlan } from '@kaicreator/de-core/task-memory'
+import type {
+  TransitionEvent,
+  TransitionInstance,
+} from '@kaicreator/de-core/task-policy'
 import type { RequiredRef, TemplateValidation } from '@kaicreator/de-core/task-template'
 import type { DataAssessment, DataGap, DataProposal } from '@kaicreator/de-data/task-view'
 import type { FormHandle } from '@kaicreator/de-ui/form'
@@ -101,6 +105,14 @@ export interface TaskSnapshot {
   revision: number
   phase: TaskPhase
   state?: string
+  attempts?: number
+  attempt?: number
+  retryCount?: number
+  runRef?: string
+  lastRunRef?: string
+  deadlineAt?: number
+  waitingUntil?: number
+  waitingSince?: number
   allowedOps: readonly string[]
   contextVersion: string
   values: Record<string, unknown>
@@ -298,13 +310,21 @@ export function guardTaskTransition(
   request: TaskTransitionRequest,
 ): TaskTransitionDecision {
   const task = scope.readTask(request.taskId)
-  const instance: Record<string, unknown> = {
+  const instance: TransitionInstance = {
     taskId: task.taskId,
     revision: task.revision,
     phase: task.phase,
     state: task.state ?? task.phase,
   }
-  const event: Record<string, unknown> = {
+  if (task.attempts !== undefined) instance.attempts = task.attempts
+  if (task.attempt !== undefined) instance.attempt = task.attempt
+  if (task.retryCount !== undefined) instance.retryCount = task.retryCount
+  if (task.runRef !== undefined) instance.runRef = task.runRef
+  if (task.lastRunRef !== undefined) instance.lastRunRef = task.lastRunRef
+  if (task.deadlineAt !== undefined) instance.deadlineAt = task.deadlineAt
+  if (task.waitingUntil !== undefined) instance.waitingUntil = task.waitingUntil
+  if (task.waitingSince !== undefined) instance.waitingSince = task.waitingSince
+  const event: TransitionEvent = {
     kind: request.event.kind,
     taskId: task.taskId,
     expectedRevision: request.event.expectedRevision,
@@ -313,14 +333,13 @@ export function guardTaskTransition(
   if (request.event.evidenceRefs !== undefined) {
     event.evidenceRefs = [...request.event.evidenceRefs]
   }
-  const args: Record<string, unknown> = {
+  return guardTransition({
     instance,
     event,
     template: request.template,
     now: request.now,
-  }
-  if (request.evidence !== undefined) args.evidence = request.evidence
-  return guardTransition(args) as unknown as TaskTransitionDecision
+    ...(request.evidence !== undefined ? { evidence: request.evidence } : {}),
+  }) as unknown as TaskTransitionDecision
 }
 
 /* ------------------------------------------------------------------ */
@@ -508,15 +527,12 @@ export function createDerivedTaskProposal(
     }
   }
   const safeFields = allowed.filter((field) => !forbiddenPaths.has(field))
+  const inheritedFields = safeFields.filter(
+    (field) =>
+      Object.hasOwn(prefill.values, field) && prefill.fieldSources[field] === 'inherited',
+  )
   const inheritedValues: Record<string, unknown> = {}
-  for (const field of safeFields) {
-    if (
-      Object.hasOwn(prefill.values, field) &&
-      prefill.fieldSources[field] === 'inherited'
-    ) {
-      inheritedValues[field] = prefill.values[field]
-    }
-  }
+  for (const field of inheritedFields) inheritedValues[field] = prefill.values[field]
   const proposal: TaskProposal = {
     id: request.id,
     revision: request.revision ?? 0,
@@ -531,7 +547,7 @@ export function createDerivedTaskProposal(
     derivedFrom: {
       taskId: sourceTask.taskId,
       revision: sourceTask.revision,
-      fields: safeFields,
+      fields: inheritedFields,
       values: inheritedValues,
     },
   }
@@ -542,17 +558,10 @@ export function createDerivedTaskProposal(
 /* de-core/task-memory · planMemory                                    */
 /* ------------------------------------------------------------------ */
 
-export interface TaskMemoryLiveTask {
-  taskId: string
-  revision: number
-  phase: string
-}
-
 export interface TaskMemoryRequest {
   records: readonly Record<string, unknown>[]
   revokedRefs?: readonly unknown[]
   query?: string | Record<string, unknown>
-  liveTasks?: readonly TaskMemoryLiveTask[]
   now: number
   budget: number
   reserved?: number
@@ -561,17 +570,13 @@ export interface TaskMemoryRequest {
 
 /** Plans router memory within the current project scope and live task set. */
 export function planTaskMemory(scope: TaskScope, request: TaskMemoryRequest): MemoryPlan {
-  let liveTasks: TaskMemoryLiveTask[]
-  if (request.liveTasks !== undefined) {
-    liveTasks = request.liveTasks.map((live) => {
-      const task = scope.readTask(live.taskId)
-      return { taskId: task.taskId, revision: live.revision, phase: live.phase }
-    })
-  } else {
-    liveTasks = scope
-      .listTasks()
-      .map((task) => ({ taskId: task.taskId, revision: task.revision, phase: task.phase }))
-  }
+  // Live task snapshots always come from the authoritative project scope; caller-supplied
+  // liveTasks values are never trusted or merged.
+  const liveTasks = scope.listTasks().map((task) => ({
+    taskId: task.taskId,
+    revision: task.revision,
+    phase: task.phase,
+  }))
   let query: Record<string, unknown>
   if (typeof request.query === 'string') {
     query = { text: request.query, scope: scope.projectId }
@@ -609,16 +614,87 @@ export interface TaskDataRequest {
   facts: readonly Record<string, unknown>[]
   invalidRefs?: readonly unknown[]
   now: number
-  readableScopes?: readonly string[]
   existingProposals?: readonly unknown[]
   existingWork?: readonly unknown[]
+}
+
+interface EnumConstraint {
+  field: string
+  allowed: readonly unknown[]
+}
+
+interface ContractEnumEntry {
+  id: string
+  version: unknown
+  constraints: EnumConstraint[]
+}
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return (
+    value !== null &&
+    typeof value === 'object' &&
+    !Array.isArray(value) &&
+    Object.getPrototypeOf(value) === Object.prototype
+  )
+}
+
+function scopeMatchesProject(scopeValue: unknown, projectId: string): boolean {
+  if (scopeValue === undefined) return true
+  if (typeof scopeValue === 'string') return scopeValue === projectId
+  if (isPlainRecord(scopeValue)) {
+    const value = scopeValue.scope ?? scopeValue.id
+    return value === undefined || value === projectId
+  }
+  return false
+}
+
+function factContractRef(rawFact: Record<string, unknown>): { id: string; version?: unknown } | null {
+  const raw = rawFact.contractRef ?? rawFact.contract ?? rawFact.contractId
+  if (typeof raw === 'string') {
+    const at = raw.lastIndexOf('@')
+    if (at > 0 && at < raw.length - 1) return { id: raw.slice(0, at), version: raw.slice(at + 1) }
+    return { id: raw }
+  }
+  if (isPlainRecord(raw)) {
+    const id = raw.id ?? raw.contractId
+    if (typeof id !== 'string') return null
+    const version = raw.version ?? raw.contractVersion
+    return version === undefined ? { id } : { id, version }
+  }
+  return null
+}
+
+function sanitizeContract(
+  raw: unknown,
+  projectId: string,
+): { contract: unknown; constraints: EnumConstraint[] } {
+  if (!isPlainRecord(raw)) return { contract: clone(raw), constraints: [] }
+  const contract = clone(raw)
+  const constraints: EnumConstraint[] = []
+  const schema = contract.schema
+  const enforce = scopeMatchesProject(contract.scope, projectId)
+  if (isPlainRecord(schema) && isPlainRecord(schema.properties)) {
+    for (const [field, property] of Object.entries(schema.properties)) {
+      if (!isPlainRecord(property) || !Object.hasOwn(property, 'enum')) continue
+      const allowed = property.enum
+      if (enforce && Array.isArray(allowed)) constraints.push({ field, allowed: [...allowed] })
+      delete property.enum
+    }
+  }
+  return { contract, constraints }
 }
 
 export type TaskDataGap = DataGap
 export type TaskDataProposal = DataProposal
 export type TaskDataAssessment = DataAssessment
 
-/** Projects the task data view for a real task revision, filtered to its project. */
+/**
+ * Projects the task data view for a real task revision, filtered to its project.
+ * Caller-readable scopes are never forwarded. Because the locked de-data package
+ * rejects enum schemas (undefined check in checkSchemaStructure), the adapter
+ * extracts top-level enum constraints from visible contracts, marks violating
+ * facts invalid through DE invalidRefs, and sends DE an enum-free schema clone.
+ */
 export function assessTaskData(scope: TaskScope, request: TaskDataRequest): TaskDataAssessment {
   const task = scope.readTask(request.taskId)
   const scopeRecord: Record<string, unknown> = {
@@ -626,23 +702,92 @@ export function assessTaskData(scope: TaskScope, request: TaskDataRequest): Task
     taskId: task.taskId,
     revision: task.revision,
   }
-  if (request.readableScopes !== undefined) {
-    scopeRecord.allowedScopes = [...request.readableScopes]
-  }
   if (request.existingProposals !== undefined) {
     scopeRecord.existingProposals = [...request.existingProposals]
   }
   if (request.existingWork !== undefined) {
     scopeRecord.existingWork = [...request.existingWork]
   }
+  const contractEntries: ContractEnumEntry[] = []
+  let contracts: unknown
+  if (request.contracts !== undefined) {
+    if (Array.isArray(request.contracts)) {
+      contracts = request.contracts.map((raw) => {
+        const sanitized = sanitizeContract(raw, scope.projectId)
+        if (
+          isPlainRecord(sanitized.contract) &&
+          typeof sanitized.contract.id === 'string' &&
+          sanitized.constraints.length > 0
+        ) {
+          contractEntries.push({
+            id: sanitized.contract.id,
+            version: sanitized.contract.version,
+            constraints: sanitized.constraints,
+          })
+        }
+        return sanitized.contract
+      })
+    } else {
+      const entries: Array<[string, unknown]> = []
+      for (const [key, raw] of Object.entries(request.contracts)) {
+        const sanitized = sanitizeContract(raw, scope.projectId)
+        if (
+          isPlainRecord(sanitized.contract) &&
+          typeof sanitized.contract.id === 'string' &&
+          sanitized.constraints.length > 0
+        ) {
+          contractEntries.push({
+            id: sanitized.contract.id,
+            version: sanitized.contract.version,
+            constraints: sanitized.constraints,
+          })
+        }
+        entries.push([key, sanitized.contract])
+      }
+      contracts = Object.fromEntries(entries)
+    }
+  }
+  const invalidRefs: unknown[] =
+    request.invalidRefs !== undefined ? [...request.invalidRefs] : []
+  const seenEnumInvalid = new Set<string>()
+  for (const rawFact of request.facts) {
+    if (!isPlainRecord(rawFact)) continue
+    if (!scopeMatchesProject(rawFact.scope, scope.projectId)) continue
+    if (typeof rawFact.id !== 'string') continue
+    const ref = factContractRef(rawFact)
+    const value = rawFact.value
+    if (!isPlainRecord(value)) continue
+    const candidateEntries =
+      ref === null
+        ? contractEntries
+        : contractEntries.filter(
+            (entry) =>
+              entry.id === ref.id &&
+              (ref.version === undefined ||
+                entry.version === undefined ||
+                String(entry.version) === String(ref.version)),
+          )
+    for (const entry of candidateEntries) {
+      for (const constraint of entry.constraints) {
+        if (!Object.hasOwn(value, constraint.field)) continue
+        if (constraint.allowed.some((candidate) => candidate === value[constraint.field])) {
+          continue
+        }
+        const key = `${rawFact.id}@${String(rawFact.version)}`
+        if (seenEnumInvalid.has(key)) continue
+        seenEnumInvalid.add(key)
+        invalidRefs.push({ id: rawFact.id, version: rawFact.version })
+      }
+    }
+  }
   const args: Record<string, unknown> = {
     requirements: request.requirements,
     facts: request.facts,
-    invalidRefs: request.invalidRefs !== undefined ? [...request.invalidRefs] : [],
+    invalidRefs,
     now: request.now,
     scope: scopeRecord,
   }
-  if (request.contracts !== undefined) args.contracts = request.contracts
+  if (contracts !== undefined) args.contracts = contracts
   return clone(assessData(args))
 }
 
@@ -737,21 +882,23 @@ export function mountTaskChat(host: HTMLElement, options: TaskChatOptions): Task
   const hostSubscribe = options.subscribe
   let channel: MessagesChannel | undefined
   if (!readOnly && (hostSend !== undefined || hostSubscribe !== undefined)) {
-    const bridge: MessagesChannel = {
-      async send(message: OutgoingMessage) {
+    const bridge: {
+      send?: (message: OutgoingMessage) => Promise<void>
+      subscribe?: (listener: (batch: ChatMessage[]) => unknown) => () => void
+    } = {}
+    if (hostSend !== undefined) {
+      bridge.send = async (message: OutgoingMessage): Promise<void> => {
         if (message.conversationId !== task.taskId) {
           throw new ElementsError('SCOPE', 'outgoing message does not belong to this task')
         }
-        if (hostSend === undefined) {
-          throw new ElementsError('NO_TRANSPORT', 'no send callback configured')
-        }
         await hostSend(message, context)
-      },
+      }
     }
     if (hostSubscribe !== undefined) {
       bridge.subscribe = (listener) => hostSubscribe(listener)
     }
-    channel = bridge
+    // A subscribe-only channel has no send: mountMessages renders no composer and locks cards.
+    channel = bridge as unknown as MessagesChannel
   }
   const messagesOptions: MessagesOptions = {
     conversationId: task.taskId,
@@ -772,8 +919,11 @@ export function mountTaskChat(host: HTMLElement, options: TaskChatOptions): Task
     cursor: () => view.cursor(),
     async send(message) {
       if (readOnly) throw new ElementsError('READ_ONLY', `task ${task.taskId} is terminal`)
-      if (channel === undefined) throw new ElementsError('NO_TRANSPORT', 'chat has no writable transport')
-      await channel.send(message)
+      const sendMessage = channel?.send
+      if (sendMessage === undefined) {
+        throw new ElementsError('NO_TRANSPORT', 'chat has no writable transport')
+      }
+      await sendMessage.call(channel, message)
     },
     destroy: () => view.destroy(),
   }
@@ -977,6 +1127,49 @@ export interface BuiltTaskGraph {
   selection: TaskSelection | null
 }
 
+// Deterministic browser-safe 64-bit FNV-1a content digest over DE canonical JSON.
+function fnv1a64Hex(text: string): string {
+  let hash = 0xcbf29ce484222325n
+  for (let index = 0; index < text.length; index += 1) {
+    hash ^= BigInt(text.charCodeAt(index))
+    hash = BigInt.asUintN(64, hash * 0x100000001b3n)
+  }
+  return hash.toString(16).padStart(16, '0')
+}
+
+function taskGraphContentDigest(
+  ref: GraphReference,
+  tasks: readonly TaskSnapshot[],
+  nodeByTask: Map<string, string>,
+): string {
+  const content = {
+    ref: {
+      host: ref.host,
+      scope: ref.scope,
+      graphId: ref.graphId,
+      revision: ref.revision,
+    },
+    tasks: tasks.map((task) => ({
+      taskId: task.taskId,
+      projectId: task.projectId,
+      definitionId: task.definitionId,
+      definitionVersion: task.definitionVersion,
+      revision: task.revision,
+      phase: task.phase,
+      state: task.state ?? null,
+      allowedOps: [...task.allowedOps],
+      contextVersion: task.contextVersion,
+      values: task.values,
+      title: task.title ?? null,
+      nodeId: nodeByTask.get(task.taskId) ?? null,
+      dependsOn: [...(task.dependsOn ?? [])],
+      derivedFrom: task.derivedFrom ?? null,
+      resultRef: task.resultRef ?? null,
+    })),
+  }
+  return `tasks:${fnv1a64Hex(canonical(content))}`
+}
+
 /**
  * Builds a graph.v1 from real tasks, validates it through de-core/graph and
  * de-core/dag, binds every DAG node through bindTask, and creates the strict
@@ -1026,8 +1219,8 @@ export function createTaskGraph(scope: TaskScope, options: TaskGraphOptions = {}
         throw new ElementsError('SHAPE', `duplicate dependency ${dependency}`)
       }
       seenDependencies.add(dependency)
-      let fromNode = nodeByTask.get(dependency)
-      if (fromNode === undefined && taskByNode.has(dependency)) fromNode = dependency
+      // dependsOn references task IDs only; DAG node positions are never accepted.
+      const fromNode = nodeByTask.get(dependency)
       if (fromNode === undefined) {
         scope.readTask(dependency)
         throw new ElementsError(
@@ -1049,7 +1242,7 @@ export function createTaskGraph(scope: TaskScope, options: TaskGraphOptions = {}
   const graphInput: GraphV1 = {
     schema: 'graph.v1',
     ref,
-    sourceDigest: `tasks:${projectId}:${ref.revision}:${nodes.length}:${edges.length}`,
+    sourceDigest: taskGraphContentDigest(ref, tasks, nodeByTask),
     nodes,
     edges,
   }
@@ -1130,6 +1323,7 @@ export interface TaskBoardOptions extends TaskGraphOptions {
     context: { projectId: string; taskId: string },
   ) => void
   onIntent?: (intent: TaskBoardIntent, context: { projectId: string }) => void
+  onDeselect?: (context: { projectId: string; taskId: string }) => void
 }
 
 export interface TaskBoardHandle {
@@ -1153,8 +1347,17 @@ export function mountTaskBoard(host: HTMLElement, options: TaskBoardOptions): Ta
   const events: Record<string, unknown> = {
     select(selection: unknown) {
       if (selection === null || selection === undefined) {
+        const previous = model.selection as TaskSelection | null
+        const previousTaskId =
+          previous !== null && typeof previous === 'object' && typeof previous.nodeId === 'string'
+            ? built.taskByNode.get(previous.nodeId)
+            : undefined
         model.selection = null
+        built.selection = null
         refresh?.()
+        if (previousTaskId !== undefined) {
+          options.onDeselect?.({ projectId: options.scope.projectId, taskId: previousTaskId })
+        }
         return
       }
       const validated = built.decodeSelection(selection)

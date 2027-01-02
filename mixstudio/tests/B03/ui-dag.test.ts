@@ -3,11 +3,19 @@ import test from 'node:test'
 import { bindTask } from '@kaicreator/de-core/task-dag'
 import {
   createTaskGraph,
+  createTaskScope,
   mountTaskBoard,
   mountTaskReview,
 } from '../../packages/elements/src/index.ts'
 import { installDom, must, tick } from './dom.ts'
-import { umbrellaScope } from './fixtures.ts'
+import {
+  ALL_TASKS,
+  AUDIO_ONLY_PLAN,
+  DEFINITIONS,
+  UM_ACTIVE_PLAN,
+  UM_ACTIVE_SHOT,
+  umbrellaScope,
+} from './fixtures.ts'
 
 interface SelectionShape {
   ref: { host: string; scope: string; graphId: string; revision: string }
@@ -154,12 +162,75 @@ test('createTaskGraph binds real task IDs through bindTask and strict selectionI
   assert.equal(scope.listTasks().length, before)
 })
 
+test('createTaskGraph only accepts task IDs in dependsOn and hashes real task content', () => {
+  const scope = umbrellaScope()
+  const base = createTaskGraph(scope, { graphId: 'digest-graph', revision: '1' })
+  const again = createTaskGraph(scope, { graphId: 'digest-graph', revision: '1' })
+  assert.equal(base.graph.sourceDigest, again.graph.sourceDigest)
+  assert.notEqual(base.graph.sourceDigest, 'tasks:proj-umbrella:1:4:3')
+
+  const changedValues = umbrellaScope(
+    ALL_TASKS.map((task) =>
+      task.taskId === 'task-ad-shot-3'
+        ? { ...task, values: { ...task.values, shotId: 'shot-9' } }
+        : task,
+    ),
+  )
+  const changed = createTaskGraph(changedValues, { graphId: 'digest-graph', revision: '1' })
+  assert.notEqual(changed.graph.sourceDigest, base.graph.sourceDigest)
+
+  const changedTitle = umbrellaScope(
+    ALL_TASKS.map((task) =>
+      task.taskId === 'task-ad-plan-1' ? { ...task, title: '改过的标题' } : task,
+    ),
+  )
+  const retitled = createTaskGraph(changedTitle, { graphId: 'digest-graph', revision: '1' })
+  assert.notEqual(retitled.graph.sourceDigest, base.graph.sourceDigest)
+
+  const changedRevision = umbrellaScope(
+    ALL_TASKS.map((task) =>
+      task.taskId === 'task-ad-shot-3' ? { ...task, revision: 9 } : task,
+    ),
+  )
+  const revised = createTaskGraph(changedRevision, { graphId: 'digest-graph', revision: '1' })
+  assert.notEqual(revised.graph.sourceDigest, base.graph.sourceDigest)
+
+  // nodeId is a DAG position, never an accepted dependsOn reference.
+  const nodeIdDependency = createTaskScope({
+    projectId: 'proj-umbrella',
+    tasks: [UM_ACTIVE_PLAN, { ...UM_ACTIVE_SHOT, dependsOn: ['node-plan'] }],
+    definitions: DEFINITIONS,
+  })
+  expectCode(() => createTaskGraph(nodeIdDependency), 'NOT_FOUND')
+
+  const selfNodeDependency = createTaskScope({
+    projectId: 'proj-umbrella',
+    tasks: [UM_ACTIVE_PLAN, { ...UM_ACTIVE_SHOT, dependsOn: ['node-shot-3'] }],
+    definitions: DEFINITIONS,
+  })
+  expectCode(() => createTaskGraph(selfNodeDependency), 'NOT_FOUND')
+
+  // Cross-project task IDs fail closed and never create a silent edge.
+  const crossProject = createTaskScope({
+    projectId: 'proj-umbrella',
+    tasks: [
+      UM_ACTIVE_PLAN,
+      { ...UM_ACTIVE_SHOT, dependsOn: ['task-audio-plan-1'] },
+      AUDIO_ONLY_PLAN,
+    ],
+    definitions: DEFINITIONS,
+  })
+  expectCode(() => createTaskGraph(crossProject), 'DENIED')
+  assert.equal(crossProject.listTasks().length, 2)
+})
+
 test('mountTaskBoard mounts mountTaskDag, returns selections for real task IDs and creates no task', async () => {
   const { host, cleanup } = installDom()
   try {
     const scope = umbrellaScope()
     const before = scope.listTasks().map((task) => task.taskId)
     const selections: Array<{ selection: SelectionShape; context: ContextShape }> = []
+    const deselections: ContextShape[] = []
     const intents: Array<{ intent: unknown; context: { projectId: string } }> = []
     const board = mountTaskBoard(host, {
       scope,
@@ -172,6 +243,9 @@ test('mountTaskBoard mounts mountTaskDag, returns selections for real task IDs a
       },
       onIntent: (intent, context) => {
         intents.push({ intent, context })
+      },
+      onDeselect: (context) => {
+        deselections.push(context)
       },
     })
     const shadow = must(host.shadowRoot, 'shadow root')
@@ -223,6 +297,25 @@ test('mountTaskBoard mounts mountTaskDag, returns selections for real task IDs a
     await tick()
     assert.equal(selections.length, 2)
     assert.equal(must(selections[1], 'second selection').context.taskId, 'task-ad-audio-mix')
+    assert.deepEqual(
+      scope.listTasks().map((task) => task.taskId),
+      before,
+    )
+
+    // Deselect clears the board selection and reports the previous task without creating work.
+    buttonByText(inspector, '返回').click()
+    await tick()
+    assert.deepEqual(deselections, [{ projectId: 'proj-umbrella', taskId: 'task-ad-audio-mix' }])
+    assert.equal(board.model.selection, null)
+    assert.match(inspector.textContent ?? '', /请选择节点/)
+    assert.equal(
+      Array.from(graphRoot(host).querySelectorAll('button.item')).some(
+        (button) => button.getAttribute('aria-pressed') === 'true',
+      ),
+      false,
+    )
+    assert.equal(selections.length, 2)
+    assert.equal(intents.length, 1)
     assert.deepEqual(
       scope.listTasks().map((task) => task.taskId),
       before,

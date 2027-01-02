@@ -245,6 +245,72 @@ test('completed task chat is read-only: history visible, no composer, cards lock
   }
 })
 
+test('subscribe-only mountTaskChat exposes no send transport, composer or editable cards', async () => {
+  const { host, cleanup } = installDom()
+  try {
+    const scope = umbrellaScope()
+    let listener: ((batch: ChatMessage[]) => unknown) | undefined
+    let unsubscribed = false
+    const chat = mountTaskChat(host, {
+      scope,
+      taskId: 'task-ad-shot-3',
+      selfId: 'creator-1',
+      messages: [
+        formCardMessage('task-ad-shot-3', 'card-sub', 1, {
+          props: {
+            title: '只读表单',
+            fields: [{ name: 'priceMinor', type: 'integer', label: '价格（分）', value: 12900 }],
+          },
+        }),
+      ],
+      subscribe: (push) => {
+        listener = push
+        return () => {
+          unsubscribed = true
+        }
+      },
+    })
+    assert.equal(chat.readOnly, false)
+    const shadow = must(host.shadowRoot, 'shadow root')
+    assert.equal(shadow.querySelector('textarea'), null)
+    assert.equal(shadow.querySelectorAll('form').length, 0)
+    const cardDiv = must(
+      shadow.querySelector('article[data-card="true"] div') as HTMLElement | null,
+      'card div',
+    )
+    const cardRoot = must(cardDiv.shadowRoot, 'card shadow')
+    const controls = Array.from(
+      cardRoot.querySelectorAll('input,select,button,textarea'),
+    ) as Array<HTMLInputElement | HTMLSelectElement | HTMLButtonElement | HTMLTextAreaElement>
+    assert.ok(controls.length > 0)
+    assert.equal(
+      controls.every((control) => control.disabled),
+      true,
+    )
+
+    const push = must(listener, 'subscribe listener')
+    push([textMessage('task-ad-shot-3', 'm-sub', 2, 'host', '订阅推送消息')])
+    assert.equal(shadow.querySelectorAll('article').length, 2)
+    assert.match(shadow.textContent ?? '', /订阅推送消息/)
+
+    await assert.rejects(
+      async () =>
+        chat.send({
+          v: 1,
+          conversationId: 'task-ad-shot-3',
+          id: 'no-transport',
+          type: 'text',
+          payload: { text: '无法发送' },
+        }),
+      (error: unknown) => (error as { code?: string }).code === 'NO_TRANSPORT',
+    )
+    chat.destroy()
+    assert.equal(unsubscribed, true)
+  } finally {
+    cleanup()
+  }
+})
+
 test('cross-project task chat is denied and history cannot mix conversations', () => {
   const { host, cleanup } = installDom()
   try {

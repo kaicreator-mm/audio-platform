@@ -22,6 +22,37 @@ declare module '@kaicreator/de-core/router' {
 }
 
 declare module '@kaicreator/de-core/task-policy' {
+  export interface TransitionInstance {
+    taskId: string
+    revision: number
+    phase: string
+    state?: string
+    attempts?: number
+    attempt?: number
+    retryCount?: number
+    runRef?: string
+    lastRunRef?: string
+    deadlineAt?: number
+    waitingUntil?: number
+    waitingSince?: number
+  }
+
+  export interface TransitionEvent {
+    kind: string
+    taskId: string
+    expectedRevision: number
+    runRef?: string
+    evidenceRefs?: readonly string[]
+  }
+
+  export interface TransitionInput {
+    instance: TransitionInstance
+    event: TransitionEvent
+    template: Record<string, unknown>
+    evidence?: unknown
+    now: number
+  }
+
   export interface TransitionDecision {
     allowed: boolean
     reason: string
@@ -29,7 +60,7 @@ declare module '@kaicreator/de-core/task-policy' {
     expectedRevision: number
   }
 
-  export function guardTransition(input: Record<string, unknown>): TransitionDecision
+  export function guardTransition(input: TransitionInput): TransitionDecision
 }
 
 declare module '@kaicreator/de-core/proposal' {

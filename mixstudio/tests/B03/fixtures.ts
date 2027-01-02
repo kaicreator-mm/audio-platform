@@ -340,7 +340,7 @@ export function productPriceContract(scope = 'proj-umbrella'): Record<string, un
       type: 'object',
       properties: {
         priceMinor: { type: 'integer', required: true, min: 0 },
-        currency: { type: 'string', required: true, minLength: 3, maxLength: 3 },
+        currency: { type: 'string', required: true, enum: ['CNY', 'USD'] },
       },
     },
     units: { priceMinor: 'minorUnits', currency: 'currency' },

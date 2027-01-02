@@ -184,9 +184,18 @@ test('elements adapters return the exact locked DE decision results', () => {
     invalidRefs: [],
     now: T0,
   })
+  // The locked de-data package cannot accept enum schemas; compare against the
+  // equivalent enum-free schema while the adapter enforces the enum constraint itself.
+  const directContract = productPriceContract()
+  const directSchema = directContract.schema as {
+    properties?: Record<string, Record<string, unknown>>
+  }
+  if (directSchema.properties?.currency !== undefined) {
+    delete directSchema.properties.currency.enum
+  }
   const directAssessed = assessData({
     requirements: [priceRequirement()],
-    contracts: [productPriceContract()],
+    contracts: [directContract],
     facts: [priceFact()],
     invalidRefs: [],
     now: T0,

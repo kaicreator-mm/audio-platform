@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { guardTransition } from '@kaicreator/de-core/task-policy'
 import {
   applyTaskProposal,
   assessTaskData,
   createDerivedTaskProposal,
+  createTaskScope,
   digestTaskTemplate,
   guardTaskTransition,
   planTaskMemory,
@@ -15,12 +17,15 @@ import type { TaskSnapshot } from '../../packages/elements/src/index.ts'
 import {
   ALL_TASKS,
   DAY,
+  DEFINITIONS,
   HOUR,
   PRICE_BINDINGS,
   PRICE_CATALOG,
   PRICE_FIXTURES,
   T0,
+  UM_ACTIVE_PLAN,
   UM_COMPLETED_PRICE,
+  UM_WAITING_AUDIO,
   memoryRecord,
   priceFact,
   priceProposal,
@@ -305,6 +310,192 @@ test('transition: task-policy guards real task instances and closes terminal wri
   assert.equal(timeout.reason, 'TIMED_OUT')
   assert.equal(timeout.nextPhase, 'failedRecoverable')
 
+  // Retry budgets, run references and timeout deadlines match direct guardTransition.
+  const retryTemplate = template
+  const retryBase: TaskSnapshot = {
+    ...UM_ACTIVE_PLAN,
+    taskId: 'task-ad-retry-1',
+    revision: 7,
+    phase: 'failedRecoverable',
+    state: 'failedRecoverable',
+    allowedOps: ['continue', 'read', 'follow', 'cancel'],
+    attempts: 1,
+    runRef: 'run-prev-1',
+  }
+  const timeoutWait: TaskSnapshot = {
+    ...UM_WAITING_AUDIO,
+    taskId: 'task-ad-wait-deadline',
+    revision: 2,
+    deadlineAt: T0 + 5000,
+  }
+  const untilWait: TaskSnapshot = {
+    ...UM_WAITING_AUDIO,
+    taskId: 'task-ad-wait-until',
+    revision: 2,
+    waitingUntil: T0 + 6000,
+  }
+  const sinceWait: TaskSnapshot = {
+    ...UM_WAITING_AUDIO,
+    taskId: 'task-ad-wait-since',
+    revision: 2,
+    waitingSince: T0 - 500,
+  }
+  const retryVariant = (taskId: string, extra: Partial<TaskSnapshot>): TaskSnapshot => ({
+    ...UM_ACTIVE_PLAN,
+    taskId,
+    revision: 7,
+    phase: 'failedRecoverable',
+    state: 'failedRecoverable',
+    allowedOps: ['continue', 'read', 'follow', 'cancel'],
+    ...extra,
+  })
+  const retryAttemptTask = retryVariant('task-ad-retry-attempt', { attempt: 2 })
+  const retryCountTask = retryVariant('task-ad-retry-count', { retryCount: 1 })
+  const retryLastTask = retryVariant('task-ad-retry-last', { lastRunRef: 'run-prev-2' })
+  const extraScope = createTaskScope({
+    projectId: 'proj-umbrella',
+    tasks: [
+      retryBase,
+      retryAttemptTask,
+      retryCountTask,
+      retryLastTask,
+      timeoutWait,
+      untilWait,
+      sinceWait,
+    ],
+    definitions: DEFINITIONS,
+  })
+  const directTransition = (
+    task: TaskSnapshot,
+    event: { kind: string; expectedRevision: number; runRef?: string },
+    now: number,
+    transitionTemplate: Record<string, unknown>,
+  ) =>
+    guardTransition({
+      instance: {
+        taskId: task.taskId,
+        revision: task.revision,
+        phase: task.phase,
+        state: task.state ?? task.phase,
+        ...(task.attempts !== undefined ? { attempts: task.attempts } : {}),
+        ...(task.attempt !== undefined ? { attempt: task.attempt } : {}),
+        ...(task.retryCount !== undefined ? { retryCount: task.retryCount } : {}),
+        ...(task.runRef !== undefined ? { runRef: task.runRef } : {}),
+        ...(task.lastRunRef !== undefined ? { lastRunRef: task.lastRunRef } : {}),
+        ...(task.deadlineAt !== undefined ? { deadlineAt: task.deadlineAt } : {}),
+        ...(task.waitingUntil !== undefined ? { waitingUntil: task.waitingUntil } : {}),
+        ...(task.waitingSince !== undefined ? { waitingSince: task.waitingSince } : {}),
+      },
+      event: {
+        kind: event.kind,
+        taskId: task.taskId,
+        expectedRevision: event.expectedRevision,
+        ...(event.runRef !== undefined ? { runRef: event.runRef } : {}),
+      },
+      template: transitionTemplate,
+      now,
+    })
+  const parityTransition = (
+    task: TaskSnapshot,
+    event: { kind: string; expectedRevision: number; runRef?: string },
+    now = T0,
+    transitionTemplate: Record<string, unknown> = retryTemplate,
+  ) => {
+    const got = guardTaskTransition(extraScope, {
+      taskId: task.taskId,
+      event,
+      template: transitionTemplate,
+      now,
+    })
+    assert.deepEqual(got, directTransition(task, event, now, transitionTemplate))
+    return got
+  }
+
+  const retryAllowed = parityTransition(retryBase, {
+    kind: 'retry',
+    expectedRevision: 7,
+    runRef: 'run-next-1',
+  })
+  assert.equal(retryAllowed.allowed, true)
+  assert.equal(retryAllowed.nextPhase, 'active')
+
+  const retryLimit = parityTransition(retryAttemptTask, {
+    kind: 'retry',
+    expectedRevision: 7,
+    runRef: 'run-next-2',
+  })
+  assert.equal(retryLimit.allowed, false)
+  assert.equal(retryLimit.reason, 'RETRY_LIMIT')
+
+  const retryCountLimit = parityTransition(retryCountTask, {
+    kind: 'retry',
+    expectedRevision: 7,
+    runRef: 'run-next-3',
+  })
+  assert.equal(retryCountLimit.allowed, false)
+  assert.equal(retryCountLimit.reason, 'RETRY_LIMIT')
+
+  const retryReused = parityTransition(retryBase, {
+    kind: 'retry',
+    expectedRevision: 7,
+    runRef: 'run-prev-1',
+  })
+  assert.equal(retryReused.allowed, false)
+  assert.equal(retryReused.reason, 'RUN_REUSED')
+
+  const lastRunReused = parityTransition(retryLastTask, {
+    kind: 'retry',
+    expectedRevision: 7,
+    runRef: 'run-prev-2',
+  })
+  assert.equal(lastRunReused.allowed, false)
+  assert.equal(lastRunReused.reason, 'RUN_REUSED')
+
+  const earlyDeadline = parityTransition(
+    timeoutWait,
+    { kind: 'timeout', expectedRevision: 2 },
+    T0 + 4999,
+  )
+  assert.equal(earlyDeadline.allowed, false)
+  assert.equal(earlyDeadline.reason, 'TIMEOUT_NOT_DUE')
+  const dueDeadline = parityTransition(
+    timeoutWait,
+    { kind: 'timeout', expectedRevision: 2 },
+    T0 + 5000,
+  )
+  assert.equal(dueDeadline.allowed, true)
+  assert.equal(dueDeadline.reason, 'TIMED_OUT')
+
+  const earlyUntil = parityTransition(untilWait, { kind: 'timeout', expectedRevision: 2 }, T0 + 5999)
+  assert.equal(earlyUntil.reason, 'TIMEOUT_NOT_DUE')
+  const dueUntil = parityTransition(untilWait, { kind: 'timeout', expectedRevision: 2 }, T0 + 6000)
+  assert.equal(dueUntil.reason, 'TIMED_OUT')
+
+  const sinceTemplate = signedPriceTemplate()
+  const sinceTransitions = must(
+    sinceTemplate.transitions as Array<Record<string, unknown>> | undefined,
+    'template transitions',
+  )
+  sinceTemplate.transitions = sinceTransitions.map((entry) =>
+    entry.from === 'waitingUser' && entry.kind === 'timeout'
+      ? { ...entry, timeoutMs: 1000 }
+      : entry,
+  )
+  const earlySince = parityTransition(
+    sinceWait,
+    { kind: 'timeout', expectedRevision: 2 },
+    T0 + 499,
+    sinceTemplate,
+  )
+  assert.equal(earlySince.reason, 'TIMEOUT_NOT_DUE')
+  const dueSince = parityTransition(
+    sinceWait,
+    { kind: 'timeout', expectedRevision: 2 },
+    T0 + 500,
+    sinceTemplate,
+  )
+  assert.equal(dueSince.reason, 'TIMED_OUT')
+
   expectCode(
     () =>
       guardTaskTransition(scope, {
@@ -460,6 +651,52 @@ test('proposal: edit/preview/confirm yields a createIntent without creating task
   })
   assert.equal(expired.next.status, 'expired')
   assert.equal(must(expired.issues[0], 'expired issue').code, 'EXPIRED')
+
+  // Enum values are enforced by the schema; JPY is rejected at edit, preview and confirm.
+  const jpyEdit = applyTaskProposal({
+    proposal: priceProposal(),
+    event: {
+      kind: 'edit',
+      expectedRevision: 0,
+      requestId: 'req-edit-jpy',
+      patch: { currency: 'JPY' },
+    },
+    now: T0,
+    policy,
+  })
+  assert.ok(
+    jpyEdit.issues.some((issue) => issue.path === 'currency' && issue.code === 'ENUM'),
+  )
+  const jpyPreview = applyTaskProposal({
+    proposal: jpyEdit.next,
+    event: {
+      kind: 'preview',
+      expectedRevision: jpyEdit.next.revision,
+      requestId: 'req-preview-jpy',
+    },
+    now: T0,
+    policy,
+  })
+  assert.ok(
+    jpyPreview.issues.some((issue) => issue.path === 'currency' && issue.code === 'ENUM'),
+  )
+  const jpyReviewRef = must(jpyPreview.next.review, 'jpy review').ref as string
+  const jpyConfirm = applyTaskProposal({
+    proposal: jpyPreview.next,
+    event: {
+      kind: 'confirm',
+      expectedRevision: jpyPreview.next.revision,
+      requestId: 'req-confirm-jpy',
+      reviewRef: jpyReviewRef,
+    },
+    now: T0,
+    policy,
+  })
+  assert.equal(jpyConfirm.createIntent, undefined)
+  assert.ok(jpyConfirm.issues.some((issue) => issue.code === 'INVALID_FIELDS'))
+  assert.ok(
+    jpyConfirm.issues.some((issue) => issue.path === 'currency' && issue.code === 'ENUM'),
+  )
 })
 
 test('proposal: history continuation inherits whitelisted values only and rejects authorization inheritance', () => {
@@ -561,6 +798,25 @@ test('proposal: history continuation inherits whitelisted values only and reject
   )
   assert.deepEqual(must(whitelistOnly.proposal.derivedFrom, 'derivedFrom').fields, ['priceMinor'])
   assert.equal(Object.hasOwn(whitelistOnly.proposal.values, 'secret'), false)
+
+  // derivedFrom records only fields that were actually inherited from the source task.
+  const actualOnly = createDerivedTaskProposal(scope, {
+    id: 'proposal-derived-3',
+    definitionRef: 'price-label',
+    schemaVersion: '1',
+    source: { messageId: 'msg-follow-3', key: 'msg-follow-3:seg:0' },
+    sourceTaskId: 'task-ad-price-tag',
+    contextVersion: 'ctx-price-v3',
+    expiresAt: T0 + HOUR,
+    schema: priceSchema(),
+    policy: priceProposalPolicy(['priceMinor', 'note']),
+    defaults: { priceMinor: 1, currency: 'CNY', note: 'default-note' },
+  })
+  const actualDerived = must(actualOnly.proposal.derivedFrom, 'actual derivedFrom')
+  assert.deepEqual(actualDerived.fields, ['priceMinor'])
+  assert.deepEqual(actualDerived.values, { priceMinor: 12900 })
+  assert.equal(actualOnly.proposal.fieldSources.note, 'default')
+  assert.equal(actualOnly.proposal.values.note, 'default-note')
 
   // Any explicit attempt to mark an authorization key as inherited fails closed.
   const badFieldSource = priceProposal({
@@ -717,6 +973,19 @@ test('template: validateTemplate accepts the signed price-label template and fai
   })
   assert.equal(digest.valid, false)
   assert.ok(digest.issues.some((issue) => issue.code === 'DIGEST'))
+
+  // Enum prefill values are rejected by validateTemplate.
+  const enumPrefill = validateTaskTemplate({
+    template: rehash({ prefill: { defaults: { priceMinor: 1, currency: 'JPY' } } }),
+    catalog: PRICE_CATALOG,
+    bindings: PRICE_BINDINGS,
+  })
+  assert.equal(enumPrefill.valid, false)
+  assert.ok(
+    enumPrefill.issues.some(
+      (issue) => issue.path === 'prefill.currency' && issue.code === 'PREFILL',
+    ),
+  )
 
   // Functions are never executable template payloads; validation reports them without running them.
   let executed = false
@@ -902,17 +1171,50 @@ test('memory: planMemory keeps project scope, live task state and history author
   assert.deepEqual(bypass.selectedRefs, [])
   assert.equal(reasonFor(bypass, 'r-foreign'), 'OUT_OF_SCOPE')
 
-  // A foreign live task cannot be consulted from another project scope.
-  expectCode(
-    () =>
-      planTaskMemory(scope, {
-        records: [],
-        liveTasks: [{ taskId: 'task-audio-plan-1', revision: 4, phase: 'active' }],
-        now: T0,
-        budget: 100,
-      }),
-    'DENIED',
-  )
+  // Caller liveTasks cannot empty or forge the authoritative live snapshot.
+  const staleRecord = must(records[2], 'stale record')
+  const forgedEmptyRequest = {
+    records: [staleRecord],
+    liveTasks: [],
+    query: { text: '', taskId: 'task-ad-plan-1' },
+    now: T0,
+    budget: 1000,
+  }
+  const forgedEmpty = planTaskMemory(scope, forgedEmptyRequest)
+  assert.deepEqual(forgedEmpty.selectedRefs, [])
+  assert.equal(reasonFor(forgedEmpty, 'r-stale'), 'STALE_TASK_STATE')
+
+  const forgedRevisionRequest = {
+    records: [staleRecord],
+    liveTasks: [{ taskId: 'task-ad-plan-1', revision: 1, phase: 'active' }],
+    query: { text: '', taskId: 'task-ad-plan-1' },
+    now: T0,
+    budget: 1000,
+  }
+  const forgedRevision = planTaskMemory(scope, forgedRevisionRequest)
+  assert.deepEqual(forgedRevision.selectedRefs, [])
+  assert.equal(reasonFor(forgedRevision, 'r-stale'), 'STALE_TASK_STATE')
+
+  const phaseStaleRecord = memoryRecord('r-phase-stale', {
+    layer: 'task',
+    subject: 'task-ad-plan-1',
+    key: 'phase-old',
+    taskId: 'task-ad-plan-1',
+    taskRevision: 3,
+    phase: 'waitingUser',
+    sourceRefs: [{ id: 'source:phase', version: 1 }],
+  })
+  const forgedPhaseRequest = {
+    records: [phaseStaleRecord],
+    liveTasks: [{ taskId: 'task-ad-plan-1', revision: 3, phase: 'waitingUser' }],
+    query: { text: '', taskId: 'task-ad-plan-1' },
+    now: T0,
+    budget: 1000,
+  }
+  const forgedPhase = planTaskMemory(scope, forgedPhaseRequest)
+  assert.deepEqual(forgedPhase.selectedRefs, [])
+  assert.equal(reasonFor(forgedPhase, 'r-phase-stale'), 'STALE_TASK_STATE')
+
   expectCode(
     () =>
       planTaskMemory(scope, {
@@ -977,6 +1279,96 @@ test('data: assessData projects the scoped task view and blocks on cross-project
   assert.deepEqual(proposal.requirementIds, ['req-price'])
   assert.deepEqual(proposal.contractRef, { id: 'product-price', version: 1 })
   assert.equal(proposal.blocking, true)
+
+  // Currency enum is enforced in the data path: JPY is blocked, valid CNY stays ready.
+  const jpyOnly = assessTaskData(scope, {
+    taskId: 'task-ad-price-tag',
+    requirements: [priceRequirement()],
+    contracts: [productPriceContract()],
+    facts: [
+      priceFact({
+        id: 'fact-price-jpy',
+        value: { priceMinor: 9900, currency: 'JPY' },
+        sourceRefs: [{ id: 'pos:jpy', version: 1 }],
+      }),
+    ],
+    invalidRefs: [],
+    now: T0,
+  })
+  assert.equal(jpyOnly.availability, 'blocked')
+  assert.deepEqual(jpyOnly.view.requirements, [])
+  const jpyGap = must(jpyOnly.gaps[0], 'jpy gap')
+  assert.equal(jpyGap.reason, 'invalid')
+  assert.equal(jpyGap.blocking, true)
+
+  // Enum constraints also protect facts that omit contractRef when a visible contract declares them.
+  const noRefFact = priceFact({
+    id: 'fact-price-jpy-noref',
+    value: { priceMinor: 9900, currency: 'JPY' },
+    sourceRefs: [{ id: 'pos:jpy-noref', version: 1 }],
+  })
+  delete noRefFact.contractRef
+  const jpyNoRef = assessTaskData(scope, {
+    taskId: 'task-ad-price-tag',
+    requirements: [priceRequirement()],
+    contracts: [productPriceContract()],
+    facts: [noRefFact],
+    invalidRefs: [],
+    now: T0,
+  })
+  assert.equal(jpyNoRef.availability, 'blocked')
+  assert.deepEqual(jpyNoRef.view.requirements, [])
+  assert.equal(must(jpyNoRef.gaps[0], 'jpy noref gap').reason, 'invalid')
+
+  const mixedCurrency = assessTaskData(scope, {
+    taskId: 'task-ad-price-tag',
+    requirements: [priceRequirement()],
+    contracts: [productPriceContract()],
+    facts: [
+      priceFact(),
+      priceFact({
+        id: 'fact-price-jpy',
+        value: { priceMinor: 9900, currency: 'JPY' },
+        sourceRefs: [{ id: 'pos:jpy', version: 1 }],
+      }),
+    ],
+    invalidRefs: [],
+    now: T0,
+  })
+  assert.equal(mixedCurrency.availability, 'ready')
+  assert.deepEqual(must(mixedCurrency.view.requirements[0], 'mixed selected').fields, {
+    priceMinor: 12900,
+    currency: 'CNY',
+  })
+
+  // Caller-readable scopes are never forwarded: foreign facts and contracts stay blocked.
+  const bypassFactRequest = {
+    taskId: 'task-ad-price-tag',
+    requirements: [priceRequirement()],
+    contracts: [productPriceContract()],
+    facts: [foreignFact],
+    invalidRefs: [],
+    now: T0,
+    readableScopes: ['proj-umbrella', 'proj-audio-only'],
+  }
+  const bypassFact = assessTaskData(scope, bypassFactRequest)
+  assert.equal(bypassFact.availability, 'blocked')
+  assert.deepEqual(bypassFact.view.requirements, [])
+  assert.equal(must(bypassFact.gaps[0], 'bypass fact gap').reason, 'missing')
+
+  const bypassContractRequest = {
+    taskId: 'task-ad-price-tag',
+    requirements: [priceRequirement()],
+    contracts: [productPriceContract('proj-audio-only')],
+    facts: [priceFact()],
+    invalidRefs: [],
+    now: T0,
+    readableScopes: ['proj-umbrella', 'proj-audio-only'],
+  }
+  const bypassContract = assessTaskData(scope, bypassContractRequest)
+  assert.equal(bypassContract.availability, 'blocked')
+  assert.equal(must(bypassContract.gaps[0], 'bypass contract gap').next, 'manual')
+  assert.deepEqual(bypassContract.proposals, [])
 
   // Revoked source invalidates the only fact.
   const revoked = assessTaskData(scope, {
