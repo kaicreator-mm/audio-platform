@@ -1,0 +1,1 @@
+适用范围仅 MixStudio R3。主仓 audio-platform，目标 version/mixstudio-r3，LOCAL_BUILDER 由用户指定。Windows 原生 Node 24 / npm 11，Python >=3.11 + uv，FFmpeg/FFprobe，Chromium，Woodpecker。无 WSL 要求，无 GitHub Actions。外部模型和本地 GPU 非默认验证依赖。保留原 Python 边界、数据库迁移和隐藏验证隔离。禁止写回外部依赖仓库、变更既有发布或覆盖主线。Task 由 GitHub 原生阻塞关系管理，计划 JSON 只用于校验和物化，不赋予执行权。

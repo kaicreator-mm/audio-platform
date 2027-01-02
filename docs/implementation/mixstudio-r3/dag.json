@@ -1,0 +1,375 @@
+[
+  {
+    "id": "A01",
+    "requirements": [
+      "R11"
+    ],
+    "deps": [],
+    "title": "依赖与单仓消费",
+    "write": [
+      "package.json",
+      "package-lock.json",
+      "tsconfig*",
+      "scripts/deps/",
+      "tests/A01/"
+    ],
+    "output": "锁定 SDK 和 DE 的构建、打包、离线安装、public imports、消费与来源报告",
+    "accept": "真实根节点结束且 mountMessages 挂载，缺包、错摘要和假包均失败"
+  },
+  {
+    "id": "A02",
+    "requirements": [
+      "R01",
+      "R02",
+      "R04",
+      "R06",
+      "R11"
+    ],
+    "deps": [
+      "A01"
+    ],
+    "title": "领域契约",
+    "write": [
+      "packages/ports/",
+      "tests/A02/"
+    ],
+    "output": "冻结 L3 判别联合与 schema v1、三种 fixture、IPC 和事件契约，生成 Python 对照",
+    "accept": "两端同一输入同判，空 ID、未知命令、浮点 tick、越权 scope 均拒绝"
+  },
+  {
+    "id": "B01",
+    "requirements": [
+      "R02",
+      "R05",
+      "R07"
+    ],
+    "deps": [
+      "A02"
+    ],
+    "title": "合成模型",
+    "write": [
+      "packages/composition/",
+      "tests/B01/"
+    ],
+    "output": "轨道、占位、剪裁、分割、复制、吸附、锁和反向编辑",
+    "accept": "300 帧、分数帧率与多次分割无漂移，锁定写失败，撤销回原摘要"
+  },
+  {
+    "id": "B02",
+    "requirements": [
+      "R06",
+      "R07",
+      "R09"
+    ],
+    "deps": [
+      "A02"
+    ],
+    "title": "存储与恢复",
+    "write": [
+      "apps/host/db/",
+      "tests/B02/"
+    ],
+    "output": "SQLite 迁移、事件、投影、资源库、租约与 outbox，故障注入",
+    "accept": "两个写者只提交一次，磁盘满无悬空引用，重启不重复计费，回滚副本可读"
+  },
+  {
+    "id": "B03",
+    "requirements": [
+      "R03",
+      "R04",
+      "R11"
+    ],
+    "deps": [
+      "A02"
+    ],
+    "title": "Elements 消费",
+    "write": [
+      "packages/elements/",
+      "tests/B03/"
+    ],
+    "output": "六个决策函数、消息/表单/任务图、草稿、历史和选择适配",
+    "accept": "真实组件挂载与事件回传，跨项目不可读，继承授权失败，完成态只读"
+  },
+  {
+    "id": "B04",
+    "requirements": [
+      "R01",
+      "R04",
+      "R07",
+      "R09"
+    ],
+    "deps": [
+      "A02"
+    ],
+    "title": "领域包",
+    "write": [
+      "packages/knowledge/",
+      "tests/B04/"
+    ],
+    "output": "广告、音频、改编模板，价签、旁白、响度和图层规则，能力登记、数据选择及经验取回",
+    "accept": "规则版本可追溯，缺资料显式提示，未核实配方不能激活"
+  },
+  {
+    "id": "B05",
+    "requirements": [
+      "R08",
+      "R11"
+    ],
+    "deps": [
+      "A02"
+    ],
+    "title": "文件与原音频接入",
+    "write": [
+      "workers/audio/",
+      "packages/io/",
+      "tests/B05/"
+    ],
+    "output": "DE File、Executor、probeMedia、原 audio-kernel 适配，实际读写波形与增益",
+    "accept": "真实 WAV 处理，非削波样本 -6 dB 误差≤0.2 dB，拒绝越界路径与未知能力"
+  },
+  {
+    "id": "B06",
+    "requirements": [
+      "R01",
+      "R08"
+    ],
+    "deps": [
+      "A02"
+    ],
+    "title": "ReStudio 改编接入",
+    "write": [
+      "workers/restudio/",
+      "tests/B06/"
+    ],
+    "output": "核对来源与依赖，迁移最小 Content IR 读写与目标规格转换，提供源到目标映射及许可清单",
+    "accept": "真实小片提取字幕或随片字幕、修订再合成，缺目标不执行，源文件摘要不变"
+  },
+  {
+    "id": "B07",
+    "requirements": [
+      "R04",
+      "R06",
+      "R11"
+    ],
+    "deps": [
+      "A02"
+    ],
+    "title": "模型提供方",
+    "write": [
+      "packages/providers/",
+      "tests/B07/"
+    ],
+    "output": "真实结构化 LLM、镜头生成与 TTS 端口，超时、取消、回执和用量，fixture 分离",
+    "accept": "两份不同需求经真实配置产生不同计划，生成文件能解码，缺配置、坏响应和迟到均不伪成功"
+  },
+  {
+    "id": "C01",
+    "requirements": [
+      "R01",
+      "R04",
+      "R11"
+    ],
+    "deps": [
+      "B03",
+      "B04",
+      "B07"
+    ],
+    "title": "Domain App 执行根",
+    "write": [
+      "packages/domain/",
+      "tests/C01/"
+    ],
+    "output": "SDK 工作流绑定、任务拆解、区域规划与预算、人工确认、批次结算",
+    "accept": "真实 SDK observations 可追溯，循环、越权、子成功根失败均不入库，纯手工不需模型"
+  },
+  {
+    "id": "C02",
+    "requirements": [
+      "R06",
+      "R07"
+    ],
+    "deps": [
+      "B01",
+      "B04"
+    ],
+    "title": "局部制作",
+    "write": [
+      "packages/impact/",
+      "tests/C02/"
+    ],
+    "output": "按字段与区间传播、复用键、候选比较与原子采纳计划",
+    "accept": "改价只重算关联输出，替换第三镜不改两侧，冲突与过期均无部分采纳"
+  },
+  {
+    "id": "C03",
+    "requirements": [
+      "R05",
+      "R08"
+    ],
+    "deps": [
+      "B01",
+      "B05"
+    ],
+    "title": "媒体渲染",
+    "write": [
+      "workers/render/",
+      "tests/C03/"
+    ],
+    "output": "编译视听合成命令、字体、音轨和代理预览，MP4/WAV 输出",
+    "accept": "J1 300 帧且音画误差≤1帧，J4 样本数精确，临时文件异常不可冒充成片"
+  },
+  {
+    "id": "C04",
+    "requirements": [
+      "R09",
+      "R12"
+    ],
+    "deps": [
+      "B04",
+      "B05"
+    ],
+    "title": "质量与经验",
+    "write": [
+      "packages/quality/",
+      "tests/C04/"
+    ],
+    "output": "素材、组合、交付校验，缺陷修复候选和复用报告",
+    "accept": "不一致报价、静音、缺证据分别失败或待核，经验可重现且不会自动晋升"
+  },
+  {
+    "id": "U01",
+    "requirements": [
+      "R03",
+      "R10"
+    ],
+    "deps": [
+      "B03"
+    ],
+    "title": "R2 桌面壳与对话",
+    "write": [
+      "apps/web/shell/",
+      "tests/U01/"
+    ],
+    "output": "菜单、用户偏好、工程入口、任务搜索、固定跟随和图跳转",
+    "accept": "两档分辨率无遮挡，Ctrl+K 定位，切换草稿保留，点击不建任务"
+  },
+  {
+    "id": "U02",
+    "requirements": [
+      "R02",
+      "R05",
+      "R06"
+    ],
+    "deps": [
+      "B01"
+    ],
+    "title": "媒体编辑面",
+    "write": [
+      "apps/web/editor/",
+      "tests/U02/"
+    ],
+    "output": "预览、波形、分组时间轴、占位、候选、画布直接编辑与快捷键",
+    "accept": "双击文案后中文输入正确，拖动一次仅一条撤销，纯音频可定位，独听不改导出"
+  },
+  {
+    "id": "U03",
+    "requirements": [
+      "R01",
+      "R04",
+      "R07",
+      "R09",
+      "R10"
+    ],
+    "deps": [
+      "B03",
+      "B04"
+    ],
+    "title": "创建与修订",
+    "write": [
+      "apps/web/flows/",
+      "tests/U03/"
+    ],
+    "output": "三起点、计划确认、改价影响、用量、版本、素材库、混音台与质量抽屉",
+    "accept": "取消不执行，锁冲突可定位，成本未知可见，错误可恢复"
+  },
+  {
+    "id": "I01",
+    "requirements": [
+      "R01",
+      "R04",
+      "R06",
+      "R07",
+      "R08",
+      "R11"
+    ],
+    "deps": [
+      "B02",
+      "B06",
+      "C01",
+      "C02",
+      "C03",
+      "C04"
+    ],
+    "title": "宿主集成",
+    "write": [
+      "apps/host/src/",
+      "workers/bridge/",
+      "tests/I01/"
+    ],
+    "output": "唯一业务写者，HTTP/SSE、IPC、SDK 与 worker 接线、恢复及权限",
+    "accept": "真实 API 一次计划到导出，重复及乱序幂等，断流补投影，跨工程和越权拒绝"
+  },
+  {
+    "id": "I02",
+    "requirements": [
+      "R01",
+      "R02",
+      "R03",
+      "R04",
+      "R05",
+      "R06",
+      "R07",
+      "R08",
+      "R09",
+      "R10",
+      "R11"
+    ],
+    "deps": [
+      "I01",
+      "U01",
+      "U02",
+      "U03"
+    ],
+    "title": "桌面端贯通",
+    "write": [
+      "apps/web/src/",
+      "apps/web/index.html",
+      "scripts/start/",
+      "tests/I02/"
+    ],
+    "output": "统一前端装配和真实端点，运行指南与本地启动，移除演示旁路",
+    "accept": "真实浏览器 J1–J6 双分辨率，刷新恢复，未完成项阻断，页面无固定样片逻辑"
+  },
+  {
+    "id": "V01",
+    "requirements": [
+      "R08",
+      "R09",
+      "R11",
+      "R12"
+    ],
+    "deps": [
+      "I02"
+    ],
+    "title": "验收工具与基准",
+    "write": [
+      "tests/journeys/",
+      "benchmarks/",
+      "scripts/verify/",
+      "docs/",
+      "tests/V01/"
+    ],
+    "output": "实现跨域回归、同素材对照和证据采集，接入现有 Woodpecker 验证入口",
+    "accept": "精确 SHA 全量回归，实际解码与故障对照，缺真实供应商证据明确未通过，独立审核另行执行"
+  }
+]
