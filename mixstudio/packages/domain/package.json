@@ -1,0 +1,17 @@
+{
+  "name": "@mixstudio/domain",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@kaicreator/domain-harness": "0.11.11",
+    "@mixstudio/composition": "0.0.0",
+    "@mixstudio/elements": "0.0.0",
+    "@mixstudio/knowledge": "0.0.0",
+    "@mixstudio/ports": "0.0.0",
+    "@mixstudio/providers": "0.0.0"
+  }
+}
