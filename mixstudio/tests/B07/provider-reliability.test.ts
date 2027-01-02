@@ -1071,7 +1071,7 @@ test('TTS succeeds through fixture transport, decodes WAV and exposes audio-kern
   const wavBytes = must(audio.speechWav, 'speech wav')
   assert.equal(outcome.fixture, true)
   assert.equal(outcome.realEvidence, false)
-  assert.equal(outcome.value.contract, 'audio-kernel/tts/v1')
+  assert.equal('contract' in outcome.value, false)
   assert.equal(outcome.value.mediaType, 'audio/wav')
   assert.equal(outcome.value.sampleRate, 48000)
   assert.equal(outcome.value.channels, 1)
@@ -1084,12 +1084,14 @@ test('TTS succeeds through fixture transport, decodes WAV and exposes audio-kern
   assert.equal(outcome.value.peakSample, 8192)
   assert.equal(outcome.value.peakDbfs < 0, true)
   assert.deepEqual(outcome.value.audioKernel.canonicalSpec, {
-    sampleRate: 48000,
-    sampleFormat: 'pcm_s16le',
-    decoder: 'wav-pcm',
-    preserveChannels: true,
+    sample_rate: 48000,
+    sample_format: 'pcm_s24le',
+    decoder: 'ffmpeg',
+    preserve_channels: true,
     version: 'canonical_v1',
   })
+  assert.equal(outcome.value.audioKernel.canonicalized, false)
+  assert.equal(outcome.value.audioKernel.adapterGap, 'B05')
   assert.equal(outcome.usage.audio?.frames, 12000)
   assert.equal(outcome.usage.audio?.sampleRate, 48000)
   assert.equal(outcome.usage.audio?.channels, 1)
@@ -1297,6 +1299,8 @@ test('media decoders reject malformed inputs and effect keys are deterministic',
     capabilityId: 'llm.plan',
     inputDigest: 'a'.repeat(64),
     toolVersion: '1.0.0',
+    model: 'model-a',
+    endpoint: 'https://llm.example.invalid/v1',
     attemptIntent: 'initial',
   }
   const first = computeEffectKey(input)
@@ -1306,6 +1310,8 @@ test('media decoders reject malformed inputs and effect keys are deterministic',
   assert.equal(first.length, 64)
   assert.notEqual(first, third)
   assert.equal(computeEffectKey({ ...input, toolVersion: '1.0.1' }) !== first, true)
+  assert.equal(computeEffectKey({ ...input, model: 'model-b' }) !== first, true)
+  assert.equal(computeEffectKey({ ...input, endpoint: 'https://llm.example.invalid/v2' }) !== first, true)
 
   const context = fixtureProposalContext(ad)
   const result = validatePlanProposal(ad.proposal, context)

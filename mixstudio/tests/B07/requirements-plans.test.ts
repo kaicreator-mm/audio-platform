@@ -142,7 +142,9 @@ test('generated fixture media files decode end to end from disk', async () => {
     assert.equal(wav.frames, tts.value.durationTicks)
     assert.equal(wav.peakSample > 0, true)
     assert.equal(sha256Hex(wavRead), tts.value.digest)
-    assert.equal(tts.value.audioKernel.canonicalSpec.sampleRate, 48000)
+    assert.equal(tts.value.audioKernel.canonicalSpec.sample_rate, 48000)
+    assert.equal(tts.value.audioKernel.canonicalSpec.sample_format, 'pcm_s24le')
+    assert.equal(tts.value.audioKernel.canonicalized, false)
   })
 })
 

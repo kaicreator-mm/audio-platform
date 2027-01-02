@@ -36,9 +36,17 @@ import type {
 export type { Clip, ClipRole, JsonObject, Link, Plan, ProjectSpec, Ref, Span, Task, TaskEffect }
 
 export const PROVIDER_TOOL_VERSION = '1.0.0'
-export const AUDIO_KERNEL_TTS_CONTRACT = 'audio-kernel/tts/v1'
 export const AUDIO_KERNEL_SAMPLE_RATE = 48000
-const MAX_MEDIA_BYTES = 32 * 1024 * 1024
+export const AUDIO_KERNEL_PREPROCESSING_VERSION = 'canonical_v1' as const
+export const AUDIO_KERNEL_CANONICAL_SAMPLE_FORMAT = 'pcm_s24le' as const
+export const AUDIO_KERNEL_DECODER = 'ffmpeg' as const
+export const MAX_MEDIA_BYTES = 32 * 1024 * 1024
+export const MAX_LLM_RESPONSE_BYTES = 4 * 1024 * 1024
+export const MAX_PNG_DIMENSION = 4096
+export const MAX_PNG_RAW_BYTES = 22 * 1024 * 1024
+export const MAX_PLAN_REQUIREMENT_LENGTH = 4000
+export const MAX_PLAN_BRIEF_LENGTH = 2000
+export const LEDGER_SNAPSHOT_SCHEMA = 'mixstudio-r3/provider-ledger/v1'
 const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u
 const SHA256_PATTERN = /^[a-f0-9]{64}$/u
 const CURRENCY_PATTERN = /^[A-Z]{3}$/u
@@ -74,6 +82,10 @@ function toProviderError(error: unknown): ProviderError {
 
 function sha256Hex(value: string | Uint8Array): string {
   return createHash('sha256').update(value).digest('hex')
+}
+
+function isSignalAborted(signal: AbortSignal | undefined): boolean {
+  return signal !== undefined && signal.aborted
 }
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
@@ -424,6 +436,9 @@ function validateBaseUrl(baseUrl: string, allowInsecureLoopback: boolean | undef
   if (url.username.length > 0 || url.password.length > 0) {
     throw new ProviderError('CONFIG_INVALID', 'endpoint base URL must not contain credentials')
   }
+  if (url.search.length > 0 || url.hash.length > 0) {
+    throw new ProviderError('CONFIG_INVALID', 'endpoint base URL must not contain a query string or fragment')
+  }
   if (url.protocol === 'https:') return baseUrl.replace(/\/+$/u, '')
   if (url.protocol === 'http:' && allowInsecureLoopback === true && isLoopbackHostname(url.hostname)) {
     return baseUrl.replace(/\/+$/u, '')
@@ -534,11 +549,14 @@ function readLlmEndpoint(
     }
     const input = parseEnvInt(env, pricingKeys[0] as string, 0, MAX_SAFE_INTEGER)
     const output = parseEnvInt(env, pricingKeys[1] as string, 0, MAX_SAFE_INTEGER)
-    pricing = {
-      inputMinorUnitsPerMillionTokens: mustValue(input, 'llm input pricing'),
-      outputMinorUnitsPerMillionTokens: mustValue(output, 'llm output pricing'),
-      currency: readCurrency(env, pricingKeys[2] as string),
-    }
+    pricing = validateLlmPricing(
+      {
+        inputMinorUnitsPerMillionTokens: mustValue(input, 'llm input pricing'),
+        outputMinorUnitsPerMillionTokens: mustValue(output, 'llm output pricing'),
+        currency: readCurrency(env, pricingKeys[2] as string),
+      },
+      'llm',
+    )
   }
   return {
     ...base,
@@ -562,10 +580,13 @@ function readImageEndpoint(
     if (missing.length > 0) {
       throw new ProviderError('CONFIG_INVALID', `incomplete image pricing configuration: missing ${missing.join(', ')}`)
     }
-    pricing = {
-      perImageMinorUnits: mustValue(parseEnvInt(env, amountKey, 0, MAX_SAFE_INTEGER), 'image pricing'),
-      currency: readCurrency(env, currencyKey),
-    }
+    pricing = validateImagePricing(
+      {
+        perImageMinorUnits: mustValue(parseEnvInt(env, amountKey, 0, MAX_SAFE_INTEGER), 'image pricing'),
+        currency: readCurrency(env, currencyKey),
+      },
+      'image',
+    )
   }
   return { ...base, ...(pricing === undefined ? {} : { pricing }) }
 }
@@ -589,12 +610,120 @@ function readTtsEndpoint(
     if (missing.length > 0) {
       throw new ProviderError('CONFIG_INVALID', `incomplete tts pricing configuration: missing ${missing.join(', ')}`)
     }
-    pricing = {
-      per1000CharactersMinorUnits: mustValue(parseEnvInt(env, amountKey, 0, MAX_SAFE_INTEGER), 'tts pricing'),
-      currency: readCurrency(env, currencyKey),
-    }
+    pricing = validateTtsPricing(
+      {
+        per1000CharactersMinorUnits: mustValue(parseEnvInt(env, amountKey, 0, MAX_SAFE_INTEGER), 'tts pricing'),
+        currency: readCurrency(env, currencyKey),
+      },
+      'tts',
+    )
   }
   return { ...base, voice, ...(pricing === undefined ? {} : { pricing }) }
+}
+
+function assertSafeNonNegativeInt(value: unknown, label: string): number {
+  if (!isSafeInt(value, 0, MAX_SAFE_INTEGER)) {
+    throw new ProviderError('CONFIG_INVALID', `${label} must be a non-negative safe integer`)
+  }
+  return value
+}
+
+function assertCurrencyCode(value: unknown, label: string): string {
+  if (typeof value !== 'string' || !CURRENCY_PATTERN.test(value)) {
+    throw new ProviderError('CONFIG_INVALID', `${label} must be a three-letter uppercase currency code`)
+  }
+  return value
+}
+
+function assertExactPricingKeys(obj: Record<string, unknown>, keys: string[], label: string): void {
+  for (const key of keys) {
+    if (!hasOwn(obj, key)) throw new ProviderError('CONFIG_INVALID', `${label} pricing missing ${key}`)
+  }
+  for (const key of Object.keys(obj)) {
+    if (!keys.includes(key)) throw new ProviderError('CONFIG_INVALID', `${label} pricing has unknown field ${key}`)
+  }
+}
+
+function validateLlmPricing(value: unknown, label: string): LlmPricing {
+  if (!isPlainRecord(value)) throw new ProviderError('CONFIG_INVALID', `${label} pricing must be an object`)
+  assertExactPricingKeys(
+    value,
+    ['inputMinorUnitsPerMillionTokens', 'outputMinorUnitsPerMillionTokens', 'currency'],
+    `${label} llm`,
+  )
+  return {
+    inputMinorUnitsPerMillionTokens: assertSafeNonNegativeInt(
+      value.inputMinorUnitsPerMillionTokens,
+      `${label} llm input pricing`,
+    ),
+    outputMinorUnitsPerMillionTokens: assertSafeNonNegativeInt(
+      value.outputMinorUnitsPerMillionTokens,
+      `${label} llm output pricing`,
+    ),
+    currency: assertCurrencyCode(value.currency, `${label} llm pricing`),
+  }
+}
+
+function validateImagePricing(value: unknown, label: string): ImagePricing {
+  if (!isPlainRecord(value)) throw new ProviderError('CONFIG_INVALID', `${label} pricing must be an object`)
+  assertExactPricingKeys(value, ['perImageMinorUnits', 'currency'], `${label} image`)
+  return {
+    perImageMinorUnits: assertSafeNonNegativeInt(value.perImageMinorUnits, `${label} image pricing`),
+    currency: assertCurrencyCode(value.currency, `${label} image pricing`),
+  }
+}
+
+function validateTtsPricing(value: unknown, label: string): TtsPricing {
+  if (!isPlainRecord(value)) throw new ProviderError('CONFIG_INVALID', `${label} pricing must be an object`)
+  assertExactPricingKeys(value, ['per1000CharactersMinorUnits', 'currency'], `${label} tts`)
+  return {
+    per1000CharactersMinorUnits: assertSafeNonNegativeInt(
+      value.per1000CharactersMinorUnits,
+      `${label} tts pricing`,
+    ),
+    currency: assertCurrencyCode(value.currency, `${label} tts pricing`),
+  }
+}
+
+function validateProviderPricingSet(value: unknown, label: string): ProviderPricingSet | undefined {
+  if (value === undefined) return undefined
+  if (!isPlainRecord(value)) throw new ProviderError('CONFIG_INVALID', `${label} pricing must be an object`)
+  const allowed = ['llm', 'image', 'tts']
+  for (const key of Object.keys(value)) {
+    if (!allowed.includes(key)) {
+      throw new ProviderError('CONFIG_INVALID', `${label} pricing has unknown section ${key}`)
+    }
+  }
+  const out: ProviderPricingSet = {}
+  if (value.llm !== undefined) out.llm = validateLlmPricing(value.llm, label)
+  if (value.image !== undefined) out.image = validateImagePricing(value.image, label)
+  if (value.tts !== undefined) out.tts = validateTtsPricing(value.tts, label)
+  return out
+}
+
+function isValidLlmPricing(value: LlmPricing): boolean {
+  return (
+    isSafeInt(value.inputMinorUnitsPerMillionTokens, 0, MAX_SAFE_INTEGER) &&
+    isSafeInt(value.outputMinorUnitsPerMillionTokens, 0, MAX_SAFE_INTEGER) &&
+    typeof value.currency === 'string' &&
+    CURRENCY_PATTERN.test(value.currency)
+  )
+}
+
+function isValidImagePricing(value: ImagePricing): boolean {
+  return (
+    isSafeInt(value.perImageMinorUnits, 0, MAX_SAFE_INTEGER) &&
+    typeof value.currency === 'string' &&
+    CURRENCY_PATTERN.test(value.currency)
+  )
+}
+
+function isValidTtsPricing(value: TtsPricing): boolean {
+  return (
+    isSafeInt(value.per1000CharactersMinorUnits, 0, MAX_SAFE_INTEGER) &&
+    typeof value.currency === 'string' &&
+    CURRENCY_PATTERN.test(value.currency)
+  )
 }
 
 export function createFixtureHostConfig(
@@ -608,12 +737,13 @@ export function createFixtureHostConfig(
   if (!isSafeInt(timeoutMs, 1, 600000)) {
     throw new ProviderError('CONFIG_INVALID', 'fixture timeoutMs must be a positive safe integer')
   }
+  const pricing = validateProviderPricingSet(options.pricing, 'fixture')
   return {
     mode: 'fixture',
     fixtureLabel: label.trim(),
     defaults: {
       timeoutMs,
-      ...(options.pricing === undefined ? {} : { pricing: options.pricing }),
+      ...(pricing === undefined ? {} : { pricing }),
     },
   }
 }
@@ -1071,6 +1201,7 @@ export interface ProposalContext {
   unlockAuthorization?: string[]
   budget: PlanBudget
   capabilityCosts?: Record<string, CostRecord>
+  visualCapabilities?: string[]
 }
 
 export interface ProposalTask {
@@ -1164,6 +1295,7 @@ const EDGE_KINDS: ProposalEdgeKind[] = [
 const LINK_KINDS = ['produces', 'uses', 'references', 'checks', 'places'] as const
 const CLIP_ROLES: ClipRole[] = ['shot', 'overlay', 'audio']
 const TASK_EFFECTS: TaskEffect[] = ['pure', 'local', 'provider', 'manual']
+const DEFAULT_VISUAL_CAPABILITIES = ['image.shot', 'text.overlay', 'video.shot', 'video.edit']
 
 function findDuplicateJsonKey(text: string): string | null {
   interface Frame {
@@ -1650,6 +1782,10 @@ function validateProposalObject(
   }
   const lockedTargets = new Set<string>(context.lockedTargets ?? [])
   const unlockAuthorization = new Set<string>(context.unlockAuthorization ?? [])
+  const visualCapabilities = new Set<string>([
+    ...DEFAULT_VISUAL_CAPABILITIES,
+    ...(context.visualCapabilities ?? []),
+  ])
   const placementById = new Map<string, ProposalPlacement>()
   for (const placement of placements) placementById.set(placement.id, placement)
 
@@ -1662,6 +1798,11 @@ function validateProposalObject(
       semantic.push(issue('INVALID_PLAN', `${path}.capabilityId`, 'unknown-capability'))
     } else if (expectedEffect !== task.effect) {
       semantic.push(issue('INVALID_PLAN', `${path}.effect`, 'capability-effect-mismatch'))
+    }
+    if (spec.mode === 'audio' && visualCapabilities.has(task.capabilityId)) {
+      semantic.push(
+        issue('INVALID_PLAN', `${path}.capabilityId`, 'visual-capability-in-audio-mode'),
+      )
     }
     if (task.effect === 'provider' && task.inputs.length === 0) {
       semantic.push(issue('INVALID_PLAN', `${path}.inputs`, 'unsourced-task'))
@@ -1712,6 +1853,9 @@ function validateProposalObject(
     if (lockedTargets.has(placement.id) && !unlockAuthorization.has(placement.id)) {
       semantic.push(issue('INVALID_PLAN', `${path}.id`, 'locked-without-authorization'))
     }
+    if (placement.locked && !unlockAuthorization.has(placement.id)) {
+      semantic.push(issue('INVALID_PLAN', `${path}.locked`, 'locked-without-authorization'))
+    }
   }
 
   // edge semantics
@@ -1729,6 +1873,18 @@ function validateProposalObject(
   for (let index = 0; index < edges.length; index += 1) {
     const edge = edges[index] as ProposalEdge
     const path = `$.edges[${index}]`
+    if (edge.span !== undefined) {
+      if (edge.span.end > durationTicks || edge.span.start < 0) {
+        semantic.push(issue('INVALID_PLAN', `${path}.span`, 'out-of-bounds'))
+      }
+      if (
+        spec.mode === 'audio-visual' &&
+        ticksPerFrame !== null &&
+        (edge.span.start % ticksPerFrame !== 0 || edge.span.end % ticksPerFrame !== 0)
+      ) {
+        semantic.push(issue('INVALID_PLAN', `${path}.span`, 'off-frame-boundary'))
+      }
+    }
     if (edge.kind === 'dependsOn') {
       if (!taskIds.has(edge.from) || !taskIds.has(edge.to)) {
         semantic.push(issue('INVALID_PLAN', path, 'dangling-edge'))
@@ -1761,18 +1917,6 @@ function validateProposalObject(
       continue
     }
     linkSeen.add(key)
-    if (edge.span !== undefined) {
-      if (edge.span.end > durationTicks) {
-        semantic.push(issue('INVALID_PLAN', `${path}.span`, 'out-of-bounds'))
-      }
-      if (
-        spec.mode === 'audio-visual' &&
-        ticksPerFrame !== null &&
-        (edge.span.start % ticksPerFrame !== 0 || edge.span.end % ticksPerFrame !== 0)
-      ) {
-        semantic.push(issue('INVALID_PLAN', `${path}.span`, 'off-frame-boundary'))
-      }
-    }
   }
 
   // dependency cycle (Kahn)
@@ -1953,6 +2097,14 @@ function computeProposalCost(
       unknownReason = cost.reason
       continue
     }
+    if (
+      !isSafeInt(cost.minorUnits, 0, MAX_SAFE_INTEGER) ||
+      typeof cost.currency !== 'string' ||
+      !CURRENCY_PATTERN.test(cost.currency)
+    ) {
+      unknownReason = 'invalid-capability-cost'
+      continue
+    }
     if (currency !== null && currency !== cost.currency) {
       unknownReason = 'mixed-currency-cost'
       continue
@@ -2097,7 +2249,7 @@ export function decodePngImage(bytes: Uint8Array): DecodedPng {
       const compression = bytes[dataStart + 10] ?? 0
       const filter = bytes[dataStart + 11] ?? 0
       const interlace = bytes[dataStart + 12] ?? 0
-      if (width < 1 || height < 1 || width > 16384 || height > 16384) pngFail('invalid-png-dimensions')
+      if (width < 1 || height < 1 || width > MAX_PNG_DIMENSION || height > MAX_PNG_DIMENSION) pngFail('invalid-png-dimensions')
       const depthAllowed: Record<number, number[]> = {
         0: [1, 2, 4, 8, 16],
         2: [8, 16],
@@ -2129,7 +2281,7 @@ export function decodePngImage(bytes: Uint8Array): DecodedPng {
   const bitsPerPixel = channels * bitDepth
   const rowBytes = Math.ceil((width * bitsPerPixel) / 8)
   const expectedRaw = height * (1 + rowBytes)
-  if (expectedRaw > 64 * 1024 * 1024) pngFail('image-too-large')
+  if (expectedRaw > MAX_PNG_RAW_BYTES) pngFail('image-too-large')
   let raw: Uint8Array
   try {
     const total = idatParts.reduce((sum, part) => sum + part.length, 0)
@@ -2317,6 +2469,12 @@ export function decodeBase64Strict(text: string): Uint8Array {
 
 export type LedgerState = 'in-flight' | 'succeeded' | 'failed' | 'uncertain' | 'stale'
 
+export interface LedgerSnapshot {
+  schema: 'mixstudio-r3/provider-ledger/v1'
+  entries: LedgerEntry[]
+  knownRequestIds: string[]
+}
+
 export interface LedgerResolution {
   state: 'succeeded' | 'failed' | 'cancelled'
   note: string | null
@@ -2335,6 +2493,112 @@ export interface LedgerEntry {
   providerRequestId: string | null
   recordedAt: number
   resolution: LedgerResolution | null
+}
+
+const LEDGER_STATES: LedgerState[] = ['in-flight', 'succeeded', 'failed', 'uncertain', 'stale']
+const LEDGER_ENTRY_KEYS = Object.keys({
+  effectKey: true,
+  requestId: true,
+  capabilityId: true,
+  toolId: true,
+  toolVersion: true,
+  state: true,
+  attempts: true,
+  reason: true,
+  providerRequestId: true,
+  recordedAt: true,
+  resolution: true,
+})
+
+function validateLedgerSnapshotEntry(raw: unknown): LedgerEntry {
+  if (!isPlainRecord(raw)) {
+    throw new ProviderError('LEDGER_SNAPSHOT_INVALID', 'ledger entry must be an object')
+  }
+  const keys = Object.keys(raw)
+  if (keys.length !== LEDGER_ENTRY_KEYS.length || keys.some((key) => !LEDGER_ENTRY_KEYS.includes(key))) {
+    throw new ProviderError('LEDGER_SNAPSHOT_INVALID', 'ledger entry fields are invalid')
+  }
+  if (!isSha256(raw.effectKey)) {
+    throw new ProviderError('LEDGER_SNAPSHOT_INVALID', 'invalid effectKey')
+  }
+  if (!isId(raw.requestId)) {
+    throw new ProviderError('LEDGER_SNAPSHOT_INVALID', 'invalid requestId')
+  }
+  if (typeof raw.capabilityId !== 'string' || raw.capabilityId.length === 0) {
+    throw new ProviderError('LEDGER_SNAPSHOT_INVALID', 'invalid capabilityId')
+  }
+  if (typeof raw.toolId !== 'string' || raw.toolId.length === 0) {
+    throw new ProviderError('LEDGER_SNAPSHOT_INVALID', 'invalid toolId')
+  }
+  if (typeof raw.toolVersion !== 'string' || raw.toolVersion.length === 0) {
+    throw new ProviderError('LEDGER_SNAPSHOT_INVALID', 'invalid toolVersion')
+  }
+  if (typeof raw.state !== 'string' || !LEDGER_STATES.includes(raw.state as LedgerState)) {
+    throw new ProviderError('LEDGER_SNAPSHOT_INVALID', 'invalid ledger state')
+  }
+  if (!isSafeInt(raw.attempts, 1, MAX_SAFE_INTEGER)) {
+    throw new ProviderError('LEDGER_SNAPSHOT_INVALID', 'invalid attempts')
+  }
+  if (raw.reason !== null && typeof raw.reason !== 'string') {
+    throw new ProviderError('LEDGER_SNAPSHOT_INVALID', 'invalid reason')
+  }
+  if (
+    raw.providerRequestId !== null &&
+    (typeof raw.providerRequestId !== 'string' || raw.providerRequestId.length === 0)
+  ) {
+    throw new ProviderError('LEDGER_SNAPSHOT_INVALID', 'invalid providerRequestId')
+  }
+  if (typeof raw.recordedAt !== 'number' || !Number.isFinite(raw.recordedAt) || raw.recordedAt < 0) {
+    throw new ProviderError('LEDGER_SNAPSHOT_INVALID', 'invalid recordedAt')
+  }
+  let resolution: LedgerResolution | null = null
+  if (raw.resolution !== null) {
+    if (!isPlainRecord(raw.resolution)) {
+      throw new ProviderError('LEDGER_SNAPSHOT_INVALID', 'invalid resolution')
+    }
+    const resolutionKeys = Object.keys(raw.resolution)
+    if (
+      resolutionKeys.length !== 3 ||
+      !hasOwn(raw.resolution, 'state') ||
+      !hasOwn(raw.resolution, 'note') ||
+      !hasOwn(raw.resolution, 'resolvedAt')
+    ) {
+      throw new ProviderError('LEDGER_SNAPSHOT_INVALID', 'resolution fields are invalid')
+    }
+    const resolutionState = raw.resolution.state
+    if (
+      resolutionState !== 'succeeded' &&
+      resolutionState !== 'failed' &&
+      resolutionState !== 'cancelled'
+    ) {
+      throw new ProviderError('LEDGER_SNAPSHOT_INVALID', 'invalid resolution state')
+    }
+    if (raw.resolution.note !== null && typeof raw.resolution.note !== 'string') {
+      throw new ProviderError('LEDGER_SNAPSHOT_INVALID', 'invalid resolution note')
+    }
+    const resolvedAt = raw.resolution.resolvedAt
+    if (typeof resolvedAt !== 'number' || !Number.isFinite(resolvedAt) || resolvedAt < 0) {
+      throw new ProviderError('LEDGER_SNAPSHOT_INVALID', 'invalid resolution timestamp')
+    }
+    resolution = {
+      state: resolutionState,
+      note: raw.resolution.note,
+      resolvedAt,
+    }
+  }
+  return {
+    effectKey: raw.effectKey,
+    requestId: raw.requestId,
+    capabilityId: raw.capabilityId,
+    toolId: raw.toolId,
+    toolVersion: raw.toolVersion,
+    state: raw.state as LedgerState,
+    attempts: raw.attempts,
+    reason: raw.reason,
+    providerRequestId: raw.providerRequestId,
+    recordedAt: raw.recordedAt,
+    resolution,
+  }
 }
 
 export class RequestLedger {
@@ -2403,17 +2667,76 @@ export class RequestLedger {
     requestId: string,
     resolution: { state: 'succeeded' | 'failed' | 'cancelled'; note?: string; now?: number },
   ): LedgerEntry | null {
+    if (typeof requestId !== 'string' || !isPlainRecord(resolution)) return null
+    const state = resolution.state
+    if (state !== 'succeeded' && state !== 'failed' && state !== 'cancelled') return null
+    const note = resolution.note
+    if (note !== undefined && typeof note !== 'string') return null
+    const resolvedAtInput = resolution.now
+    if (
+      resolvedAtInput !== undefined &&
+      (typeof resolvedAtInput !== 'number' || !Number.isFinite(resolvedAtInput))
+    ) {
+      return null
+    }
     const entry = this.findByRequestId(requestId)
     if (!entry || entry.state !== 'uncertain') return null
-    const resolvedAt = resolution.now ?? Date.now()
+    const resolvedAt = resolvedAtInput ?? Date.now()
     entry.resolution = {
-      state: resolution.state,
-      note: resolution.note ?? null,
+      state,
+      note: note ?? null,
       resolvedAt,
     }
-    entry.state = resolution.state === 'succeeded' ? 'succeeded' : 'failed'
+    entry.state = state === 'succeeded' ? 'succeeded' : 'failed'
     entry.recordedAt = resolvedAt
     return entry
+  }
+
+  serialize(): LedgerSnapshot {
+    return {
+      schema: LEDGER_SNAPSHOT_SCHEMA,
+      entries: this.list(),
+      knownRequestIds: [...this.knownRequestIds],
+    }
+  }
+
+  static restore(snapshot: unknown): RequestLedger {
+    if (!isPlainRecord(snapshot)) {
+      throw new ProviderError('LEDGER_SNAPSHOT_INVALID', 'snapshot must be an object')
+    }
+    const keys = Object.keys(snapshot)
+    if (
+      keys.length !== 3 ||
+      snapshot.schema !== LEDGER_SNAPSHOT_SCHEMA ||
+      !Array.isArray(snapshot.entries) ||
+      !Array.isArray(snapshot.knownRequestIds)
+    ) {
+      throw new ProviderError('LEDGER_SNAPSHOT_INVALID', 'snapshot shape is invalid')
+    }
+    const ledger = new RequestLedger()
+    for (const rawKnown of snapshot.knownRequestIds) {
+      if (!isId(rawKnown)) {
+        throw new ProviderError('LEDGER_SNAPSHOT_INVALID', 'knownRequestIds contains invalid request id')
+      }
+      if (ledger.knownRequestIds.has(rawKnown)) {
+        throw new ProviderError('LEDGER_SNAPSHOT_INVALID', 'duplicate known request id')
+      }
+      ledger.knownRequestIds.add(rawKnown)
+    }
+    for (const rawEntry of snapshot.entries) {
+      const entry = validateLedgerSnapshotEntry(rawEntry)
+      if (ledger.entries.has(entry.effectKey)) {
+        throw new ProviderError('LEDGER_SNAPSHOT_INVALID', 'duplicate effectKey in snapshot')
+      }
+      if (ledger.list().some((existing) => existing.requestId === entry.requestId)) {
+        throw new ProviderError('LEDGER_SNAPSHOT_INVALID', 'duplicate requestId in snapshot')
+      }
+      if (!ledger.knownRequestIds.has(entry.requestId)) {
+        throw new ProviderError('LEDGER_SNAPSHOT_INVALID', 'entry requestId missing from knownRequestIds')
+      }
+      ledger.entries.set(entry.effectKey, entry)
+    }
+    return ledger
   }
 
   get(effectKey: string): LedgerEntry | null {
@@ -2437,6 +2760,20 @@ export class RequestLedger {
 
 export type StaleReason = 'late-after-timeout' | 'late-after-cancel' | 'superseded'
 
+export type StaleOutput =
+  | {
+      kind: 'bytes'
+      mediaType: string
+      bytes: Uint8Array
+      byteLength: number
+      digest: string
+    }
+  | {
+      kind: 'value'
+      digest: string
+      value: unknown
+    }
+
 export interface StaleEntry {
   requestId: string
   providerRequestId: string | null
@@ -2449,31 +2786,75 @@ export interface StaleEntry {
   bodyLength: number | null
   receipt: ProviderReceipt | null
   archivedAt: number
+  adoptable: false
+  output: StaleOutput
+}
+
+function cloneStaleOutput(output: StaleOutput): StaleOutput {
+  if (output.kind === 'bytes') {
+    return { ...output, bytes: new Uint8Array(output.bytes) }
+  }
+  let cloned: unknown
+  try {
+    cloned = structuredClone(output.value)
+  } catch {
+    cloned = output.value
+  }
+  return { ...output, value: cloned }
+}
+
+function cloneStaleEntry(entry: StaleEntry): StaleEntry {
+  return {
+    ...entry,
+    receipt: entry.receipt === null ? null : { ...entry.receipt },
+    output: cloneStaleOutput(entry.output),
+  }
 }
 
 export class StaleArchive {
   private readonly entries: StaleEntry[] = []
 
   archive(entry: StaleEntry): void {
-    this.entries.push({ ...entry, receipt: entry.receipt === null ? null : { ...entry.receipt } })
+    this.entries.push(cloneStaleEntry(entry))
   }
 
   list(): StaleEntry[] {
-    return this.entries.map((entry) => ({
-      ...entry,
-      receipt: entry.receipt === null ? null : { ...entry.receipt },
-    }))
+    return this.entries.map((entry) => cloneStaleEntry(entry))
+  }
+
+  get(requestId: string): StaleEntry | null {
+    const found = this.entries.find((entry) => entry.requestId === requestId)
+    return found === undefined ? null : cloneStaleEntry(found)
+  }
+
+  retrieve(requestId: string): StaleOutput | null {
+    const entry = this.get(requestId)
+    return entry === null ? null : entry.output
   }
 }
 
-export function computeEffectKey(input: {
+export function assertStaleNotAdoptable(entry: StaleEntry | null): never {
+  if (entry === null) {
+    throw new ProviderError('INVALID_REQUEST', 'stale candidate not found')
+  }
+  throw new ProviderError(
+    'STALE_NOT_ADOPTABLE',
+    `stale candidate ${entry.requestId} is archived as ${entry.reason} and cannot be adopted`,
+  )
+}
+
+export interface EffectKeyInput {
   projectId: string
   taskId: string
   capabilityId: string
   inputDigest: string
   toolVersion: string
+  model: string
+  endpoint: string
   attemptIntent: string
-}): string {
+}
+
+export function computeEffectKey(input: EffectKeyInput): string {
   return sha256Hex(
     canonicalJson({
       projectId: input.projectId,
@@ -2481,6 +2862,8 @@ export function computeEffectKey(input: {
       capabilityId: input.capabilityId,
       inputDigest: input.inputDigest,
       toolVersion: input.toolVersion,
+      model: input.model,
+      endpoint: input.endpoint,
       attemptIntent: input.attemptIntent,
     }),
   )
@@ -2518,22 +2901,75 @@ export interface ProviderTransport {
   send(request: ProviderHttpRequest): Promise<ProviderHttpResponse>
 }
 
-export function createFetchTransport(): ProviderTransport {
+export function responseLimitFor(capabilityId: string): number {
+  return capabilityId === 'llm.plan' ? MAX_LLM_RESPONSE_BYTES : MAX_MEDIA_BYTES
+}
+
+export interface FetchTransportOptions {
+  fetchImpl?: typeof fetch
+  maxResponseBytes?: number
+}
+
+async function readLimitedResponseBody(response: Response, limit: number): Promise<Uint8Array> {
+  if (response.body === null) return new Uint8Array(0)
+  const reader = response.body.getReader()
+  const chunks: Uint8Array[] = []
+  let total = 0
+  try {
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) break
+      if (value !== undefined && value.byteLength > 0) {
+        total += value.byteLength
+        if (total > limit) {
+          try {
+            await reader.cancel()
+          } catch {
+            // ignore cancellation failure while failing closed
+          }
+          throw new ProviderError('RESPONSE_TOO_LARGE', 'response-too-large', {
+            details: { status: response.status },
+          })
+        }
+        chunks.push(value)
+      }
+    }
+  } finally {
+    try {
+      reader.releaseLock()
+    } catch {
+      // locked reader already released/cancelled
+    }
+  }
+  const out = new Uint8Array(total)
+  let offset = 0
+  for (const chunk of chunks) {
+    out.set(chunk, offset)
+    offset += chunk.byteLength
+  }
+  return out
+}
+
+export function createFetchTransport(options: FetchTransportOptions = {}): ProviderTransport {
+  const fetchImpl: typeof fetch =
+    options.fetchImpl ?? ((input, init) => fetch(input, init))
   return {
     kind: 'http',
     async send(request: ProviderHttpRequest): Promise<ProviderHttpResponse> {
       let response: Response
       try {
-        response = await fetch(request.url, {
+        response = await fetchImpl(request.url, {
           method: request.method,
           headers: request.headers,
           body: request.body,
           signal: request.signal,
+          redirect: 'manual',
         })
       } catch (error) {
         if (request.signal.aborted) {
           throw new DOMException('aborted', 'AbortError')
         }
+        if (isProviderError(error)) throw error
         const name = error instanceof Error ? error.name : 'Error'
         throw new ProviderError('NETWORK_ERROR', `fetch failed (${name})`)
       }
@@ -2541,10 +2977,38 @@ export function createFetchTransport(): ProviderTransport {
       response.headers.forEach((value, key) => {
         headers[key.toLowerCase()] = value
       })
+      if (response.status >= 300 && response.status < 400) {
+        try {
+          await response.body?.cancel()
+        } catch {
+          // ignore
+        }
+        return { status: response.status, headers, body: new Uint8Array(0) }
+      }
+      const limit =
+        options.maxResponseBytes !== undefined &&
+        isSafeInt(options.maxResponseBytes, 1, MAX_SAFE_INTEGER)
+          ? options.maxResponseBytes
+          : responseLimitFor(request.capabilityId)
+      const declaredLength = response.headers.get('content-length')
+      if (declaredLength !== null && /^\d+$/u.test(declaredLength.trim())) {
+        const declared = Number(declaredLength.trim())
+        if (Number.isFinite(declared) && declared > limit) {
+          try {
+            await response.body?.cancel()
+          } catch {
+            // ignore
+          }
+          throw new ProviderError('RESPONSE_TOO_LARGE', 'response-too-large', {
+            details: { status: response.status },
+          })
+        }
+      }
       let body: Uint8Array
       try {
-        body = new Uint8Array(await response.arrayBuffer())
+        body = await readLimitedResponseBody(response, limit)
       } catch (error) {
+        if (isProviderError(error) || request.signal.aborted) throw error
         const name = error instanceof Error ? error.name : 'Error'
         throw new ProviderError('NETWORK_ERROR', `response body failed (${name})`)
       }
@@ -2713,13 +3177,19 @@ export function minimizePlanProjection(
   }
   if (budget.maxOutputTokens !== undefined) projectionBudget.maxOutputTokens = budget.maxOutputTokens
   if (budget.maxCostMinorUnits !== undefined) projectionBudget.maxCostMinorUnits = budget.maxCostMinorUnits
+  const lockedTargets =
+    request.lockedTargets === undefined ? undefined : [...request.lockedTargets].sort()
+  const unlockAuthorization =
+    request.unlockAuthorization === undefined
+      ? undefined
+      : [...request.unlockAuthorization].sort()
   return {
     schemaVersion: '1',
     projectId: request.project.id,
     mode: request.project.mode,
     spec: request.project.spec,
-    brief: clampString(request.project.brief, 2000),
-    requirement: clampString(request.requirement, 4000),
+    brief: request.project.brief,
+    requirement: request.requirement,
     planRev: request.planRev,
     sourceRefs: request.project.sourceRefs.map((ref) => ({
       resourceId: ref.resourceId,
@@ -2728,10 +3198,8 @@ export function minimizePlanProjection(
     })),
     capabilities: capabilityList,
     budget: projectionBudget,
-    ...(request.lockedTargets === undefined ? {} : { lockedTargets: [...request.lockedTargets] }),
-    ...(request.unlockAuthorization === undefined
-      ? {}
-      : { unlockAuthorization: [...request.unlockAuthorization] }),
+    ...(lockedTargets === undefined ? {} : { lockedTargets }),
+    ...(unlockAuthorization === undefined ? {} : { unlockAuthorization }),
     ...(request.currentPlanDigest === undefined
       ? {}
       : { currentPlanDigest: request.currentPlanDigest }),
@@ -2844,25 +3312,28 @@ export interface ShotValue {
 }
 
 export interface AudioKernelCanonicalSpec {
-  sampleRate: 48000
-  sampleFormat: 'pcm_s16le' | 'pcm_s24le' | 'pcm_s32le'
-  decoder: 'wav-pcm'
-  preserveChannels: true
+  sample_rate: 48000
+  sample_format: 'pcm_s24le'
+  decoder: 'ffmpeg'
+  preserve_channels: true
   version: 'canonical_v1'
 }
 
+export const AUDIO_KERNEL_CANONICAL_SPEC: AudioKernelCanonicalSpec = Object.freeze({
+  sample_rate: 48000,
+  sample_format: 'pcm_s24le',
+  decoder: 'ffmpeg',
+  preserve_channels: true,
+  version: 'canonical_v1',
+})
+
 export interface AudioKernelTtsContract {
-  contract: 'audio-kernel/tts/v1'
   canonicalSpec: AudioKernelCanonicalSpec
-  sampleRate: 48000
-  channels: 1 | 2
-  frames: number
-  durationTicks: number
-  durationSeconds: number
+  canonicalized: false
+  adapterGap: 'B05'
 }
 
 export interface TtsValue {
-  contract: 'audio-kernel/tts/v1'
   mediaType: 'audio/wav'
   bytes: Uint8Array
   digest: string
@@ -2925,12 +3396,14 @@ function validatePlanRequest(request: unknown): string | null {
   if (!validateProjectSpec(project.spec).ok) return 'invalid project spec'
   const spec = project.spec as ProjectSpec
   if (spec.mode !== project.mode) return 'project mode mismatch'
-  if (typeof project.brief !== 'string' || project.brief.length > 8000) return 'invalid brief'
+  if (typeof project.brief !== 'string') return 'invalid brief'
+  if (project.brief.length > MAX_PLAN_BRIEF_LENGTH) return 'brief-too-long'
   const refsError = validateSourceRefs(project.sourceRefs, false)
   if (refsError !== null) return refsError
-  if (typeof request.requirement !== 'string' || request.requirement.length === 0 || request.requirement.length > 8000) {
+  if (typeof request.requirement !== 'string' || request.requirement.length === 0) {
     return 'invalid requirement'
   }
+  if (request.requirement.length > MAX_PLAN_REQUIREMENT_LENGTH) return 'requirement-too-long'
   if (!isSafeInt(request.planRev, 1, MAX_SAFE_INTEGER)) return 'invalid planRev'
   const budget = request.budget
   if (!isPlainRecord(budget)) return 'invalid budget'
@@ -2964,8 +3437,14 @@ function validateShotRequest(request: unknown): string | null {
   if (typeof request.prompt !== 'string' || request.prompt.length === 0 || request.prompt.length > 8000) {
     return 'invalid prompt'
   }
-  if (!isSafeInt(request.width, 1, 8192)) return 'invalid width'
-  if (!isSafeInt(request.height, 1, 8192)) return 'invalid height'
+  if (!isSafeInt(request.width, 1, MAX_SAFE_INTEGER)) return 'invalid width'
+  if (!isSafeInt(request.height, 1, MAX_SAFE_INTEGER)) return 'invalid height'
+  if (request.width > MAX_PNG_DIMENSION || request.height > MAX_PNG_DIMENSION) {
+    return 'oversized-shot-request'
+  }
+  if (request.height * (1 + request.width * 4) > MAX_PNG_RAW_BYTES) {
+    return 'oversized-shot-request'
+  }
   return validateSourceRefs(request.sourceRefs, true)
 }
 
@@ -3008,6 +3487,9 @@ function parseLlmEnvelope(
   headerRequestId: string | null,
 ): ParsedLlmEnvelope {
   const text = decodeUtf8Strict(bytes)
+  if (findDuplicateJsonKey(text) !== null) {
+    throw new ProviderError('INVALID_RESPONSE', 'duplicate-key')
+  }
   const parsed = parseContractJson(text)
   if (!parsed.ok) {
     const detail = parsed.errors[0]?.detail ?? 'invalid-json'
@@ -3021,14 +3503,12 @@ function parseLlmEnvelope(
   }
   const first = choices[0]
   if (!isPlainRecord(first)) throw new ProviderError('INVALID_RESPONSE', 'invalid-choice')
-  if (first.finish_reason !== undefined && first.finish_reason !== null) {
-    if (typeof first.finish_reason !== 'string') {
-      throw new ProviderError('INVALID_RESPONSE', 'invalid-finish-reason')
-    }
-    if (first.finish_reason === 'length') throw new ProviderError('INVALID_RESPONSE', 'truncated')
-    if (first.finish_reason !== 'stop') {
-      throw new ProviderError('INVALID_RESPONSE', 'unexpected-finish-reason')
-    }
+  if (typeof first.finish_reason !== 'string') {
+    throw new ProviderError('INVALID_RESPONSE', 'missing-finish-reason')
+  }
+  if (first.finish_reason === 'length') throw new ProviderError('INVALID_RESPONSE', 'truncated')
+  if (first.finish_reason !== 'stop') {
+    throw new ProviderError('INVALID_RESPONSE', 'unexpected-finish-reason')
   }
   const message = first.message
   if (!isPlainRecord(message)) throw new ProviderError('INVALID_RESPONSE', 'missing-message')
@@ -3080,6 +3560,9 @@ function parseImageEnvelope(
     throw new ProviderError('INVALID_MEDIA', 'media-too-large')
   }
   const text = decodeUtf8Strict(response.body)
+  if (findDuplicateJsonKey(text) !== null) {
+    throw new ProviderError('INVALID_RESPONSE', 'duplicate-key')
+  }
   const parsed = parseContractJson(text)
   if (!parsed.ok) throw new ProviderError('INVALID_RESPONSE', 'invalid-json-envelope')
   if (!isPlainRecord(parsed.value)) throw new ProviderError('INVALID_RESPONSE', 'expected-object-envelope')
@@ -3139,6 +3622,7 @@ function archiveStaleResponse(params: {
   response: ProviderHttpResponse
   receipt: ProviderReceipt
   archivedAt: number
+  output: StaleOutput
 }): void {
   params.staleArchive.archive({
     requestId: params.requestId,
@@ -3152,7 +3636,24 @@ function archiveStaleResponse(params: {
     bodyLength: params.response.body.length,
     receipt: { ...params.receipt },
     archivedAt: params.archivedAt,
+    adoptable: false,
+    output: params.output,
   })
+}
+
+function bytesStaleOutput(capabilityId: string, response: ProviderHttpResponse): StaleOutput {
+  const contentType = headerValue(response.headers, 'content-type')
+  const mediaType =
+    contentType?.split(';')[0]?.trim() ||
+    (capabilityId === 'llm.plan' ? 'application/json' : 'application/octet-stream')
+  const bytes = new Uint8Array(response.body)
+  return {
+    kind: 'bytes',
+    mediaType,
+    bytes,
+    byteLength: bytes.length,
+    digest: sha256Hex(bytes),
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -3161,8 +3662,16 @@ function archiveStaleResponse(params: {
 
 type SendResult =
   | { kind: 'response'; response: ProviderHttpResponse; sentAt: number; receivedAt: number }
-  | { kind: 'aborted'; by: 'timeout' | 'caller'; sentAt: number; settledAt: number }
+  | { kind: 'aborted'; by: 'timeout' | 'caller'; dispatched: boolean; sentAt: number; settledAt: number }
   | { kind: 'network-error'; errorName: string; sentAt: number; settledAt: number }
+  | {
+      kind: 'definite-error'
+      code: ProviderFailureCode
+      message: string
+      httpStatus: number | null
+      sentAt: number
+      settledAt: number
+    }
 
 async function sendAttempt(params: {
   transport: ProviderTransport
@@ -3183,11 +3692,12 @@ async function sendAttempt(params: {
     let done = false
     let timedOut = false
     let callerAborted = false
+    let dispatched = false
     let timer: ReturnType<typeof setTimeout> | null = null
     const onCallerAbort = (): void => {
       callerAborted = true
       controller.abort()
-      finish({ kind: 'aborted', by: 'caller', sentAt, settledAt: params.now() })
+      finish({ kind: 'aborted', by: 'caller', dispatched, sentAt, settledAt: params.now() })
     }
     const cleanup = (): void => {
       if (timer !== null) {
@@ -3222,6 +3732,7 @@ async function sendAttempt(params: {
         response: late,
         receipt,
         archivedAt: receivedAt,
+        output: bytesStaleOutput(params.capabilityId, late),
       })
     }
     params.callerSignal?.addEventListener('abort', onCallerAbort, { once: true })
@@ -3232,10 +3743,11 @@ async function sendAttempt(params: {
     timer = setTimeout(() => {
       timedOut = true
       controller.abort()
-      finish({ kind: 'aborted', by: 'timeout', sentAt, settledAt: params.now() })
+      finish({ kind: 'aborted', by: 'timeout', dispatched, sentAt, settledAt: params.now() })
     }, params.timeoutMs)
     let pending: Promise<ProviderHttpResponse>
     try {
+      dispatched = true
       pending = params.transport.send({
         ...params.built,
         capabilityId: params.capabilityId,
@@ -3244,7 +3756,20 @@ async function sendAttempt(params: {
       })
     } catch (error) {
       if (timedOut || callerAborted) {
-        finish({ kind: 'aborted', by: timedOut ? 'timeout' : 'caller', sentAt, settledAt: params.now() })
+        finish({ kind: 'aborted', by: timedOut ? 'timeout' : 'caller', dispatched, sentAt, settledAt: params.now() })
+      } else if (isProviderError(error) && error.code === 'RESPONSE_TOO_LARGE') {
+        const httpStatus =
+          isPlainRecord(error.details) && typeof error.details.status === 'number'
+            ? error.details.status
+            : null
+        finish({
+          kind: 'definite-error',
+          code: 'INVALID_RESPONSE',
+          message: 'response-too-large',
+          httpStatus,
+          sentAt,
+          settledAt: params.now(),
+        })
       } else {
         finish({ kind: 'network-error', errorName: error instanceof Error ? error.name : 'Error', sentAt, settledAt: params.now() })
       }
@@ -3261,12 +3786,27 @@ async function sendAttempt(params: {
       (error: unknown) => {
         if (done) return
         if (timedOut || callerAborted) {
-          finish({ kind: 'aborted', by: timedOut ? 'timeout' : 'caller', sentAt, settledAt: params.now() })
+          finish({ kind: 'aborted', by: timedOut ? 'timeout' : 'caller', dispatched, sentAt, settledAt: params.now() })
+          return
+        }
+        if (isProviderError(error) && error.code === 'RESPONSE_TOO_LARGE') {
+          const httpStatus =
+            isPlainRecord(error.details) && typeof error.details.status === 'number'
+              ? error.details.status
+              : null
+          finish({
+            kind: 'definite-error',
+            code: 'INVALID_RESPONSE',
+            message: 'response-too-large',
+            httpStatus,
+            sentAt,
+            settledAt: params.now(),
+          })
           return
         }
         finish({
           kind: 'network-error',
-          errorName: error instanceof Error ? error.name : 'Error',
+          errorName: error instanceof Error ? error.name : 'UnknownError',
           sentAt,
           settledAt: params.now(),
         })
@@ -3286,6 +3826,9 @@ function llmUsage(inputTokens: number, outputTokens: number, pricing: LlmPricing
     totalTokens: inputTokens + outputTokens,
   }
   if (pricing !== undefined) {
+    if (!isValidLlmPricing(pricing)) {
+      return { tokens, cost: { kind: 'unknown', reason: 'invalid-pricing' } }
+    }
     const total =
       (BigInt(inputTokens) * BigInt(pricing.inputMinorUnitsPerMillionTokens) +
         BigInt(outputTokens) * BigInt(pricing.outputMinorUnitsPerMillionTokens) +
@@ -3309,6 +3852,9 @@ function llmUsage(inputTokens: number, outputTokens: number, pricing: LlmPricing
 
 function imageUsage(pricing: ImagePricing | undefined): UsageRecord {
   if (pricing !== undefined) {
+    if (!isValidImagePricing(pricing)) {
+      return { images: 1, cost: { kind: 'unknown', reason: 'invalid-pricing' } }
+    }
     return {
       images: 1,
       cost: {
@@ -3334,6 +3880,9 @@ function ttsUsage(
     seconds: decoded.durationSeconds,
   }
   if (pricing !== undefined) {
+    if (!isValidTtsPricing(pricing)) {
+      return { audio, cost: { kind: 'unknown', reason: 'invalid-pricing' } }
+    }
     const total =
       (BigInt(text.length) * BigInt(pricing.per1000CharactersMinorUnits) + 999n) / 1000n
     if (total <= BigInt(MAX_SAFE_INTEGER)) {
@@ -3414,12 +3963,22 @@ function provenanceFor(
   }
 }
 
+function endpointEffectIdentity(
+  config: HostProviderConfig | null,
+  endpoint: BaseEndpointConfig,
+): string {
+  if (config?.mode === 'fixture') return `fixture:${config.fixtureLabel}`
+  return endpoint.baseUrl.replace(/\/+$/u, '')
+}
+
 function resolveLlmEndpoint(config: HostProviderConfig | null): LlmEndpointConfig {
   if (config === null) {
     throw new ProviderError('PROVIDER_NOT_CONFIGURED', 'provider configuration is missing')
   }
   if (config.mode === 'fixture') {
-    const pricing = config.defaults.pricing?.llm
+    const rawPricing = config.defaults.pricing?.llm
+    const pricing =
+      rawPricing === undefined ? undefined : validateLlmPricing(rawPricing, 'fixture llm')
     return {
       baseUrl: 'https://fixture.invalid/v1',
       apiKey: '',
@@ -3432,7 +3991,12 @@ function resolveLlmEndpoint(config: HostProviderConfig | null): LlmEndpointConfi
   if (!config.llm) {
     throw new ProviderError('PROVIDER_NOT_CONFIGURED', 'missing live llm endpoint configuration')
   }
-  return config.llm
+  return {
+    ...config.llm,
+    ...(config.llm.pricing === undefined
+      ? {}
+      : { pricing: validateLlmPricing(config.llm.pricing, 'live llm') }),
+  }
 }
 
 function resolveImageEndpoint(config: HostProviderConfig | null): ImageEndpointConfig {
@@ -3440,7 +4004,9 @@ function resolveImageEndpoint(config: HostProviderConfig | null): ImageEndpointC
     throw new ProviderError('PROVIDER_NOT_CONFIGURED', 'provider configuration is missing')
   }
   if (config.mode === 'fixture') {
-    const pricing = config.defaults.pricing?.image
+    const rawPricing = config.defaults.pricing?.image
+    const pricing =
+      rawPricing === undefined ? undefined : validateImagePricing(rawPricing, 'fixture image')
     return {
       baseUrl: 'https://fixture.invalid/v1',
       apiKey: '',
@@ -3452,7 +4018,12 @@ function resolveImageEndpoint(config: HostProviderConfig | null): ImageEndpointC
   if (!config.image) {
     throw new ProviderError('PROVIDER_NOT_CONFIGURED', 'missing live image endpoint configuration')
   }
-  return config.image
+  return {
+    ...config.image,
+    ...(config.image.pricing === undefined
+      ? {}
+      : { pricing: validateImagePricing(config.image.pricing, 'live image') }),
+  }
 }
 
 function resolveTtsEndpoint(config: HostProviderConfig | null): TtsEndpointConfig {
@@ -3460,7 +4031,9 @@ function resolveTtsEndpoint(config: HostProviderConfig | null): TtsEndpointConfi
     throw new ProviderError('PROVIDER_NOT_CONFIGURED', 'provider configuration is missing')
   }
   if (config.mode === 'fixture') {
-    const pricing = config.defaults.pricing?.tts
+    const rawPricing = config.defaults.pricing?.tts
+    const pricing =
+      rawPricing === undefined ? undefined : validateTtsPricing(rawPricing, 'fixture tts')
     return {
       baseUrl: 'https://fixture.invalid/v1',
       apiKey: '',
@@ -3473,7 +4046,12 @@ function resolveTtsEndpoint(config: HostProviderConfig | null): TtsEndpointConfi
   if (!config.tts) {
     throw new ProviderError('PROVIDER_NOT_CONFIGURED', 'missing live tts endpoint configuration')
   }
-  return config.tts
+  return {
+    ...config.tts,
+    ...(config.tts.pricing === undefined
+      ? {}
+      : { pricing: validateTtsPricing(config.tts.pricing, 'live tts') }),
+  }
 }
 
 function planCapabilityMap(context: RuntimeContext): Record<string, TaskEffect> {
@@ -3501,18 +4079,24 @@ function planCosts(config: HostProviderConfig | null): Record<string, CostRecord
   if (pricing === undefined) return undefined
   const costs: Record<string, CostRecord> = {}
   if (pricing.image !== undefined) {
-    costs['image.shot'] = {
-      kind: 'known',
-      currency: pricing.image.currency,
-      minorUnits: pricing.image.perImageMinorUnits,
-      basis: 'configured-image-pricing',
-    }
+    costs['image.shot'] = isValidImagePricing(pricing.image)
+      ? {
+          kind: 'known',
+          currency: pricing.image.currency,
+          minorUnits: pricing.image.perImageMinorUnits,
+          basis: 'configured-image-pricing',
+        }
+      : { kind: 'unknown', reason: 'invalid-pricing' }
   }
   if (pricing.tts !== undefined) {
-    costs['audio.tts'] = { kind: 'unknown', reason: 'tts-cost-depends-on-text-length' }
+    costs['audio.tts'] = isValidTtsPricing(pricing.tts)
+      ? { kind: 'unknown', reason: 'tts-cost-depends-on-text-length' }
+      : { kind: 'unknown', reason: 'invalid-pricing' }
   }
   if (pricing.llm !== undefined) {
-    costs['llm.plan'] = { kind: 'unknown', reason: 'llm-cost-depends-on-tokens' }
+    costs['llm.plan'] = isValidLlmPricing(pricing.llm)
+      ? { kind: 'unknown', reason: 'llm-cost-depends-on-tokens' }
+      : { kind: 'unknown', reason: 'invalid-pricing' }
   }
   return Object.keys(costs).length > 0 ? costs : undefined
 }
@@ -3595,7 +4179,7 @@ async function runPlan(
     const pe = toProviderError(error)
     return finalizeFailure(base, 'FAILED', pe.code as ProviderFailureCode, pe.message)
   }
-  if (request.signal?.aborted === true) {
+  if (isSignalAborted(request.signal)) {
     return finalizeFailure(base, 'CANCELLED', 'CANCELLED', 'cancelled before dispatch')
   }
   const capabilities = planCapabilityMap(context)
@@ -3617,6 +4201,10 @@ async function runPlan(
       ? {}
       : { unlockAuthorization: request.unlockAuthorization }),
     ...(costs === undefined ? {} : { capabilityCosts: costs }),
+    visualCapabilities: context.registry
+      .list()
+      .filter((item) => item.kind === 'image')
+      .map((item) => item.capabilityId),
   }
   const projection = minimizePlanProjection(request, capabilities)
   const projectionJson = canonicalJson(projection)
@@ -3630,6 +4218,8 @@ async function runPlan(
       capabilityId,
       inputDigest: projectionDigest,
       toolVersion: mustValue(tool, 'llm tool').version,
+      model: endpoint.model,
+      endpoint: endpointEffectIdentity(context.config, endpoint),
       attemptIntent,
     })
   const baseRequestId = request.requestId ?? context.generateRequestId()
@@ -3644,6 +4234,23 @@ async function runPlan(
   const timeoutMs = request.timeoutMs ?? endpoint.timeoutMs
 
   for (let attemptIndex = 0; attemptIndex < 2; attemptIndex += 1) {
+    if (isSignalAborted(request.signal)) {
+      base.uncertain = false
+      base.manualReviewRequired = false
+      base.issues = lastIssues
+      base.receipts = receipts
+      base.receipt = receipts.length > 0 ? (receipts[receipts.length - 1] ?? null) : null
+      base.requestId =
+        receipts.length > 0
+          ? (receipts[receipts.length - 1]?.requestId ?? null)
+          : baseRequestId
+      base.attempts = attempts
+      base.usage =
+        attempts > 0
+          ? llmUsage(tokensInput, tokensOutput, endpoint.pricing)
+          : unknownUsage('cancelled-before-dispatch')
+      return finalizeFailure(base, 'CANCELLED', 'CANCELLED', 'cancelled before dispatch')
+    }
     try {
       context.ledger.begin({
         effectKey,
@@ -3692,7 +4299,48 @@ async function runPlan(
       now: context.now,
       staleArchive: context.staleArchive,
     })
+    if (send.kind === 'definite-error') {
+      context.ledger.finish(attemptRequestId, 'failed', {
+        reason: send.message,
+        recordedAt: context.now(),
+      })
+      const receipt =
+        send.httpStatus === null
+          ? null
+          : buildReceipt({
+              requestId: attemptRequestId,
+              capabilityId,
+              response: { status: send.httpStatus, headers: {}, body: new Uint8Array(0) },
+              sentAt: send.sentAt,
+              receivedAt: send.settledAt,
+              model: endpoint.model,
+            })
+      if (receipt !== null) receipts.push(receipt)
+      base.receipts = receipts
+      base.receipt = receipt
+      base.issues = lastIssues
+      base.manualReviewRequired = attemptIndex > 0
+      base.usage = unknownUsage('response-invalid')
+      return finalizeFailure(base, 'FAILED', send.code, send.message)
+    }
     if (send.kind === 'aborted' || send.kind === 'network-error') {
+      if (send.kind === 'aborted' && !send.dispatched) {
+        context.ledger.finish(attemptRequestId, 'failed', {
+          reason: 'cancelled-before-dispatch',
+          recordedAt: context.now(),
+        })
+        base.uncertain = false
+        base.manualReviewRequired = false
+        base.issues = lastIssues
+        base.receipts = receipts
+        base.receipt = receipts.length > 0 ? (receipts[receipts.length - 1] ?? null) : null
+        base.attempts = attempts - 1
+        base.usage =
+          attempts > 1
+            ? llmUsage(tokensInput, tokensOutput, endpoint.pricing)
+            : unknownUsage('cancelled-before-dispatch')
+        return finalizeFailure(base, 'CANCELLED', 'CANCELLED', 'cancelled before dispatch')
+      }
       const isTimeout = send.kind === 'aborted' && send.by === 'timeout'
       const isNetwork = send.kind === 'network-error'
       context.ledger.finish(attemptRequestId, 'uncertain', {
@@ -3700,7 +4348,7 @@ async function runPlan(
         recordedAt: context.now(),
       })
       base.uncertain = true
-      base.manualReviewRequired = attemptIndex > 0
+      base.manualReviewRequired = true
       base.issues = lastIssues
       base.receipts = receipts
       base.receipt = receipts.length > 0 ? (receipts[receipts.length - 1] ?? null) : null
@@ -3734,6 +4382,19 @@ async function runPlan(
       base.manualReviewRequired = attemptIndex > 0
       base.usage = unknownUsage(`http-error-${response.status}`)
       return finalizeFailure(base, 'FAILED', 'HTTP_ERROR', `http-${response.status}`)
+    }
+    if (response.body.length > responseLimitFor(capabilityId)) {
+      context.ledger.finish(attemptRequestId, 'failed', {
+        reason: 'response-too-large',
+        recordedAt: send.receivedAt,
+      })
+      receipts.push(receipt)
+      base.receipts = receipts
+      base.receipt = receipt
+      base.issues = lastIssues
+      base.manualReviewRequired = attemptIndex > 0
+      base.usage = unknownUsage('response-invalid')
+      return finalizeFailure(base, 'FAILED', 'INVALID_RESPONSE', 'response-too-large')
     }
     let envelope: ParsedLlmEnvelope
     try {
@@ -3771,6 +4432,12 @@ async function runPlan(
       })
       base.usage = llmUsage(tokensInput, tokensOutput, endpoint.pricing)
       base.issues = []
+      const value: PlanProposalValue = {
+        proposal: verdict.value.proposal,
+        plan: verdict.value.plan,
+        planDigest: verdict.value.planDigest,
+        projectionDigest,
+      }
       if (request.stillCurrent !== undefined && !request.stillCurrent()) {
         archiveStaleResponse({
           staleArchive: context.staleArchive,
@@ -3782,15 +4449,10 @@ async function runPlan(
           response,
           receipt,
           archivedAt: send.receivedAt,
+          output: { kind: 'value', digest: value.planDigest, value },
         })
         base.stale = true
         return finalizeFailure(base, 'STALE', 'STALE', 'result superseded before commit')
-      }
-      const value: PlanProposalValue = {
-        proposal: verdict.value.proposal,
-        plan: verdict.value.plan,
-        planDigest: verdict.value.planDigest,
-        projectionDigest,
       }
       return finalizeSuccess(base, value)
     }
@@ -3852,7 +4514,7 @@ async function runShot(
     const pe = toProviderError(error)
     return finalizeFailure(base, 'FAILED', pe.code as ProviderFailureCode, pe.message)
   }
-  if (request.signal?.aborted === true) {
+  if (isSignalAborted(request.signal)) {
     return finalizeFailure(base, 'CANCELLED', 'CANCELLED', 'cancelled before dispatch')
   }
   const inputDigest = sha256Hex(
@@ -3874,6 +4536,8 @@ async function runShot(
       capabilityId,
       inputDigest,
       toolVersion: mustValue(tool, 'image tool').version,
+      model: endpoint.model,
+      endpoint: endpointEffectIdentity(context.config, endpoint),
       attemptIntent,
     })
   const requestId = request.requestId ?? context.generateRequestId()
@@ -3919,7 +4583,36 @@ async function runShot(
     now: context.now,
     staleArchive: context.staleArchive,
   })
+  if (send.kind === 'definite-error') {
+    context.ledger.finish(requestId, 'failed', { reason: send.message, recordedAt: context.now() })
+    const receipt =
+      send.httpStatus === null
+        ? null
+        : buildReceipt({
+            requestId,
+            capabilityId,
+            response: { status: send.httpStatus, headers: {}, body: new Uint8Array(0) },
+            sentAt: send.sentAt,
+            receivedAt: send.settledAt,
+            model: endpoint.model,
+          })
+    base.receipt = receipt
+    base.receipts = receipt === null ? [] : [receipt]
+    base.usage = unknownUsage('response-invalid')
+    return finalizeFailure(base, 'FAILED', send.code, send.message)
+  }
   if (send.kind === 'aborted' || send.kind === 'network-error') {
+    if (send.kind === 'aborted' && !send.dispatched) {
+      context.ledger.finish(requestId, 'failed', {
+        reason: 'cancelled-before-dispatch',
+        recordedAt: context.now(),
+      })
+      base.attempts = 0
+      base.uncertain = false
+      base.manualReviewRequired = false
+      base.usage = unknownUsage('cancelled-before-dispatch')
+      return finalizeFailure(base, 'CANCELLED', 'CANCELLED', 'cancelled before dispatch')
+    }
     const isTimeout = send.kind === 'aborted' && send.by === 'timeout'
     const isNetwork = send.kind === 'network-error'
     context.ledger.finish(requestId, 'uncertain', {
@@ -3927,6 +4620,7 @@ async function runShot(
       recordedAt: context.now(),
     })
     base.uncertain = true
+    base.manualReviewRequired = true
     base.usage = unknownUsage('request-outcome-uncertain')
     if (isNetwork) {
       return finalizeFailure(base, 'UNCERTAIN', 'UNCERTAIN', `provider transport error ${send.errorName}`)
@@ -3954,6 +4648,16 @@ async function runShot(
     base.receipts = [receipt]
     base.usage = unknownUsage(`http-error-${response.status}`)
     return finalizeFailure(base, 'FAILED', 'HTTP_ERROR', `http-${response.status}`)
+  }
+  if (response.body.length > responseLimitFor(capabilityId)) {
+    context.ledger.finish(requestId, 'failed', {
+      reason: 'response-too-large',
+      recordedAt: send.receivedAt,
+    })
+    base.receipt = receipt
+    base.receipts = [receipt]
+    base.usage = unknownUsage('response-invalid')
+    return finalizeFailure(base, 'FAILED', 'INVALID_RESPONSE', 'response-too-large')
   }
   let parsed: ParsedImageEnvelope
   try {
@@ -3997,21 +4701,6 @@ async function runShot(
   base.receipt = receipt
   base.receipts = [receipt]
   base.usage = imageUsage(endpoint.pricing)
-  if (request.stillCurrent !== undefined && !request.stillCurrent()) {
-    archiveStaleResponse({
-      staleArchive: context.staleArchive,
-      requestId,
-      capabilityId,
-      toolId: mustValue(tool, 'image tool').id,
-      toolVersion: mustValue(tool, 'image tool').version,
-      reason: 'superseded',
-      response,
-      receipt,
-      archivedAt: send.receivedAt,
-    })
-    base.stale = true
-    return finalizeFailure(base, 'STALE', 'STALE', 'result superseded before commit')
-  }
   const value: ShotValue = {
     mediaType: 'image/png',
     bytes: parsed.bytes,
@@ -4023,6 +4712,22 @@ async function runShot(
     sourceRefs: request.sourceRefs,
     decode: decoded,
     providerRequestId: parsed.providerRequestId,
+  }
+  if (request.stillCurrent !== undefined && !request.stillCurrent()) {
+    archiveStaleResponse({
+      staleArchive: context.staleArchive,
+      requestId,
+      capabilityId,
+      toolId: mustValue(tool, 'image tool').id,
+      toolVersion: mustValue(tool, 'image tool').version,
+      reason: 'superseded',
+      response,
+      receipt,
+      archivedAt: send.receivedAt,
+      output: { kind: 'value', digest: value.digest, value },
+    })
+    base.stale = true
+    return finalizeFailure(base, 'STALE', 'STALE', 'result superseded before commit')
   }
   return finalizeSuccess(base, value)
 }
@@ -4074,7 +4779,7 @@ async function runTts(
     const pe = toProviderError(error)
     return finalizeFailure(base, 'FAILED', pe.code as ProviderFailureCode, pe.message)
   }
-  if (request.signal?.aborted === true) {
+  if (isSignalAborted(request.signal)) {
     return finalizeFailure(base, 'CANCELLED', 'CANCELLED', 'cancelled before dispatch')
   }
   const effectiveVoice = request.voice ?? endpoint.voice
@@ -4099,6 +4804,8 @@ async function runTts(
       capabilityId,
       inputDigest,
       toolVersion: mustValue(tool, 'tts tool').version,
+      model: endpoint.model,
+      endpoint: endpointEffectIdentity(context.config, endpoint),
       attemptIntent,
     })
   const requestId = request.requestId ?? context.generateRequestId()
@@ -4143,7 +4850,36 @@ async function runTts(
     now: context.now,
     staleArchive: context.staleArchive,
   })
+  if (send.kind === 'definite-error') {
+    context.ledger.finish(requestId, 'failed', { reason: send.message, recordedAt: context.now() })
+    const receipt =
+      send.httpStatus === null
+        ? null
+        : buildReceipt({
+            requestId,
+            capabilityId,
+            response: { status: send.httpStatus, headers: {}, body: new Uint8Array(0) },
+            sentAt: send.sentAt,
+            receivedAt: send.settledAt,
+            model: endpoint.model,
+          })
+    base.receipt = receipt
+    base.receipts = receipt === null ? [] : [receipt]
+    base.usage = unknownUsage('response-invalid')
+    return finalizeFailure(base, 'FAILED', send.code, send.message)
+  }
   if (send.kind === 'aborted' || send.kind === 'network-error') {
+    if (send.kind === 'aborted' && !send.dispatched) {
+      context.ledger.finish(requestId, 'failed', {
+        reason: 'cancelled-before-dispatch',
+        recordedAt: context.now(),
+      })
+      base.attempts = 0
+      base.uncertain = false
+      base.manualReviewRequired = false
+      base.usage = unknownUsage('cancelled-before-dispatch')
+      return finalizeFailure(base, 'CANCELLED', 'CANCELLED', 'cancelled before dispatch')
+    }
     const isTimeout = send.kind === 'aborted' && send.by === 'timeout'
     const isNetwork = send.kind === 'network-error'
     context.ledger.finish(requestId, 'uncertain', {
@@ -4151,6 +4887,7 @@ async function runTts(
       recordedAt: context.now(),
     })
     base.uncertain = true
+    base.manualReviewRequired = true
     base.usage = unknownUsage('request-outcome-uncertain')
     if (isNetwork) {
       return finalizeFailure(base, 'UNCERTAIN', 'UNCERTAIN', `provider transport error ${send.errorName}`)
@@ -4179,6 +4916,16 @@ async function runTts(
     base.usage = unknownUsage(`http-error-${response.status}`)
     return finalizeFailure(base, 'FAILED', 'HTTP_ERROR', `http-${response.status}`)
   }
+  if (response.body.length > responseLimitFor(capabilityId)) {
+    context.ledger.finish(requestId, 'failed', {
+      reason: 'response-too-large',
+      recordedAt: send.receivedAt,
+    })
+    base.receipt = receipt
+    base.receipts = [receipt]
+    base.usage = unknownUsage('response-invalid')
+    return finalizeFailure(base, 'FAILED', 'INVALID_RESPONSE', 'response-too-large')
+  }
   const contentTypeHeader = headerValue(response.headers, 'content-type')
   if (contentTypeHeader !== null) {
     const contentType = contentTypeHeader.split(';')[0]?.trim().toLowerCase() ?? ''
@@ -4189,13 +4936,6 @@ async function runTts(
       base.usage = unknownUsage('response-invalid')
       return finalizeFailure(base, 'FAILED', 'INVALID_MEDIA', 'INVALID_MEDIA: unsupported-media-type')
     }
-  }
-  if (response.body.length > MAX_MEDIA_BYTES) {
-    context.ledger.finish(requestId, 'failed', { reason: 'media-too-large', recordedAt: send.receivedAt })
-    base.receipt = receipt
-    base.receipts = [receipt]
-    base.usage = unknownUsage('response-invalid')
-    return finalizeFailure(base, 'FAILED', 'INVALID_MEDIA', 'INVALID_MEDIA: media-too-large')
   }
   let decoded: DecodedWav
   try {
@@ -4224,40 +4964,12 @@ async function runTts(
   base.receipt = receipt
   base.receipts = [receipt]
   base.usage = ttsUsage(request.text, decoded, endpoint.pricing)
-  if (request.stillCurrent !== undefined && !request.stillCurrent()) {
-    archiveStaleResponse({
-      staleArchive: context.staleArchive,
-      requestId,
-      capabilityId,
-      toolId: mustValue(tool, 'tts tool').id,
-      toolVersion: mustValue(tool, 'tts tool').version,
-      reason: 'superseded',
-      response,
-      receipt,
-      archivedAt: send.receivedAt,
-    })
-    base.stale = true
-    return finalizeFailure(base, 'STALE', 'STALE', 'result superseded before commit')
-  }
-  const sampleFormat: AudioKernelCanonicalSpec['sampleFormat'] =
-    decoded.bitDepth === 16 ? 'pcm_s16le' : decoded.bitDepth === 24 ? 'pcm_s24le' : 'pcm_s32le'
   const audioKernel: AudioKernelTtsContract = {
-    contract: AUDIO_KERNEL_TTS_CONTRACT,
-    canonicalSpec: {
-      sampleRate: AUDIO_KERNEL_SAMPLE_RATE,
-      sampleFormat,
-      decoder: 'wav-pcm',
-      preserveChannels: true,
-      version: 'canonical_v1',
-    },
-    sampleRate: AUDIO_KERNEL_SAMPLE_RATE,
-    channels: decoded.channels,
-    frames: decoded.frames,
-    durationTicks: decoded.frames,
-    durationSeconds: decoded.durationSeconds,
+    canonicalSpec: AUDIO_KERNEL_CANONICAL_SPEC,
+    canonicalized: false,
+    adapterGap: 'B05',
   }
   const value: TtsValue = {
-    contract: AUDIO_KERNEL_TTS_CONTRACT,
     mediaType: 'audio/wav',
     bytes: response.body,
     digest: sha256Hex(response.body),
@@ -4275,6 +4987,22 @@ async function runTts(
     voice: effectiveVoice,
     sourceRefs: request.sourceRefs,
     clipId: request.clipId ?? null,
+  }
+  if (request.stillCurrent !== undefined && !request.stillCurrent()) {
+    archiveStaleResponse({
+      staleArchive: context.staleArchive,
+      requestId,
+      capabilityId,
+      toolId: mustValue(tool, 'tts tool').id,
+      toolVersion: mustValue(tool, 'tts tool').version,
+      reason: 'superseded',
+      response,
+      receipt,
+      archivedAt: send.receivedAt,
+      output: { kind: 'value', digest: value.digest, value },
+    })
+    base.stale = true
+    return finalizeFailure(base, 'STALE', 'STALE', 'result superseded before commit')
   }
   return finalizeSuccess(base, value)
 }
@@ -4338,9 +5066,14 @@ export function createProviderRuntime(options: CreateRuntimeOptions): ProviderRu
       requestId: string,
       resolution: { state: 'succeeded' | 'failed' | 'cancelled'; note?: string },
     ): boolean {
+      if (typeof requestId !== 'string' || !isPlainRecord(resolution)) return false
+      const state = resolution.state
+      if (state !== 'succeeded' && state !== 'failed' && state !== 'cancelled') return false
+      const note = resolution.note
+      if (note !== undefined && typeof note !== 'string') return false
       const entry = ledger.resolveUncertain(requestId, {
-        state: resolution.state,
-        ...(resolution.note === undefined ? {} : { note: resolution.note }),
+        state,
+        ...(note === undefined ? {} : { note }),
         now: context.now(),
       })
       return entry !== null

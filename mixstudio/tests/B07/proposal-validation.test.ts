@@ -218,6 +218,14 @@ test('out-of-bounds spans, off-frame ticks, bad sourceIn and visual roles in aud
   const unknownRole = cloneProposal(ad)
   must(list(unknownRole, 'placements')[0], 'shot-1').role = 'title'
   expectInvalid(unknownRole, context, { code: 'INVALID_SCHEMA', detail: 'invalid-role' })
+
+  const dependencySpan = cloneProposal(ad)
+  const dependencyEdge = must(
+    list(dependencySpan, 'edges').find((edge) => edge.kind === 'dependsOn'),
+    'dependsOn edge',
+  )
+  dependencyEdge.span = { start: 432000, end: 999999 }
+  expectInvalid(dependencySpan, context, { code: 'INVALID_PLAN', detail: 'out-of-bounds' })
 })
 
 test('unknown capabilities and effect mismatches fail closed', () => {
@@ -233,6 +241,34 @@ test('unknown capabilities and effect mismatches fail closed', () => {
   const invalidEffect = cloneProposal(ad)
   must(list(invalidEffect, 'tasks')[0], 'task-0').effect = 'remote'
   expectInvalid(invalidEffect, context, { code: 'INVALID_SCHEMA', detail: 'invalid-effect' })
+
+  const audioContext = fixtureProposalContext(audio)
+  const audioVisualImage = cloneProposal(audio)
+  must(list(audioVisualImage, 'tasks')[0], 'task-voice').capabilityId = 'image.shot'
+  expectInvalid(audioVisualImage, audioContext, {
+    code: 'INVALID_PLAN',
+    detail: 'visual-capability-in-audio-mode',
+  })
+
+  const audioVisualOverlay = cloneProposal(audio)
+  const musicRef = must(
+    (must(list(audioVisualOverlay, 'placements')[1], 'clip-music').references as Mutable[])[0],
+    'music ref',
+  )
+  list(audioVisualOverlay, 'tasks').push({
+    id: 'task-overlay',
+    definitionId: 'def-overlay',
+    version: 'fixture-1.0.0',
+    capabilityId: 'text.overlay',
+    effect: 'local',
+    targets: ['clip-voice'],
+    inputs: [{ ...musicRef }],
+    checks: ['overlay-safe'],
+  })
+  expectInvalid(audioVisualOverlay, audioContext, {
+    code: 'INVALID_PLAN',
+    detail: 'visual-capability-in-audio-mode',
+  })
 })
 
 test('generated tasks and references must be sourced from known refs', () => {
@@ -290,6 +326,32 @@ test('locked targets require explicit unlock authorization', () => {
   expectValid(
     lockedPlacement,
     fixtureProposalContext(ad, { unlockAuthorization: ['clip-shot-2'] }),
+  )
+
+  const unreferencedLocked = cloneProposal(ad)
+  const sourceRef = must(
+    (must(list(unreferencedLocked, 'placements')[0], 'shot-1').references as Mutable[])[0],
+    'source ref',
+  )
+  list(unreferencedLocked, 'placements').push({
+    id: 'clip-locked-extra',
+    trackId: 'track-overlay',
+    span: { start: 0, end: 144000 },
+    sourceIn: 0,
+    role: 'overlay',
+    intent: 'locked placement not referenced by any task',
+    constraints: [],
+    references: [{ ...sourceRef }],
+    transforms: { lockedNote: true },
+    locked: true,
+  })
+  expectInvalid(unreferencedLocked, fixtureProposalContext(ad), {
+    code: 'INVALID_PLAN',
+    detail: 'locked-without-authorization',
+  })
+  expectValid(
+    unreferencedLocked,
+    fixtureProposalContext(ad, { unlockAuthorization: ['clip-locked-extra'] }),
   )
 })
 
