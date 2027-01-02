@@ -86,7 +86,7 @@ def main() -> None:
                 "verdict": _to_verdict(_dispatch(case["fn"], case)),
             }
         )
-    sys.stdout.write(json.dumps({"results": results}, ensure_ascii=False, separators=(",", ":")))
+    sys.stdout.write(json.dumps({"results": results}, ensure_ascii=True, separators=(",", ":")))
     sys.stdout.write("\n")
 
 

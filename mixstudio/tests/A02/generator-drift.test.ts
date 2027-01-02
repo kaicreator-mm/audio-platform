@@ -72,12 +72,14 @@ test('single authority definition freezes L3 schema v1 discriminants and semanti
     errors: Record<string, number>
     commands: Record<string, { payload: string; event: string; requiresPlanDigest: boolean }>
     types: Record<string, unknown>
+    limits: { maxDepth: number; maxBytes: number; maxAbsNumber: number }
     semantics: {
       planRequiringPlanDigest: string[]
       spanIntervals: string
       timestampTicks: string
       jsonNumbers: string
       rawJsonNumbers: string
+      canonicalNumbers: string
       eventContractMismatchStatus: number
     }
   }
@@ -119,6 +121,12 @@ test('single authority definition freezes L3 schema v1 discriminants and semanti
   ]) {
     assert.ok(generatedPy.includes(`def ${validator}(`), validator)
   }
+  assert.ok(generatedTs.includes('export const MAX_DEPTH = 256 as const'))
+  assert.ok(generatedTs.includes('export const MAX_BYTES = 1000000 as const'))
+  assert.ok(generatedTs.includes('export const MAX_ABS_NUMBER = 9007199254740991 as const'))
+  assert.ok(generatedPy.includes('MAX_DEPTH = 256'))
+  assert.ok(generatedPy.includes('MAX_BYTES = 1000000'))
+  assert.ok(generatedPy.includes('MAX_ABS_NUMBER = 9007199254740991'))
   assert.ok(generatedTs.includes('export function parseContractJson('))
   assert.ok(generatedTs.includes('export function validateRawJson('))
   assert.equal(new Set(Object.values(definition.commands).map((entry) => entry.event)).size, 12)
@@ -130,9 +138,15 @@ test('single authority definition freezes L3 schema v1 discriminants and semanti
   ])
   assert.equal(definition.semantics.spanIntervals, '[start,end)')
   assert.equal(definition.semantics.timestampTicks, 'safe-integer')
-  assert.equal(definition.semantics.jsonNumbers, 'safe-integer-only')
-  assert.equal(definition.semantics.rawJsonNumbers, 'strict-integer-tokens')
+  assert.equal(definition.semantics.jsonNumbers, 'safe-integer-or-finite-decimal')
+  assert.equal(definition.semantics.rawJsonNumbers, 'strict-decimal-token-kind')
+  assert.equal(definition.semantics.canonicalNumbers, 'language-independent-decimal')
   assert.equal(definition.semantics.eventContractMismatchStatus, 422)
+  assert.deepEqual(definition.limits, {
+    maxDepth: 256,
+    maxBytes: 1000000,
+    maxAbsNumber: 9007199254740991,
+  })
   assert.ok(definition.enums.errorCode.includes('EVENT_CONTRACT_MISMATCH'))
   assert.equal(definition.errors.EVENT_CONTRACT_MISMATCH, 422)
   assert.deepEqual(Object.keys(definition.errors).sort(), [...definition.enums.errorCode].sort())

@@ -10,10 +10,14 @@ from .schema_v1 import (
     ERROR_STATUS,
     ERRORS,
     IPC_OPS,
+    MAX_ABS_NUMBER,
+    MAX_BYTES,
+    MAX_DEPTH,
     MAX_SAFE_INTEGER,
     PATTERNS,
     PLAN_BOUND_COMMANDS,
     SCHEMA_VERSION,
+    ParsedJsonFloat,
     canonical_json,
     compute_input_hash,
     compute_plan_digest,
@@ -63,8 +67,12 @@ __all__ = [
     "ERRORS",
     "frame_range_to_span",
     "IPC_OPS",
+    "MAX_ABS_NUMBER",
+    "MAX_BYTES",
+    "MAX_DEPTH",
     "MAX_SAFE_INTEGER",
     "parse_contract_json",
+    "ParsedJsonFloat",
     "PATTERNS",
     "PLAN_BOUND_COMMANDS",
     "SCHEMA_VERSION",
@@ -94,4 +102,4 @@ __all__ = [
     "validate_task",
 ]
 
-__contract_sha256__ = "21ab4ecf53434e183f29a4f680b0104c417332e2c13030b5c134227ec75aab1e"
+__contract_sha256__ = "e7266051697451ffd190a86ed3f46072950e40461f33ef55bf37c94de3af7d36"

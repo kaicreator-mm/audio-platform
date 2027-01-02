@@ -28,17 +28,38 @@ node packages/ports/scripts/generate-contracts.mjs --check
 
 ## Frozen semantics
 
-- **Numbers and ticks**: every JSON number in contract inputs, including free-form `transforms`, must be a
-  safe integer (`Number.isSafeInteger` / Python `int` within ±9007199254740991, never `bool`/`float`).
-  `canonicalJson` and all hashing reject floats and integers outside that range on both ends. Wire/raw JSON
-  text must additionally use integer number tokens only: `parseContractJson` (Python
-  `parse_contract_json`) rejects decimal/exponent tokens such as `150.0`, `3.0`, `48000.0` and unsafe
-  integer tokens such as `9007199254740993` anywhere in the document, and all validators accept either a
-  parsed value or a raw JSON string; `validateRawJson` (Python `validate_raw_json`) parses and validates a
-  named contract type from raw text. All tick values (`Span.start/end`, `Clip.sourceIn`, `Task.planRev`,
-  `Command.expectedRev`, frame conversions) are non-negative safe integers. `Span` is half-open
+- **Limits**: `MAX_DEPTH = 256`, `MAX_BYTES = 1000000`, `MAX_ABS_NUMBER = 9007199254740991` are defined in
+  `contract/schema-v1.definition.json` (`limits`) and exported identically by both generated modules.
+  Depth counts containers with root container depth 1 (scalar root depth 0); depth and byte size are checked
+  iteratively before recursion in the raw reader, parsed-object validators and `canonicalJson`. Raw text
+  size is its UTF-8 byte length; parsed-object/`canonicalJson` size is the UTF-8 byte length of canonical
+  JSON. Over-limit inputs fail closed (`max-depth-exceeded` / `max-bytes-exceeded`; `canonicalJson` throws
+  `MAX_DEPTH_EXCEEDED` / `MAX_BYTES_EXCEEDED`). Cyclic in-memory values fail closed as `cyclic-value`; no
+  `RangeError`/`RecursionError` may escape.
+- **Numbers and ticks**: tick/revision/sampleRate integer fields (`Span.start/end`, `Clip.sourceIn`,
+  `Task.planRev`, `Command.expectedRev`, `ProjectSpec.sampleRate`, etc.) accept only safe-integer raw tokens
+  (`150.0`, `3.0`, `48000.0` are rejected as `not-safe-integer`). Free-form `transforms` accept both safe
+  integers and finite decimals (`0.5`, `1.0`, `1e-7`, `1.5e2`, `-0.5`); NaN, Infinity, integers outside
+  ±9007199254740991, out-of-range decimals (`1e16`), and raw decimal tokens that underflow to zero
+  (`1e-400`) fail closed as `not-safe-integer`. Canonical numbers use a language-independent decimal
+  normalization (safe integers as decimal; finite floats via exact shortest decimal digits with JS-style
+  exponent/fixed thresholds, `-0` -> `0`, e.g. `1.0` -> `1`, `1.5e2` -> `150`, `1e-7` -> `1e-7`), so raw
+  and in-memory values hash identically; `canonicalJson` rejects unsafe/non-finite values with
+  `CANONICAL_NON_SAFE_NUMBER`. All tick values are non-negative safe integers; `Span` is half-open
   `[start, end)` with `end > start`; `[288000, 432000)` is exactly frames `[150, 225)` at 12 s / 25 fps /
   48 kHz (`timebase=48000`, `ticksPerFrame=1920`).
+- **Canonical strings**: `canonicalJson`/`canonical_json` match JS `JSON.stringify` UTF-16 semantics:
+  quotes/backslashes/controls use the same escapes, lone surrogates are escaped as `\ud800`-style ASCII,
+  valid surrogate pairs/emoji/Chinese stay literal UTF-8, and object keys sort by UTF-16 code units.
+  Python never raises `UnicodeEncodeError` on lone surrogates.
+- **Host raw JSON boundary**: Host ingress MUST pass raw JSON text through `parseContractJson`
+  (TypeScript) / `parse_contract_json` (Python), or through the raw-string validators /
+  `validateRawJson` / `validate_raw_json` which use it internally. Do not parse wire JSON with stdlib
+  `JSON.parse` / `json.loads` and then validate: those parsers lose the number-token kind (`150.0` vs
+  `150`), disagree on unsafe integers and lone-surrogate strings, and bypass the shared limits. The raw
+  reader returns token-typed numbers (`ParsedJsonFloat` for decimal/exponent tokens; plain safe integers
+  for integer tokens) so later validation still rejects float tokens in integer-only fields while accepting
+  them in `transforms`. Persist/hash only parsed values through `canonicalJson`/`canonical_json`.
 - **Core types**: `Span`, `Ref`, `Clip`, `Link`, `Task`, `Plan` follow L3 field names exactly; empty IDs,
   malformed digests, unknown fields, dangling references, duplicate IDs/links, self-links and dependency
   cycles fail closed (`INVALID_SCHEMA` / `INVALID_PLAN`).

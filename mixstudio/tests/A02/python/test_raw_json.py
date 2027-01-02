@@ -117,15 +117,25 @@ def test_raw_json_text_rejects_float_ticks_across_types() -> None:
     )
 
 
-def test_free_form_json_rejects_unsafe_integers_and_floats() -> None:
+def test_free_form_json_rejects_unsafe_numbers_and_allows_finite_floats() -> None:
     assert_fail(
         validate_clip({**SHOT3, "transforms": {"opacity": 9007199254740993}}),
         "INVALID_SCHEMA",
         "$.transforms.opacity",
         "not-safe-integer",
     )
+    assert_ok(validate_clip({**SHOT3, "transforms": {"opacity": 0.5}}))
+    assert_ok(
+        validate_clip({**SHOT3, "transforms": {"opacity": 1.0, "fade": 1e-7, "mix": 1.5e2}})
+    )
     assert_fail(
-        validate_clip({**SHOT3, "transforms": {"opacity": 0.5}}),
+        validate_clip({**SHOT3, "transforms": {"opacity": 1e16}}),
+        "INVALID_SCHEMA",
+        "$.transforms.opacity",
+        "not-safe-integer",
+    )
+    assert_fail(
+        validate_clip({**SHOT3, "transforms": {"opacity": float("nan")}}),
         "INVALID_SCHEMA",
         "$.transforms.opacity",
         "not-safe-integer",
@@ -161,24 +171,36 @@ def test_free_form_json_rejects_unsafe_integers_and_floats() -> None:
         "not-safe-integer",
     )
 
-    raw_with_float = compact(SHOT3).replace('"transforms":{', '"transforms":{"opacity":0.5,')
+    raw_with_float = compact(SHOT3).replace(
+        '"transforms":{', '"transforms":{"opacity":0.5,"gain":1.0,"fade":1e-7,"mix":1.5e2,'
+    )
+    assert_ok(validate_clip(raw_with_float))
+    raw_with_overflow = compact(SHOT3).replace(
+        '"transforms":{', '"transforms":{"opacity":1e16,'
+    )
     assert_fail(
-        validate_clip(raw_with_float),
+        validate_clip(raw_with_overflow),
         "INVALID_SCHEMA",
         "$.transforms.opacity",
         "not-safe-integer",
     )
 
 
-def test_canonical_hashing_rejects_floats_and_unsafe_integers() -> None:
+def test_canonical_hashing_normalizes_floats_and_rejects_unsafe_numbers() -> None:
+    assert canonical_json({"n": 0.5}) == '{"n":0.5}'
+    assert canonical_json({"n": 1.0}) == '{"n":1}'
+    assert canonical_json({"n": 1e-7}) == '{"n":1e-7}'
+    assert canonical_json({"n": 1.5e2}) == '{"n":150}'
     with pytest.raises(ValueError):
         canonical_json({"n": 9007199254740993})
     with pytest.raises(ValueError):
         canonical_json({"n": 9007199254740992})
     with pytest.raises(ValueError):
-        canonical_json({"n": 0.5})
+        canonical_json({"n": 1e16})
     with pytest.raises(ValueError):
         canonical_json({"n": float("inf")})
+    with pytest.raises(ValueError):
+        canonical_json({"n": float("nan")})
     bad_clip = {**SHOT3, "transforms": {"opacity": 9007199254740993}}
     bad_plan = {
         **AD["plan"],
@@ -235,12 +257,15 @@ def test_parse_contract_json_and_validate_raw_json_are_strict() -> None:
     }
     assert parse_contract_json("0") == {"ok": True, "value": 0}
     assert parse_contract_json("\"150.0\"") == {"ok": True, "value": "150.0"}
-    assert_fail(
-        parse_contract_json('{"a":150.0}'), "INVALID_SCHEMA", "$.a", "not-safe-integer"
-    )
-    assert_fail(
-        parse_contract_json('{"a":1e2}'), "INVALID_SCHEMA", "$.a", "not-safe-integer"
-    )
+    parsed_float = parse_contract_json('{"a":150.0}')
+    assert parsed_float["ok"] is True
+    assert canonical_json(parsed_float["value"]) == '{"a":150}'
+    parsed_exp = parse_contract_json('{"a":1e2}')
+    assert parsed_exp["ok"] is True
+    assert canonical_json(parsed_exp["value"]) == '{"a":100}'
+    parsed_nested = parse_contract_json('{"a":{"b":[1,2.0]}}')
+    assert parsed_nested["ok"] is True
+    assert canonical_json(parsed_nested["value"]) == '{"a":{"b":[1,2]}}'
     assert_fail(
         parse_contract_json('{"a":9007199254740993}'),
         "INVALID_SCHEMA",
@@ -248,10 +273,10 @@ def test_parse_contract_json_and_validate_raw_json_are_strict() -> None:
         "not-safe-integer",
     )
     assert_fail(
-        parse_contract_json('{"a":{"b":[1,2.0]}}'),
-        "INVALID_SCHEMA",
-        "$.a.b[1]",
-        "not-safe-integer",
+        parse_contract_json('{"a":1e16}'), "INVALID_SCHEMA", "$.a", "not-safe-integer"
+    )
+    assert_fail(
+        parse_contract_json('{"a":1e-400}'), "INVALID_SCHEMA", "$.a", "not-safe-integer"
     )
     assert_fail(parse_contract_json('{"a":01}'), "INVALID_SCHEMA", "$", "invalid-json")
     assert_fail(parse_contract_json(""), "INVALID_SCHEMA", "$", "invalid-json")
@@ -287,9 +312,14 @@ def test_parse_contract_json_and_validate_raw_json_are_strict() -> None:
         fixture = json.loads(raw_text)
         assert_ok(validate_raw_json("Plan", compact(fixture["plan"])))
 
-    # Direct object inputs reject raw Python floats even where JSON.parse in JS
-    # would coerce integral floats; strict raw text is the shared wire boundary.
-    assert parse_contract_json("150.0")["ok"] is False
+    raw_float_value = parse_contract_json("150.0")
+    assert raw_float_value["ok"] is True
+    assert canonical_json(raw_float_value["value"]) == "150"
+    assert_ok(
+        validate_raw_json(
+            "Clip", compact(SHOT3).replace('"transforms":{', '"transforms":{"opacity":0.5,')
+        )
+    )
 
 
 def raw_clip_with_float_sourcein() -> str:

@@ -13,10 +13,85 @@ def _has_own(mapping: dict[str, Any], key: str) -> bool:
     return key in mapping
 
 
+def _utf8_byte_length(text: str) -> int:
+    total = 0
+    index = 0
+    while index < len(text):
+        code = ord(text[index])
+        if code < 0x80:
+            total += 1
+        elif code < 0x800:
+            total += 2
+        elif 0xD800 <= code <= 0xDBFF:
+            if index + 1 < len(text):
+                nxt = ord(text[index + 1])
+                if 0xDC00 <= nxt <= 0xDFFF:
+                    total += 4
+                    index += 1
+                else:
+                    total += 3
+            else:
+                total += 3
+        elif 0xDC00 <= code <= 0xDFFF:
+            total += 3
+        elif code <= 0xFFFF:
+            total += 3
+        else:
+            total += 4
+        index += 1
+    return total
+
+
+def _quote_json_string(value: str) -> str:
+    out = ['"']
+    index = 0
+    while index < len(value):
+        code = ord(value[index])
+        if code == 0x22:
+            out.append('\\"')
+        elif code == 0x5C:
+            out.append("\\\\")
+        elif code == 0x08:
+            out.append("\\b")
+        elif code == 0x0C:
+            out.append("\\f")
+        elif code == 0x0A:
+            out.append("\\n")
+        elif code == 0x0D:
+            out.append("\\r")
+        elif code == 0x09:
+            out.append("\\t")
+        elif code < 0x20:
+            out.append(f"\\u{code:04x}")
+        elif 0xD800 <= code <= 0xDBFF:
+            if index + 1 < len(value):
+                nxt = ord(value[index + 1])
+                if 0xDC00 <= nxt <= 0xDFFF:
+                    combined = 0x10000 + ((code - 0xD800) << 10) + (nxt - 0xDC00)
+                    out.append(chr(combined))
+                    index += 2
+                    continue
+            out.append(f"\\u{code:04x}")
+        elif 0xDC00 <= code <= 0xDFFF:
+            out.append(f"\\u{code:04x}")
+        else:
+            out.append(value[index])
+        index += 1
+    out.append('"')
+    return "".join(out)
+
+
+class ParsedJsonFloat(float):
+    def __new__(cls, value: float, lexeme: str) -> ParsedJsonFloat:
+        instance = float.__new__(cls, value)
+        instance.lexeme = lexeme
+        return instance
+
+
 def _child_path(path: str, key: str) -> str:
     if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", key):
         return f"{path}.{key}"
-    return f"{path}[{json.dumps(key, ensure_ascii=False)}]"
+    return f"{path}[{_quote_json_string(key)}]"
 
 
 def _pattern_for(pattern: str) -> re.Pattern[str]:
@@ -52,11 +127,12 @@ def _validate_json_value(value: Any, path: str, errors: list[dict[str, str]], st
     if value is None or isinstance(value, (bool, str)):
         return
     if isinstance(value, int):
-        if abs(value) > MAX_SAFE_INTEGER:
+        if abs(value) > MAX_ABS_NUMBER:
             errors.append(_err("INVALID_SCHEMA", path, "not-safe-integer"))
         return
     if isinstance(value, float):
-        errors.append(_err("INVALID_SCHEMA", path, "not-safe-integer"))
+        if not math.isfinite(value) or abs(value) > MAX_ABS_NUMBER:
+            errors.append(_err("INVALID_SCHEMA", path, "not-safe-integer"))
         return
     if isinstance(value, list):
         marker = id(value)
@@ -77,7 +153,9 @@ def _validate_json_value(value: Any, path: str, errors: list[dict[str, str]], st
             errors.append(_err("INVALID_SCHEMA", path, "invalid-json-value"))
             return
         stack.add(marker)
-        for key in sorted(value.keys(), key=lambda item: item.encode("utf-16-be")):
+        for key in sorted(
+            value.keys(), key=lambda item: item.encode("utf-16-be", errors="surrogatepass")
+        ):
             _validate_json_value(value[key], _child_path(path, key), errors, stack)
         stack.remove(marker)
         return
@@ -382,7 +460,7 @@ def _validate_shape(shape: dict[str, Any], value: Any, path: str, errors: list[d
     errors.append(_err("INVALID_SCHEMA", path, "unknown-shape"))
 
 
-class _StrictJsonNumberError(Exception):
+class _StrictJsonFault(Exception):
     def __init__(self, failure: dict[str, str]) -> None:
         super().__init__(failure["detail"])
         self.failure = failure
@@ -400,7 +478,7 @@ class _StrictJsonReader:
 
     def parse(self) -> Any:
         self._skip_whitespace()
-        value = self._read_value("$")
+        value = self._read_value("$", 0)
         self._skip_whitespace()
         if self.index != len(self.text):
             raise ValueError("STRICT_JSON_SYNTAX")
@@ -414,13 +492,19 @@ class _StrictJsonReader:
             else:
                 break
 
-    def _read_value(self, path: str) -> Any:
+    def _enter_container(self, depth: int) -> None:
+        if depth + 1 > MAX_DEPTH:
+            raise _StrictJsonFault(_err("INVALID_SCHEMA", "$", "max-depth-exceeded"))
+
+    def _read_value(self, path: str, depth: int) -> Any:
         self._skip_whitespace()
         ch = self._peek()
         if ch == "{":
-            return self._read_object(path)
+            self._enter_container(depth)
+            return self._read_object(path, depth + 1)
         if ch == "[":
-            return self._read_array(path)
+            self._enter_container(depth)
+            return self._read_array(path, depth + 1)
         if ch == '"':
             return self._read_string()
         if ch == "t":
@@ -469,7 +553,7 @@ class _StrictJsonReader:
             else:
                 break
 
-    def _read_number(self, path: str) -> int:
+    def _read_number(self, path: str) -> int | ParsedJsonFloat:
         start = self.index
         if self._peek() == "-":
             self.index += 1
@@ -504,16 +588,25 @@ class _StrictJsonReader:
             self._read_digits()
         token = self.text[start : self.index]
         if fractional:
-            raise _StrictJsonNumberError(_err("INVALID_SCHEMA", path, "not-safe-integer"))
+            numeric = float(token)
+            mantissa = re.split("[eE]", token)[0]
+            significant = any("1" <= ch <= "9" for ch in mantissa)
+            if (
+                not math.isfinite(numeric)
+                or abs(numeric) > MAX_ABS_NUMBER
+                or (numeric == 0 and significant)
+            ):
+                raise _StrictJsonFault(_err("INVALID_SCHEMA", path, "not-safe-integer"))
+            return ParsedJsonFloat(0.0 if numeric == 0 else numeric, token)
         digits = token[1:] if token.startswith("-") else token
         if len(digits) > 16:
-            raise _StrictJsonNumberError(_err("INVALID_SCHEMA", path, "not-safe-integer"))
+            raise _StrictJsonFault(_err("INVALID_SCHEMA", path, "not-safe-integer"))
         numeric = int(token)
-        if abs(numeric) > MAX_SAFE_INTEGER:
-            raise _StrictJsonNumberError(_err("INVALID_SCHEMA", path, "not-safe-integer"))
+        if abs(numeric) > MAX_ABS_NUMBER:
+            raise _StrictJsonFault(_err("INVALID_SCHEMA", path, "not-safe-integer"))
         return numeric
 
-    def _read_array(self, path: str) -> list[Any]:
+    def _read_array(self, path: str, depth: int) -> list[Any]:
         self.index += 1
         result: list[Any] = []
         self._skip_whitespace()
@@ -521,7 +614,7 @@ class _StrictJsonReader:
             self.index += 1
             return result
         while True:
-            result.append(self._read_value(f"{path}[{len(result)}]"))
+            result.append(self._read_value(f"{path}[{len(result)}]", depth))
             self._skip_whitespace()
             ch = self._peek()
             if ch == ",":
@@ -532,7 +625,7 @@ class _StrictJsonReader:
                 return result
             raise ValueError("STRICT_JSON_SYNTAX")
 
-    def _read_object(self, path: str) -> dict[str, Any]:
+    def _read_object(self, path: str, depth: int) -> dict[str, Any]:
         self.index += 1
         result: dict[str, Any] = {}
         self._skip_whitespace()
@@ -548,7 +641,7 @@ class _StrictJsonReader:
             if self._peek() != ":":
                 raise ValueError("STRICT_JSON_SYNTAX")
             self.index += 1
-            result[key] = self._read_value(_child_path(path, key))
+            result[key] = self._read_value(_child_path(path, key), depth)
             self._skip_whitespace()
             ch = self._peek()
             if ch == ",":
@@ -563,16 +656,244 @@ class _StrictJsonReader:
 def parse_contract_json(text: Any) -> dict[str, Any]:
     if not isinstance(text, str):
         return {"ok": False, "errors": [_err("INVALID_SCHEMA", "$", "expected-string")]}
+    if _utf8_byte_length(text) > MAX_BYTES:
+        return {"ok": False, "errors": [_err("INVALID_SCHEMA", "$", "max-bytes-exceeded")]}
     try:
         value = _StrictJsonReader(text).parse()
         return {"ok": True, "value": value}
-    except _StrictJsonNumberError as exc:
+    except _StrictJsonFault as exc:
         return {"ok": False, "errors": [exc.failure]}
     except Exception:
         return {"ok": False, "errors": [_err("INVALID_SCHEMA", "$", "invalid-json")]}
 
 
+def _format_shortest_decimal(value: float) -> str:
+    text = repr(float(value))
+    sign = ""
+    if text.startswith("-"):
+        sign = "-"
+        text = text[1:]
+    if "e" in text or "E" in text:
+        mantissa, exponent_text = re.split("[eE]", text)
+        exponent = int(exponent_text)
+    else:
+        mantissa = text
+        exponent = 0
+    if "." in mantissa:
+        int_part, frac_part = mantissa.split(".")
+    else:
+        int_part, frac_part = mantissa, ""
+    raw = int_part + frac_part
+    point_position = len(int_part)
+    leading = len(raw) - len(raw.lstrip("0"))
+    digits = raw.lstrip("0")
+    if digits == "":
+        return "0"
+    n = point_position - leading + exponent
+    k = len(digits)
+    if k <= n <= 21:
+        return sign + digits + "0" * (n - k)
+    if 0 < n <= 21:
+        return sign + digits[:n] + "." + digits[n:]
+    if -6 < n <= 0:
+        return sign + "0." + "0" * (-n) + digits
+    exponent_out = n - 1
+    mantissa_out = digits if k == 1 else digits[0] + "." + digits[1:]
+    return sign + mantissa_out + "e" + ("+" if exponent_out >= 0 else "-") + str(abs(exponent_out))
+
+
+def _canonical_number(value: Any) -> str:
+    if isinstance(value, ParsedJsonFloat):
+        numeric: int | float = float(value)
+    elif isinstance(value, bool):
+        raise ValueError("CANONICAL_UNSUPPORTED_VALUE")
+    elif isinstance(value, (int, float)):
+        numeric = value
+    else:
+        raise ValueError("CANONICAL_UNSUPPORTED_VALUE")
+    if isinstance(numeric, int):
+        if abs(numeric) > MAX_ABS_NUMBER:
+            raise ValueError("CANONICAL_NON_SAFE_NUMBER")
+        return str(numeric)
+    if not math.isfinite(numeric) or abs(numeric) > MAX_ABS_NUMBER:
+        raise ValueError("CANONICAL_NON_SAFE_NUMBER")
+    if numeric == 0:
+        return "0"
+    if numeric.is_integer():
+        return str(int(numeric))
+    return _format_shortest_decimal(numeric)
+
+
+def _try_canonical_number(value: Any) -> str | None:
+    try:
+        return _canonical_number(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _measure_limits(value: Any) -> dict[str, str] | None:
+    total = 0
+    failed: dict[str, str] | None = None
+
+    def add(text: str) -> bool:
+        nonlocal total, failed
+        total += _utf8_byte_length(text)
+        if total > MAX_BYTES:
+            failed = _err("INVALID_SCHEMA", "$", "max-bytes-exceeded")
+            return False
+        return True
+
+    ancestors: set[int] = set()
+    stack: list[dict[str, Any]] = []
+
+    def enter(current: Any, depth: int) -> dict[str, Any] | None:
+        nonlocal failed
+        if current is None:
+            add("null")
+            return None
+        if isinstance(current, ParsedJsonFloat):
+            token = _try_canonical_number(current)
+            if token is not None:
+                add(token)
+            return None
+        if isinstance(current, bool):
+            add("true" if current else "false")
+            return None
+        if isinstance(current, (int, float)):
+            token = _try_canonical_number(current)
+            if token is not None:
+                add(token)
+            return None
+        if isinstance(current, str):
+            add(_quote_json_string(current))
+            return None
+        if isinstance(current, list):
+            next_depth = depth + 1
+            if next_depth > MAX_DEPTH:
+                failed = _err("INVALID_SCHEMA", "$", "max-depth-exceeded")
+                return None
+            marker = id(current)
+            if marker in ancestors:
+                failed = _err("INVALID_SCHEMA", "$", "cyclic-value")
+                return None
+            if not add("["):
+                return None
+            if len(current) == 0:
+                add("]")
+                return None
+            ancestors.add(marker)
+            return {"kind": "array", "value": current, "index": 0, "depth": next_depth}
+        if _is_plain_object(current):
+            next_depth = depth + 1
+            if next_depth > MAX_DEPTH:
+                failed = _err("INVALID_SCHEMA", "$", "max-depth-exceeded")
+                return None
+            marker = id(current)
+            if marker in ancestors:
+                failed = _err("INVALID_SCHEMA", "$", "cyclic-value")
+                return None
+            keys = sorted(
+                current.keys(), key=lambda item: item.encode("utf-16-be", errors="surrogatepass")
+            )
+            if not add("{"):
+                return None
+            if len(keys) == 0:
+                add("}")
+                return None
+            ancestors.add(marker)
+            return {"kind": "object", "value": current, "keys": keys, "index": 0, "depth": next_depth}
+        return None
+
+    pending: Any = value
+    pending_depth = 0
+    has_pending = True
+    while has_pending or stack:
+        if failed is not None:
+            return failed
+        if has_pending:
+            has_pending = False
+            frame = enter(pending, pending_depth)
+            if failed is not None:
+                return failed
+            if frame is not None:
+                stack.append(frame)
+            continue
+        frame = stack[-1]
+        if frame["kind"] == "array":
+            items = frame["value"]
+            if frame["index"] >= len(items):
+                stack.pop()
+                ancestors.discard(id(items))
+                if not add("]"):
+                    return failed
+                continue
+            if frame["index"] > 0 and not add(","):
+                return failed
+            pending = items[frame["index"]]
+            frame["index"] += 1
+            pending_depth = frame["depth"]
+            has_pending = True
+            continue
+        keys = frame["keys"]
+        source = frame["value"]
+        if frame["index"] >= len(keys):
+            stack.pop()
+            ancestors.discard(id(source))
+            if not add("}"):
+                return failed
+            continue
+        if frame["index"] > 0 and not add(","):
+            return failed
+        key = keys[frame["index"]]
+        frame["index"] += 1
+        if not add(_quote_json_string(key)) or not add(":"):
+            return failed
+        pending = source[key]
+        pending_depth = frame["depth"]
+        has_pending = True
+    return failed
+
+
+def _serialize_canonical(value: Any) -> str:
+    if value is None:
+        return "null"
+    if isinstance(value, ParsedJsonFloat):
+        return _canonical_number(value)
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (int, float)):
+        return _canonical_number(value)
+    if isinstance(value, str):
+        return _quote_json_string(value)
+    if isinstance(value, list):
+        return "[" + ",".join(_serialize_canonical(item) for item in value) + "]"
+    if isinstance(value, dict):
+        if not all(isinstance(key, str) for key in value):
+            raise ValueError("CANONICAL_UNSUPPORTED_VALUE")
+        keys = sorted(
+            value.keys(), key=lambda item: item.encode("utf-16-be", errors="surrogatepass")
+        )
+        parts = [
+            _quote_json_string(key) + ":" + _serialize_canonical(value[key]) for key in keys
+        ]
+        return "{" + ",".join(parts) + "}"
+    raise ValueError("CANONICAL_UNSUPPORTED_VALUE")
+
+
+def _canonical_limit_message(detail: str) -> str:
+    if detail == "max-depth-exceeded":
+        return "MAX_DEPTH_EXCEEDED"
+    if detail == "max-bytes-exceeded":
+        return "MAX_BYTES_EXCEEDED"
+    if detail == "cyclic-value":
+        return "CYCLIC_VALUE"
+    return "CANONICAL_LIMIT_EXCEEDED"
+
+
 def _run_root_value(type_name: str, value: Any) -> dict[str, Any]:
+    limit_error = _measure_limits(value)
+    if limit_error is not None:
+        return {"ok": False, "errors": [limit_error]}
     errors: list[dict[str, str]] = []
     _validate_shape({"ref": type_name}, value, "$", errors)
     if not errors:
@@ -710,6 +1031,9 @@ def validate_command_submission(command: Any, context: Any) -> dict[str, Any]:
         if not parsed["ok"]:
             return parsed
         context = parsed["value"]
+    context_limit = _measure_limits(context)
+    if context_limit is not None:
+        return {"ok": False, "errors": [context_limit]}
     _validate_shape({"ref": "CommandContext"}, context, "$.context", errors)
     if errors:
         return {"ok": False, "errors": errors}
@@ -718,6 +1042,9 @@ def validate_command_submission(command: Any, context: Any) -> dict[str, Any]:
         if not parsed["ok"]:
             return parsed
         command = parsed["value"]
+    command_limit = _measure_limits(command)
+    if command_limit is not None:
+        return {"ok": False, "errors": [command_limit]}
     _validate_shape({"ref": "Command"}, command, "$", errors)
     if errors:
         return {"ok": False, "errors": errors}
@@ -773,6 +1100,9 @@ def validate_chat_request(request: Any, context: Any) -> dict[str, Any]:
         if not parsed["ok"]:
             return parsed
         request = parsed["value"]
+    request_limit = _measure_limits(request)
+    if request_limit is not None:
+        return {"ok": False, "errors": [request_limit]}
     _validate_shape({"ref": "IpcRequest"}, request, "$", errors)
     if errors:
         return {"ok": False, "errors": errors}
@@ -784,6 +1114,9 @@ def validate_chat_request(request: Any, context: Any) -> dict[str, Any]:
         if not parsed["ok"]:
             return parsed
         context = parsed["value"]
+    context_limit = _measure_limits(context)
+    if context_limit is not None:
+        return {"ok": False, "errors": [context_limit]}
     _validate_shape({"ref": "ScopeContext"}, context, "$.context", errors)
     if errors:
         return {"ok": False, "errors": errors}
@@ -818,6 +1151,9 @@ def validate_event_for_command(command: Any, event: Any) -> dict[str, Any]:
         if not parsed["ok"]:
             return parsed
         command = parsed["value"]
+    command_limit = _measure_limits(command)
+    if command_limit is not None:
+        return {"ok": False, "errors": [command_limit]}
     _validate_shape({"ref": "Command"}, command, "$", errors)
     if errors:
         return {"ok": False, "errors": errors}
@@ -826,6 +1162,9 @@ def validate_event_for_command(command: Any, event: Any) -> dict[str, Any]:
         if not parsed["ok"]:
             return parsed
         event = parsed["value"]
+    event_limit = _measure_limits(event)
+    if event_limit is not None:
+        return {"ok": False, "errors": [event_limit]}
     if not _is_plain_object(event):
         _validate_shape({"ref": "ProjectEvent"}, event, "$", errors)
         return {"ok": True} if not errors else {"ok": False, "errors": errors}
@@ -880,27 +1219,10 @@ def validate_event_for_command(command: Any, event: Any) -> dict[str, Any]:
 
 
 def canonical_json(value: Any) -> str:
-    if value is None:
-        return "null"
-    if isinstance(value, bool):
-        return "true" if value else "false"
-    if isinstance(value, int):
-        if abs(value) > MAX_SAFE_INTEGER:
-            raise ValueError("CANONICAL_NON_SAFE_NUMBER")
-        return str(value)
-    if isinstance(value, float):
-        raise ValueError("CANONICAL_NON_SAFE_NUMBER")
-    if isinstance(value, str):
-        return json.dumps(value, ensure_ascii=False)
-    if isinstance(value, list):
-        return "[" + ",".join(canonical_json(item) for item in value) + "]"
-    if isinstance(value, dict):
-        if not all(isinstance(key, str) for key in value):
-            raise ValueError("CANONICAL_UNSUPPORTED_VALUE")
-        keys = sorted(value.keys(), key=lambda item: item.encode("utf-16-be"))
-        parts = [json.dumps(key, ensure_ascii=False) + ":" + canonical_json(value[key]) for key in keys]
-        return "{" + ",".join(parts) + "}"
-    raise ValueError("CANONICAL_UNSUPPORTED_VALUE")
+    limit_error = _measure_limits(value)
+    if limit_error is not None:
+        raise ValueError(_canonical_limit_message(limit_error["detail"]))
+    return _serialize_canonical(value)
 
 
 def _sha256_hex(text: str) -> str:

@@ -41,7 +41,220 @@ function patternFor(pattern: string): RegExp {
 }
 
 function childPath(path: string, key: string): string {
-  return /^[A-Za-z_][A-Za-z0-9_]*$/u.test(key) ? `${path}.${key}` : `${path}[${JSON.stringify(key)}]`
+  return /^[A-Za-z_][A-Za-z0-9_]*$/u.test(key) ? `${path}.${key}` : `${path}[${quoteJsonString(key)}]`
+}
+
+export class ParsedJsonFloat {
+  readonly value: number
+  readonly lexeme: string
+
+  constructor(value: number, lexeme: string) {
+    this.value = value
+    this.lexeme = lexeme
+  }
+
+  valueOf(): number {
+    return this.value
+  }
+
+  toJSON(): number {
+    return this.value
+  }
+}
+
+function utf8ByteLength(text: string): number {
+  return new TextEncoder().encode(text).length
+}
+
+function quoteJsonString(value: string): string {
+  let out = '"'
+  for (let index = 0; index < value.length; index += 1) {
+    const code = value.charCodeAt(index)
+    if (code === 0x22) out += '\\"'
+    else if (code === 0x5c) out += '\\\\'
+    else if (code === 0x08) out += '\\b'
+    else if (code === 0x0c) out += '\\f'
+    else if (code === 0x0a) out += '\\n'
+    else if (code === 0x0d) out += '\\r'
+    else if (code === 0x09) out += '\\t'
+    else if (code < 0x20) out += `\\u${code.toString(16).padStart(4, '0')}`
+    else if (code >= 0xd800 && code <= 0xdbff) {
+      const next = index + 1 < value.length ? value.charCodeAt(index + 1) : -1
+      if (next >= 0xdc00 && next <= 0xdfff) {
+        out += value.charAt(index) + value.charAt(index + 1)
+        index += 1
+      } else {
+        out += `\\u${code.toString(16).padStart(4, '0')}`
+      }
+    } else if (code >= 0xdc00 && code <= 0xdfff) {
+      out += `\\u${code.toString(16).padStart(4, '0')}`
+    } else {
+      out += value.charAt(index)
+    }
+  }
+  return `${out}"`
+}
+
+function canonicalNumber(value: unknown): string | null {
+  const numeric = value instanceof ParsedJsonFloat ? value.value : value
+  if (typeof numeric !== 'number' || !Number.isFinite(numeric) || Math.abs(numeric) > MAX_ABS_NUMBER) {
+    return null
+  }
+  return JSON.stringify(numeric) as string
+}
+
+function canonicalNumberOrThrow(value: unknown): string {
+  const token = canonicalNumber(value)
+  if (token === null) throw new Error('CANONICAL_NON_SAFE_NUMBER')
+  return token
+}
+
+type LimitFrame =
+  | { kind: 'array'; value: unknown[]; index: number; depth: number }
+  | { kind: 'object'; value: Record<string, unknown>; keys: string[]; index: number; depth: number }
+
+function checkValueLimits(value: unknown): VerdictError | null {
+  let bytes = 0
+  let failed: VerdictError | null = null
+  const add = (text: string): boolean => {
+    bytes += utf8ByteLength(text)
+    if (bytes > MAX_BYTES) {
+      failed = err('INVALID_SCHEMA', '$', 'max-bytes-exceeded')
+      return false
+    }
+    return true
+  }
+  const ancestors = new Set<object>()
+  const stack: LimitFrame[] = []
+  const enter = (current: unknown, depth: number): LimitFrame | null => {
+    if (current === null) {
+      add('null')
+      return null
+    }
+    if (current instanceof ParsedJsonFloat) {
+      const token = canonicalNumber(current)
+      if (token !== null) add(token)
+      return null
+    }
+    const kind = typeof current
+    if (kind === 'boolean') {
+      add(current ? 'true' : 'false')
+      return null
+    }
+    if (kind === 'number') {
+      const token = canonicalNumber(current)
+      if (token !== null) add(token)
+      return null
+    }
+    if (kind === 'string') {
+      add(quoteJsonString(current as string))
+      return null
+    }
+    if (Array.isArray(current)) {
+      const nextDepth = depth + 1
+      if (nextDepth > MAX_DEPTH) {
+        failed = err('INVALID_SCHEMA', '$', 'max-depth-exceeded')
+        return null
+      }
+      if (ancestors.has(current)) {
+        failed = err('INVALID_SCHEMA', '$', 'cyclic-value')
+        return null
+      }
+      if (!add('[')) return null
+      if (current.length === 0) {
+        add(']')
+        return null
+      }
+      ancestors.add(current)
+      return { kind: 'array', value: current, index: 0, depth: nextDepth }
+    }
+    if (isPlainObject(current)) {
+      const nextDepth = depth + 1
+      if (nextDepth > MAX_DEPTH) {
+        failed = err('INVALID_SCHEMA', '$', 'max-depth-exceeded')
+        return null
+      }
+      if (ancestors.has(current)) {
+        failed = err('INVALID_SCHEMA', '$', 'cyclic-value')
+        return null
+      }
+      const keys = Object.keys(current).sort(compareUtf16)
+      if (!add('{')) return null
+      if (keys.length === 0) {
+        add('}')
+        return null
+      }
+      ancestors.add(current)
+      return { kind: 'object', value: current, keys, index: 0, depth: nextDepth }
+    }
+    return null
+  }
+  let pending: unknown = value
+  let pendingDepth = 0
+  let hasPending = true
+  while (hasPending || stack.length > 0) {
+    if (failed) return failed
+    if (hasPending) {
+      hasPending = false
+      const frame = enter(pending, pendingDepth)
+      if (failed) return failed
+      if (frame) stack.push(frame)
+      continue
+    }
+    const frame = stack[stack.length - 1] as LimitFrame
+    if (frame.kind === 'array') {
+      if (frame.index >= frame.value.length) {
+        stack.pop()
+        ancestors.delete(frame.value)
+        if (!add(']')) return failed
+        continue
+      }
+      if (frame.index > 0 && !add(',')) return failed
+      const child = frame.value[frame.index]
+      frame.index += 1
+      pending = child
+      pendingDepth = frame.depth
+      hasPending = true
+      continue
+    }
+    if (frame.index >= frame.keys.length) {
+      stack.pop()
+      ancestors.delete(frame.value)
+      if (!add('}')) return failed
+      continue
+    }
+    if (frame.index > 0 && !add(',')) return failed
+    const key = frame.keys[frame.index] as string
+    frame.index += 1
+    if (!add(quoteJsonString(key)) || !add(':')) return failed
+    pending = frame.value[key]
+    pendingDepth = frame.depth
+    hasPending = true
+  }
+  return failed
+}
+
+function serializeCanonical(value: unknown): string {
+  if (value === null) return 'null'
+  if (value instanceof ParsedJsonFloat) return canonicalNumberOrThrow(value)
+  if (typeof value === 'boolean') return value ? 'true' : 'false'
+  if (typeof value === 'number') return canonicalNumberOrThrow(value)
+  if (typeof value === 'string') return quoteJsonString(value)
+  if (Array.isArray(value)) {
+    return `[${value.map((item) => serializeCanonical(item)).join(',')}]`
+  }
+  if (isPlainObject(value)) {
+    const keys = Object.keys(value).sort(compareUtf16)
+    return `{${keys.map((key) => `${quoteJsonString(key)}:${serializeCanonical(value[key])}`).join(',')}}`
+  }
+  throw new Error('CANONICAL_UNSUPPORTED_VALUE')
+}
+
+function canonicalLimitMessage(detail: string): string {
+  if (detail === 'max-depth-exceeded') return 'MAX_DEPTH_EXCEEDED'
+  if (detail === 'max-bytes-exceeded') return 'MAX_BYTES_EXCEEDED'
+  if (detail === 'cyclic-value') return 'CYCLIC_VALUE'
+  return 'CANONICAL_LIMIT_EXCEEDED'
 }
 
 function gcd(left: number, right: number): number {
@@ -81,14 +294,21 @@ function timebaseMath(
 
 function validateJsonValue(value: unknown, path: string, errors: ErrorList, stack: unknown[]): void {
   if (value === null) return
-  const kind = typeof value
-  if (kind === 'boolean' || kind === 'string') return
-  if (kind === 'number') {
-    if (!Number.isInteger(value) || !Number.isSafeInteger(value)) {
+  if (value instanceof ParsedJsonFloat) {
+    const numeric = value.value
+    if (!Number.isFinite(numeric) || Math.abs(numeric) > MAX_ABS_NUMBER) {
       errors.push(err('INVALID_SCHEMA', path, 'not-safe-integer'))
     }
     return
   }
+  if (typeof value === 'number') {
+    if (!Number.isFinite(value) || Math.abs(value) > MAX_ABS_NUMBER) {
+      errors.push(err('INVALID_SCHEMA', path, 'not-safe-integer'))
+    }
+    return
+  }
+  const kind = typeof value
+  if (kind === 'boolean' || kind === 'string') return
   if (kind !== 'object') {
     errors.push(err('INVALID_SCHEMA', path, 'invalid-json-value'))
     return
@@ -430,7 +650,7 @@ function validateShape(shape: Shape, value: unknown, path: string, errors: Error
   }
 }
 
-class StrictJsonNumberError extends Error {
+class StrictJsonFault extends Error {
   readonly failure: VerdictError
 
   constructor(failure: VerdictError) {
@@ -449,7 +669,7 @@ class StrictJsonReader {
 
   parse(): unknown {
     this.skipWhitespace()
-    const value = this.readValue('$')
+    const value = this.readValue('$', 0)
     this.skipWhitespace()
     if (this.index !== this.text.length) throw new Error('STRICT_JSON_SYNTAX')
     return value
@@ -467,11 +687,23 @@ class StrictJsonReader {
     }
   }
 
-  private readValue(path: string): unknown {
+  private enterContainer(depth: number): void {
+    if (depth + 1 > MAX_DEPTH) {
+      throw new StrictJsonFault(err('INVALID_SCHEMA', '$', 'max-depth-exceeded'))
+    }
+  }
+
+  private readValue(path: string, depth: number): unknown {
     this.skipWhitespace()
     const ch = this.peek()
-    if (ch === '{') return this.readObject(path)
-    if (ch === '[') return this.readArray(path)
+    if (ch === '{') {
+      this.enterContainer(depth)
+      return this.readObject(path, depth + 1)
+    }
+    if (ch === '[') {
+      this.enterContainer(depth)
+      return this.readArray(path, depth + 1)
+    }
     if (ch === '"') return this.readString()
     if (ch === 't') return this.readLiteral('true', true)
     if (ch === 'f') return this.readLiteral('false', false)
@@ -521,7 +753,7 @@ class StrictJsonReader {
     }
   }
 
-  private readNumber(path: string): number {
+  private readNumber(path: string): number | ParsedJsonFloat {
     const start = this.index
     if (this.peek() === '-') this.index += 1
     const firstDigit = this.peek()
@@ -552,19 +784,35 @@ class StrictJsonReader {
       this.readDigits()
     }
     const token = this.text.slice(start, this.index)
-    if (fractional) throw new StrictJsonNumberError(err('INVALID_SCHEMA', path, 'not-safe-integer'))
+    if (fractional) {
+      const numeric = Number(token)
+      const mantissa = token.split(/[eE]/u)[0] ?? ''
+      const significant = /[1-9]/u.test(mantissa)
+      if (
+        !Number.isFinite(numeric) ||
+        Math.abs(numeric) > MAX_ABS_NUMBER ||
+        (numeric === 0 && significant)
+      ) {
+        throw new StrictJsonFault(err('INVALID_SCHEMA', path, 'not-safe-integer'))
+      }
+      return new ParsedJsonFloat(numeric === 0 ? 0 : numeric, token)
+    }
     const digits = token.startsWith('-') ? token.slice(1) : token
     if (digits.length > 16) {
-      throw new StrictJsonNumberError(err('INVALID_SCHEMA', path, 'not-safe-integer'))
+      throw new StrictJsonFault(err('INVALID_SCHEMA', path, 'not-safe-integer'))
     }
     const numeric = Number(token)
-    if (!Number.isInteger(numeric) || !Number.isSafeInteger(numeric)) {
-      throw new StrictJsonNumberError(err('INVALID_SCHEMA', path, 'not-safe-integer'))
+    if (
+      !Number.isInteger(numeric) ||
+      !Number.isSafeInteger(numeric) ||
+      Math.abs(numeric) > MAX_ABS_NUMBER
+    ) {
+      throw new StrictJsonFault(err('INVALID_SCHEMA', path, 'not-safe-integer'))
     }
     return numeric === 0 ? 0 : numeric
   }
 
-  private readArray(path: string): unknown[] {
+  private readArray(path: string, depth: number): unknown[] {
     this.index += 1
     const result: unknown[] = []
     this.skipWhitespace()
@@ -573,7 +821,7 @@ class StrictJsonReader {
       return result
     }
     for (;;) {
-      result.push(this.readValue(`${path}[${result.length}]`))
+      result.push(this.readValue(`${path}[${result.length}]`, depth))
       this.skipWhitespace()
       const ch = this.peek()
       if (ch === ',') {
@@ -588,7 +836,7 @@ class StrictJsonReader {
     }
   }
 
-  private readObject(path: string): Record<string, unknown> {
+  private readObject(path: string, depth: number): Record<string, unknown> {
     this.index += 1
     const result: Record<string, unknown> = {}
     this.skipWhitespace()
@@ -603,7 +851,7 @@ class StrictJsonReader {
       this.skipWhitespace()
       if (this.peek() !== ':') throw new Error('STRICT_JSON_SYNTAX')
       this.index += 1
-      const value = this.readValue(childPath(path, key))
+      const value = this.readValue(childPath(path, key), depth)
       Object.defineProperty(result, key, {
         value,
         enumerable: true,
@@ -629,11 +877,14 @@ export function parseContractJson(text: unknown): ValueVerdict<unknown> {
   if (typeof text !== 'string') {
     return { ok: false, errors: [err('INVALID_SCHEMA', '$', 'expected-string')] }
   }
+  if (utf8ByteLength(text) > MAX_BYTES) {
+    return { ok: false, errors: [err('INVALID_SCHEMA', '$', 'max-bytes-exceeded')] }
+  }
   try {
     const value = new StrictJsonReader(text).parse()
     return { ok: true, value }
   } catch (error) {
-    if (error instanceof StrictJsonNumberError) {
+    if (error instanceof StrictJsonFault) {
       return { ok: false, errors: [error.failure] }
     }
     return { ok: false, errors: [err('INVALID_SCHEMA', '$', 'invalid-json')] }
@@ -641,6 +892,8 @@ export function parseContractJson(text: unknown): ValueVerdict<unknown> {
 }
 
 function runRootValue(typeName: string, value: unknown): Verdict {
+  const limitError = checkValueLimits(value)
+  if (limitError) return { ok: false, errors: [limitError] }
   const errors: ErrorList = []
   validateShape({ ref: typeName }, value, '$', errors)
   return errors.length === 0 ? { ok: true } : { ok: false, errors }
@@ -755,6 +1008,8 @@ export function validateCommandSubmission(command: unknown, context: unknown): V
     if (!parsed.ok) return { ok: false, errors: parsed.errors }
     context = parsed.value
   }
+  const contextLimit = checkValueLimits(context)
+  if (contextLimit) return { ok: false, errors: [contextLimit] }
   validateShape({ ref: 'CommandContext' }, context, '$.context', errors)
   if (errors.length > 0) return { ok: false, errors }
   if (typeof command === 'string') {
@@ -762,6 +1017,8 @@ export function validateCommandSubmission(command: unknown, context: unknown): V
     if (!parsed.ok) return { ok: false, errors: parsed.errors }
     command = parsed.value
   }
+  const commandLimit = checkValueLimits(command)
+  if (commandLimit) return { ok: false, errors: [commandLimit] }
   validateShape({ ref: 'Command' }, command, '$', errors)
   if (errors.length > 0) return { ok: false, errors }
   const cmd = command as Record<string, any>
@@ -818,6 +1075,8 @@ export function validateChatRequest(request: unknown, context: unknown): Verdict
     if (!parsed.ok) return { ok: false, errors: parsed.errors }
     request = parsed.value
   }
+  const requestLimit = checkValueLimits(request)
+  if (requestLimit) return { ok: false, errors: [requestLimit] }
   validateShape({ ref: 'IpcRequest' }, request, '$', errors)
   if (errors.length > 0) return { ok: false, errors }
   const req = request as Record<string, any>
@@ -829,6 +1088,8 @@ export function validateChatRequest(request: unknown, context: unknown): Verdict
     if (!parsed.ok) return { ok: false, errors: parsed.errors }
     context = parsed.value
   }
+  const contextLimit = checkValueLimits(context)
+  if (contextLimit) return { ok: false, errors: [contextLimit] }
   validateShape({ ref: 'ScopeContext' }, context, '$.context', errors)
   if (errors.length > 0) return { ok: false, errors }
   const ctx = context as Record<string, any>
@@ -864,6 +1125,8 @@ export function validateEventForCommand(command: unknown, event: unknown): Verdi
     if (!parsed.ok) return { ok: false, errors: parsed.errors }
     command = parsed.value
   }
+  const commandLimit = checkValueLimits(command)
+  if (commandLimit) return { ok: false, errors: [commandLimit] }
   validateShape({ ref: 'Command' }, command, '$', errors)
   if (errors.length > 0) return { ok: false, errors }
   if (typeof event === 'string') {
@@ -871,6 +1134,8 @@ export function validateEventForCommand(command: unknown, event: unknown): Verdi
     if (!parsed.ok) return { ok: false, errors: parsed.errors }
     event = parsed.value
   }
+  const eventLimit = checkValueLimits(event)
+  if (eventLimit) return { ok: false, errors: [eventLimit] }
   if (!isPlainObject(event)) {
     validateShape({ ref: 'ProjectEvent' }, event, '$', errors)
     return errors.length === 0 ? { ok: true } : { ok: false, errors }
@@ -914,23 +1179,9 @@ export function validateEventForCommand(command: unknown, event: unknown): Verdi
 }
 
 export function canonicalJson(value: unknown): string {
-  if (value === null) return 'null'
-  if (typeof value === 'boolean') return value ? 'true' : 'false'
-  if (typeof value === 'number') {
-    if (!Number.isInteger(value) || !Number.isSafeInteger(value)) {
-      throw new Error('CANONICAL_NON_SAFE_NUMBER')
-    }
-    return JSON.stringify(value)
-  }
-  if (typeof value === 'string') return JSON.stringify(value)
-  if (Array.isArray(value)) {
-    return `[${value.map((item) => canonicalJson(item)).join(',')}]`
-  }
-  if (isPlainObject(value)) {
-    const keys = Object.keys(value).sort(compareUtf16)
-    return `{${keys.map((key) => `${JSON.stringify(key)}:${canonicalJson(value[key])}`).join(',')}}`
-  }
-  throw new Error('CANONICAL_UNSUPPORTED_VALUE')
+  const limitError = checkValueLimits(value)
+  if (limitError) throw new Error(canonicalLimitMessage(limitError.detail))
+  return serializeCanonical(value)
 }
 
 function sha256Hex(text: string): string {

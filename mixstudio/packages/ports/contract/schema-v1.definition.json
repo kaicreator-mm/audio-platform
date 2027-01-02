@@ -10,6 +10,11 @@
     "seqDecimal": "^[1-9][0-9]*$"
   },
   "maxSafeInteger": 9007199254740991,
+  "limits": {
+    "maxDepth": 256,
+    "maxBytes": 1000000,
+    "maxAbsNumber": 9007199254740991
+  },
   "enums": {
     "clipRole": ["shot", "overlay", "audio"],
     "linkKind": ["produces", "uses", "references", "checks", "places"],
@@ -683,8 +688,9 @@
     "chatRequiredScopes": ["project:{projectId}"],
     "timestampTicks": "safe-integer",
     "spanIntervals": "[start,end)",
-    "jsonNumbers": "safe-integer-only",
-    "rawJsonNumbers": "strict-integer-tokens",
+    "jsonNumbers": "safe-integer-or-finite-decimal",
+    "rawJsonNumbers": "strict-decimal-token-kind",
+    "canonicalNumbers": "language-independent-decimal",
     "eventContractMismatchStatus": 422
   }
 }

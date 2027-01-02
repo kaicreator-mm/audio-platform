@@ -895,6 +895,18 @@ function addAdversarialCases(): void {
     ['parse-duplicate-key', '{"a":1,"a":2}'],
     ['parse-dotted-key', '{"a.b":1}'],
     ['parse-unicode-key', '{"中":1}'],
+    ['parse-float-bound-high', '{"a":9007199254740991.0}'],
+    ['parse-float-over-high', '{"a":9007199254740992.0}'],
+    ['parse-exponent-over', '{"a":1e16}'],
+    ['parse-exponent-infinite', '{"a":1e309}'],
+    ['parse-underflow', '{"a":1e-400}'],
+    ['parse-min-subnormal', '{"a":5e-324}'],
+    ['parse-zero-exponent', '{"a":0e100}'],
+    ['parse-neg-zero-float', '{"a":-0.0}'],
+    ['parse-negative-max-float', '{"a":-9007199254740991.0}'],
+    ['parse-float-scalar', '1.0'],
+    ['parse-scientific-scalar', '1.5e2'],
+    ['parse-lone-surrogate-string', '{"a":"\ud800"}'],
   ] as Array<[string, string]>) {
     addCase(`raw:${id}`, 'parseContractJson', raw)
   }
@@ -937,6 +949,79 @@ function addAdversarialCases(): void {
       recovery: 'rebuild the event from the submitted command and replay',
     },
   })
+
+  // Depth limits, raw/object parity and safe finite floats.
+  const nestedArray = (depth: number): unknown => {
+    let value: unknown = 1
+    for (let index = 0; index < depth; index += 1) value = [value]
+    return value
+  }
+  for (const depth of [255, 256, 257, 5000]) {
+    addCase(
+      `raw:depth:${depth}`,
+      'parseContractJson',
+      `${'['.repeat(depth)}1${']'.repeat(depth)}`,
+    )
+  }
+  for (const totalDepth of [256, 257]) {
+    const deepClip = {
+      ...baseClip,
+      transforms: { nested: nestedArray(totalDepth - 2) },
+    }
+    addCase(`obj:clip:depth:${totalDepth}`, 'validateClip', deepClip)
+    addCase(`raw:clip:depth:${totalDepth}`, 'validateClip', JSON.stringify(deepClip))
+  }
+  const exactBytes = 1_000_000
+  addCase('raw:bytes:exact', 'parseContractJson', `{"a":"${'x'.repeat(exactBytes - 8)}"}`)
+  addCase('raw:bytes:over', 'parseContractJson', `{"a":"${'x'.repeat(exactBytes - 7)}"}`)
+  const bytesBase = { ...baseClip, transforms: { pad: '' } }
+  const bytesBaseLength = Buffer.byteLength(JSON.stringify(bytesBase), 'utf8')
+  const clipBytesExact = {
+    ...baseClip,
+    transforms: { pad: 'x'.repeat(exactBytes - bytesBaseLength) },
+  }
+  const clipBytesOver = {
+    ...baseClip,
+    transforms: { pad: 'x'.repeat(exactBytes + 1 - bytesBaseLength) },
+  }
+  addCase('obj:clip:bytes:exact', 'validateClip', clipBytesExact)
+  addCase('obj:clip:bytes:over', 'validateClip', clipBytesOver)
+  addCase('raw:clip:bytes:exact', 'validateClip', JSON.stringify(clipBytesExact))
+  addCase('raw:clip:bytes:over', 'validateClip', JSON.stringify(clipBytesOver))
+
+  const floatTransforms = {
+    opacity: 0.5,
+    gain: 1.0,
+    fade: 1e-7,
+    mix: 1.5e2,
+    neg: -0.5,
+    nested: [0.1, 1e-6, 1.2e-7],
+  }
+  const floatClip = { ...baseClip, transforms: floatTransforms }
+  addCase('obj:clip:floats', 'validateClip', floatClip)
+  addCase(
+    'raw:clip:floats',
+    'validateClip',
+    JSON.stringify(baseClip).replace(
+      /"transforms":\{[^}]*\}/u,
+      `"transforms":${JSON.stringify(floatTransforms)}`,
+    ),
+  )
+  addCase(
+    'raw:floats:parse',
+    'parseContractJson',
+    '{"a":1.5e2,"b":0.5,"c":1e-7,"d":-0.0,"e":1.0}',
+  )
+  addCase(
+    'planDigest:floats',
+    'computePlanDigest',
+    {
+      ...basePlan,
+      clips: basePlan.clips.map((clip) =>
+        clip.id === baseClip.id ? { ...clip, transforms: floatTransforms } : clip,
+      ),
+    },
+  )
 }
 
 test('TypeScript and Python validators return identical verdicts on the same inputs', () => {
@@ -1049,7 +1134,7 @@ test('TypeScript and Python validators return identical verdicts on the same inp
         break
       }
     }
-    return asVerdict(result)
+    return normalizeForJson(asVerdict(result))
   })
 
   const pythonPath = [portsPythonSrc, process.env.PYTHONPATH].filter(Boolean).join(delimiter)
@@ -1076,6 +1161,10 @@ test('TypeScript and Python validators return identical verdicts on the same inp
     assert.deepEqual(pyVerdict(pyResult.verdict), tsVerdicts[index], `verdict mismatch for ${entry.id}`)
   }
 })
+
+function normalizeForJson(value: unknown): unknown {
+  return JSON.parse(JSON.stringify(value)) as unknown
+}
 
 function asVerdict(result: unknown): unknown {
   if (

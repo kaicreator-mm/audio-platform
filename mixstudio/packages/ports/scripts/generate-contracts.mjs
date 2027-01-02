@@ -223,6 +223,15 @@ function validateDefinition(def) {
   for (const code of Object.keys(def.errors)) {
     if (!def.enums.errorCode.includes(code)) throw new Error(`UNDECLARED_ERROR_CODE ${code}`)
   }
+  if (def.limits.maxAbsNumber !== def.maxSafeInteger) {
+    throw new Error('LIMIT_MAX_ABS_MISMATCH')
+  }
+  if (!Number.isSafeInteger(def.limits.maxDepth) || def.limits.maxDepth < 1) {
+    throw new Error('LIMIT_MAX_DEPTH_INVALID')
+  }
+  if (!Number.isSafeInteger(def.limits.maxBytes) || def.limits.maxBytes < 1) {
+    throw new Error('LIMIT_MAX_BYTES_INVALID')
+  }
   return { refs: refs.length }
 }
 
@@ -305,7 +314,10 @@ function emitTs(def, defSha, engineTemplate) {
     'const PATTERNS: Record<string, string> = CONTRACT.patterns',
     'const ENUMS: Record<string, unknown[]> = CONTRACT.enums',
     'const ERRORS: Record<string, number> = CONTRACT.errors',
-    'const MAX_SAFE_INTEGER: number = CONTRACT.maxSafeInteger',
+    `export const MAX_SAFE_INTEGER = ${def.maxSafeInteger} as const`,
+    `export const MAX_DEPTH = ${def.limits.maxDepth} as const`,
+    `export const MAX_BYTES = ${def.limits.maxBytes} as const`,
+    `export const MAX_ABS_NUMBER = ${def.limits.maxAbsNumber} as const`,
     'const COMMANDS: Record<string, any> = CONTRACT.commands',
     `const COMMAND_TYPES: string[] = ${JSON.stringify(def.enums.commandType)}`,
     `export const COMMAND_EVENTS: Record<string, string> = ${JSON.stringify(def._derived.commandEvents)}`,
@@ -353,6 +365,9 @@ function emitPython(def, defSha, engineTemplate) {
     `AUTHORITY = ${JSON.stringify(def.authority)}`,
     `DEFINITION_SHA256 = ${JSON.stringify(defSha)}`,
     `MAX_SAFE_INTEGER = ${def.maxSafeInteger}`,
+    `MAX_DEPTH = ${def.limits.maxDepth}`,
+    `MAX_BYTES = ${def.limits.maxBytes}`,
+    `MAX_ABS_NUMBER = ${def.limits.maxAbsNumber}`,
     `PATTERNS: dict[str, str] = ${JSON.stringify(def.patterns)}`,
     `ENUMS: dict[str, list[Any]] = ${JSON.stringify(def.enums)}`,
     `ERRORS: dict[str, int] = ${JSON.stringify(def.errors)}`,
@@ -373,6 +388,9 @@ const EXPORTED_PY_NAMES = [
   'AUTHORITY',
   'DEFINITION_SHA256',
   'MAX_SAFE_INTEGER',
+  'MAX_DEPTH',
+  'MAX_BYTES',
+  'MAX_ABS_NUMBER',
   'PATTERNS',
   'ENUMS',
   'ERRORS',
@@ -381,6 +399,7 @@ const EXPORTED_PY_NAMES = [
   'COMMAND_EVENTS',
   'IPC_OPS',
   'PLAN_BOUND_COMMANDS',
+  'ParsedJsonFloat',
   'validate_span',
   'validate_byte_range',
   'validate_ref',
@@ -421,10 +440,14 @@ function emitPythonInit(defSha) {
     if (a !== b) return a < b ? -1 : 1
     return left < right ? -1 : left > right ? 1 : 0
   }
+  const importGroup = (name) => {
+    if (name === name.toUpperCase()) return 0
+    if (/^[A-Z]/u.test(name)) return 1
+    return 2
+  }
   const importNames = [...EXPORTED_PY_NAMES].sort((left, right) => {
-    const leftConst = left === left.toUpperCase()
-    const rightConst = right === right.toUpperCase()
-    if (leftConst !== rightConst) return leftConst ? -1 : 1
+    const groupDelta = importGroup(left) - importGroup(right)
+    if (groupDelta !== 0) return groupDelta
     return compareNames(left, right)
   })
   const allNames = [...EXPORTED_PY_NAMES].sort(compareNames)

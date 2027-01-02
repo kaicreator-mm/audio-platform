@@ -114,15 +114,23 @@ test('raw JSON text rejects float ticks in Clip, Task, Command, ProjectSpec and 
   assertFail(validatePlan(planRaw), 'INVALID_SCHEMA', '$.clips[0].sourceIn', 'not-safe-integer')
 })
 
-test('free-form JSON (transforms) rejects unsafe integers and floats uniformly', () => {
+test('free-form JSON (transforms) rejects unsafe numbers and allows finite floats', () => {
   assertFail(
     validateClip({ ...shot3, transforms: { opacity: UNSAFE_INT } }),
     'INVALID_SCHEMA',
     '$.transforms.opacity',
     'not-safe-integer',
   )
+  assertOk(validateClip({ ...shot3, transforms: { opacity: 0.5 } }))
+  assertOk(validateClip({ ...shot3, transforms: { opacity: 1.0, fade: 1e-7, mix: 1.5e2 } }))
   assertFail(
-    validateClip({ ...shot3, transforms: { opacity: 0.5 } }),
+    validateClip({ ...shot3, transforms: { opacity: 1e16 } }),
+    'INVALID_SCHEMA',
+    '$.transforms.opacity',
+    'not-safe-integer',
+  )
+  assertFail(
+    validateClip({ ...shot3, transforms: { opacity: Number.NaN } }),
     'INVALID_SCHEMA',
     '$.transforms.opacity',
     'not-safe-integer',
@@ -157,20 +165,26 @@ test('free-form JSON (transforms) rejects unsafe integers and floats uniformly',
 
   const rawWithFloat = JSON.stringify(shot3).replace(
     '"transforms":{',
-    '"transforms":{"opacity":0.5,',
+    '"transforms":{"opacity":0.5,"gain":1.0,"fade":1e-7,"mix":1.5e2,',
   )
+  assertOk(validateClip(rawWithFloat))
   assertFail(
-    validateClip(rawWithFloat),
+    validateClip(JSON.stringify(shot3).replace('"transforms":{', '"transforms":{"opacity":1e16,')),
     'INVALID_SCHEMA',
     '$.transforms.opacity',
     'not-safe-integer',
   )
 })
 
-test('canonical JSON hashing rejects floats and integers outside the safe range', () => {
+test('canonical JSON hashing normalizes finite floats and rejects unsafe numbers', () => {
+  assert.equal(canonicalJson({ n: 0.5 }), '{"n":0.5}')
+  assert.equal(canonicalJson({ n: 1.0 }), '{"n":1}')
+  assert.equal(canonicalJson({ n: 1e-7 }), '{"n":1e-7}')
+  assert.equal(canonicalJson({ n: 1.5e2 }), '{"n":150}')
   assert.throws(() => canonicalJson({ n: UNSAFE_INT }))
   assert.throws(() => canonicalJson({ n: 9007199254740992 }))
-  assert.throws(() => canonicalJson({ n: 0.5 }))
+  assert.throws(() => canonicalJson({ n: 1e16 }))
+  assert.throws(() => canonicalJson({ n: Number.NaN }))
   assert.throws(() => canonicalJson({ n: Number.POSITIVE_INFINITY }))
   assert.throws(() =>
     computePlanDigest({
@@ -246,8 +260,15 @@ test('parseContractJson and validateRawJson enforce strict rational raw JSON num
   }
   assert.deepEqual(parseContractJson('"150.0"'), { ok: true, value: '150.0' })
   assert.deepEqual(parseContractJson('-0'), { ok: true, value: 0 })
-  assertFail(parseContractJson('{"a":150.0}'), 'INVALID_SCHEMA', '$.a', 'not-safe-integer')
-  assertFail(parseContractJson('{"a":1e2}'), 'INVALID_SCHEMA', '$.a', 'not-safe-integer')
+  const parsedFloat = parseContractJson('{"a":150.0}')
+  assert.equal(parsedFloat.ok, true)
+  if (parsedFloat.ok) assert.equal(canonicalJson(parsedFloat.value), '{"a":150}')
+  const parsedExp = parseContractJson('{"a":1e2}')
+  assert.equal(parsedExp.ok, true)
+  if (parsedExp.ok) assert.equal(canonicalJson(parsedExp.value), '{"a":100}')
+  const parsedNestedFloat = parseContractJson('{"a":{"b":[1,2.0]}}')
+  assert.equal(parsedNestedFloat.ok, true)
+  if (parsedNestedFloat.ok) assert.equal(canonicalJson(parsedNestedFloat.value), '{"a":{"b":[1,2]}}')
   assertFail(
     parseContractJson('{"a":9007199254740993}'),
     'INVALID_SCHEMA',
@@ -260,12 +281,8 @@ test('parseContractJson and validateRawJson enforce strict rational raw JSON num
     '$.a',
     'not-safe-integer',
   )
-  assertFail(
-    parseContractJson('{"a":{"b":[1,2.0]}}'),
-    'INVALID_SCHEMA',
-    '$.a.b[1]',
-    'not-safe-integer',
-  )
+  assertFail(parseContractJson('{"a":1e16}'), 'INVALID_SCHEMA', '$.a', 'not-safe-integer')
+  assertFail(parseContractJson('{"a":1e-400}'), 'INVALID_SCHEMA', '$.a', 'not-safe-integer')
   assertFail(parseContractJson('{"a":01}'), 'INVALID_SCHEMA', '$', 'invalid-json')
   assertFail(parseContractJson('{"a":1,}'), 'INVALID_SCHEMA', '$', 'invalid-json')
   assertFail(parseContractJson('{"a":1} trailing'), 'INVALID_SCHEMA', '$', 'invalid-json')
