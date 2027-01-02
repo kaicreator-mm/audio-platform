@@ -1,0 +1,31 @@
+# Test Matrix — MSR3-B04 @ 7d89660792a9f6d4a2a9f97bfac6cbdfc09ed5cc
+
+```yaml
+focused:
+  - name: "B04 red-first acceptance"
+    command: "npm run test:task -- B04"
+    expected: "A meaningful failure is reproduced before implementation; final run PASS on exact HEAD."
+required:
+  - name: "clean locked install"
+    command: "npm ci --ignore-scripts"
+    expected: "exit 0 on exact candidate HEAD"
+  - name: "lint"
+    command: "npm run lint"
+    expected: "exit 0 on exact candidate HEAD"
+  - name: "typecheck"
+    command: "npm run typecheck"
+    expected: "exit 0 on exact candidate HEAD"
+  - name: "task acceptance"
+    command: "npm run test:task -- B04"
+    expected: "exit 0 on exact candidate HEAD"
+  - name: "build"
+    command: "npm run build"
+    expected: "exit 0 on exact candidate HEAD"
+  - name: "whitespace"
+    command: "git diff --check"
+    expected: "exit 0 on exact candidate HEAD"
+task_owned_platform:
+  - name: "Native Windows / Python / media / live-provider checks applicable to the task write set"
+    command: "Run the exact platform commands required by HANDOFF and record versions, exit codes and NOT_RUN/BLOCKED items honestly."
+    expected: "Required applicable tuples PASS; unavailable external evidence is never replaced by fixtures."
+```
