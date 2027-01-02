@@ -1,0 +1,1783 @@
+{
+  "meta": {
+    "schema": "mixstudio-r3/a02-fixture/v1",
+    "fixture": true,
+    "synthetic": true,
+    "realEvidence": false,
+    "task": "MSR3-A02",
+    "kind": "media-adaptation",
+    "label": "已有媒体改编",
+    "journey": "J5",
+    "note": "Synthetic schema-only contract fixture. Never used as real media, provider, SDK or acceptance evidence.",
+    "sourceDigest": "92ecf017d8953225987dbd4f1f0b085f29be2bc06b4613f98136ba6ec97e9849",
+    "originalSourceRef": {
+      "resourceId": "res-existing-short",
+      "versionId": "ver-source-original",
+      "digest": "92ecf017d8953225987dbd4f1f0b085f29be2bc06b4613f98136ba6ec97e9849"
+    },
+    "sourceMutable": false
+  },
+  "project": {
+    "id": "proj-adapt-existing-j5",
+    "rev": 5,
+    "name": "已有媒体改编",
+    "mode": "audio-visual",
+    "spec": {
+      "mode": "audio-visual",
+      "fps": {
+        "numerator": 30,
+        "denominator": 1
+      },
+      "sampleRate": 48000,
+      "durationTicks": 480000,
+      "width": 1280,
+      "height": 720
+    },
+    "brief": "Adapt an existing short video, preserve original audio and source digest, revise subtitles.",
+    "sourceRefs": [
+      {
+        "resourceId": "res-existing-short",
+        "versionId": "ver-source-original",
+        "digest": "92ecf017d8953225987dbd4f1f0b085f29be2bc06b4613f98136ba6ec97e9849"
+      }
+    ],
+    "planDigest": "cda072f386d37fc0c23b4fecde3b81d211cabe88b2d2092f467a1a01224d9231"
+  },
+  "plan": {
+    "schemaVersion": "1",
+    "planRev": 1,
+    "assumptions": [
+      "synthetic-contract-fixture",
+      "existing media source immutable"
+    ],
+    "alternatives": [
+      "keep original subtitles unedited"
+    ],
+    "tasks": [
+      {
+        "planRev": 1,
+        "version": "1.0.0",
+        "id": "task-extract",
+        "definitionId": "def-restudio-extract",
+        "dependsOn": [],
+        "targets": [
+          "clip-source-video"
+        ],
+        "capabilityId": "restudio.extract",
+        "inputs": [
+          {
+            "resourceId": "res-existing-short",
+            "versionId": "ver-source-original",
+            "digest": "92ecf017d8953225987dbd4f1f0b085f29be2bc06b4613f98136ba6ec97e9849"
+          }
+        ],
+        "checks": [
+          "source-digest-unchanged"
+        ],
+        "effect": "pure"
+      },
+      {
+        "planRev": 1,
+        "version": "1.0.0",
+        "id": "task-subtitle-revise",
+        "definitionId": "def-subtitle-revise",
+        "dependsOn": [
+          "task-extract"
+        ],
+        "targets": [
+          "clip-subtitle"
+        ],
+        "capabilityId": "subtitle.revise",
+        "inputs": [
+          {
+            "resourceId": "res-existing-short",
+            "versionId": "ver-source-original",
+            "digest": "92ecf017d8953225987dbd4f1f0b085f29be2bc06b4613f98136ba6ec97e9849"
+          },
+          {
+            "resourceId": "res-subtitle-draft",
+            "versionId": "ver-subtitle-1",
+            "digest": "d602ed327c88f8e083eabf4ca47df98a0f59649ebbda23a898d0fa6570c50c11"
+          }
+        ],
+        "checks": [
+          "subtitle-in-frame"
+        ],
+        "effect": "local"
+      },
+      {
+        "planRev": 1,
+        "version": "1.0.0",
+        "id": "task-preserve-audio",
+        "definitionId": "def-preserve-audio",
+        "dependsOn": [],
+        "targets": [
+          "clip-original-audio"
+        ],
+        "capabilityId": "audio.preserve",
+        "inputs": [
+          {
+            "resourceId": "res-existing-short",
+            "versionId": "ver-source-original",
+            "digest": "92ecf017d8953225987dbd4f1f0b085f29be2bc06b4613f98136ba6ec97e9849"
+          }
+        ],
+        "checks": [
+          "audio-duration"
+        ],
+        "effect": "local"
+      },
+      {
+        "planRev": 1,
+        "version": "1.0.0",
+        "id": "task-recompose",
+        "definitionId": "def-recompose",
+        "dependsOn": [
+          "task-subtitle-revise",
+          "task-preserve-audio"
+        ],
+        "targets": [
+          "clip-source-video",
+          "clip-subtitle",
+          "clip-original-audio"
+        ],
+        "capabilityId": "video.recompose",
+        "inputs": [
+          {
+            "resourceId": "res-existing-short",
+            "versionId": "ver-source-original",
+            "digest": "92ecf017d8953225987dbd4f1f0b085f29be2bc06b4613f98136ba6ec97e9849"
+          }
+        ],
+        "checks": [
+          "duration",
+          "source-digest-unchanged"
+        ],
+        "effect": "local"
+      }
+    ],
+    "clips": [
+      {
+        "sourceIn": 0,
+        "constraints": [
+          "source-digest-immutable"
+        ],
+        "references": [
+          {
+            "resourceId": "res-existing-short",
+            "versionId": "ver-source-original",
+            "digest": "92ecf017d8953225987dbd4f1f0b085f29be2bc06b4613f98136ba6ec97e9849"
+          }
+        ],
+        "transforms": {
+          "fit": "contain",
+          "scale": 1
+        },
+        "locked": true,
+        "id": "clip-source-video",
+        "trackId": "track-main",
+        "span": {
+          "start": 0,
+          "end": 480000
+        },
+        "role": "shot",
+        "intent": "existing short video source untouched",
+        "accepted": {
+          "resourceId": "res-existing-short",
+          "versionId": "ver-source-original",
+          "digest": "92ecf017d8953225987dbd4f1f0b085f29be2bc06b4613f98136ba6ec97e9849"
+        }
+      },
+      {
+        "sourceIn": 0,
+        "constraints": [
+          "preserve-original-audio"
+        ],
+        "references": [
+          {
+            "resourceId": "res-existing-short",
+            "versionId": "ver-source-original",
+            "digest": "92ecf017d8953225987dbd4f1f0b085f29be2bc06b4613f98136ba6ec97e9849"
+          }
+        ],
+        "transforms": {
+          "gainDb": 0
+        },
+        "locked": true,
+        "id": "clip-original-audio",
+        "trackId": "track-audio-original",
+        "span": {
+          "start": 0,
+          "end": 480000
+        },
+        "role": "audio",
+        "intent": "preserve original audio from existing short"
+      },
+      {
+        "sourceIn": 0,
+        "constraints": [
+          "subtitle-within-frame"
+        ],
+        "references": [
+          {
+            "resourceId": "res-subtitle-draft",
+            "versionId": "ver-subtitle-1",
+            "digest": "d602ed327c88f8e083eabf4ca47df98a0f59649ebbda23a898d0fa6570c50c11"
+          }
+        ],
+        "transforms": {
+          "fontPx": 42,
+          "bottomPx": 64
+        },
+        "locked": false,
+        "id": "clip-subtitle",
+        "trackId": "track-subtitle",
+        "span": {
+          "start": 0,
+          "end": 480000
+        },
+        "role": "overlay",
+        "intent": "editable subtitle layer over source"
+      }
+    ],
+    "links": [
+      {
+        "from": "task-extract",
+        "to": "clip-source-video",
+        "kind": "produces",
+        "hard": true
+      },
+      {
+        "from": "task-subtitle-revise",
+        "to": "clip-subtitle",
+        "kind": "produces",
+        "hard": true
+      },
+      {
+        "from": "task-preserve-audio",
+        "to": "clip-original-audio",
+        "kind": "produces",
+        "hard": true
+      },
+      {
+        "from": "clip-subtitle",
+        "to": "track-subtitle",
+        "kind": "places",
+        "hard": true
+      },
+      {
+        "from": "clip-subtitle",
+        "to": "res-existing-short",
+        "kind": "references",
+        "field": "subtitle.source",
+        "hard": false
+      },
+      {
+        "from": "clip-source-video",
+        "to": "res-existing-short",
+        "kind": "references",
+        "field": "media.original",
+        "hard": true
+      }
+    ]
+  },
+  "commands": [
+    {
+      "name": "cmd-media-plan:Plan",
+      "command": {
+        "id": "cmd-media-plan",
+        "projectId": "proj-adapt-existing-j5",
+        "expectedRev": 5,
+        "type": "Plan",
+        "payload": {
+          "plan": {
+            "schemaVersion": "1",
+            "planRev": 1,
+            "assumptions": [
+              "synthetic-contract-fixture",
+              "existing media source immutable"
+            ],
+            "alternatives": [
+              "keep original subtitles unedited"
+            ],
+            "tasks": [
+              {
+                "planRev": 1,
+                "version": "1.0.0",
+                "id": "task-extract",
+                "definitionId": "def-restudio-extract",
+                "dependsOn": [],
+                "targets": [
+                  "clip-source-video"
+                ],
+                "capabilityId": "restudio.extract",
+                "inputs": [
+                  {
+                    "resourceId": "res-existing-short",
+                    "versionId": "ver-source-original",
+                    "digest": "92ecf017d8953225987dbd4f1f0b085f29be2bc06b4613f98136ba6ec97e9849"
+                  }
+                ],
+                "checks": [
+                  "source-digest-unchanged"
+                ],
+                "effect": "pure"
+              },
+              {
+                "planRev": 1,
+                "version": "1.0.0",
+                "id": "task-subtitle-revise",
+                "definitionId": "def-subtitle-revise",
+                "dependsOn": [
+                  "task-extract"
+                ],
+                "targets": [
+                  "clip-subtitle"
+                ],
+                "capabilityId": "subtitle.revise",
+                "inputs": [
+                  {
+                    "resourceId": "res-existing-short",
+                    "versionId": "ver-source-original",
+                    "digest": "92ecf017d8953225987dbd4f1f0b085f29be2bc06b4613f98136ba6ec97e9849"
+                  },
+                  {
+                    "resourceId": "res-subtitle-draft",
+                    "versionId": "ver-subtitle-1",
+                    "digest": "d602ed327c88f8e083eabf4ca47df98a0f59649ebbda23a898d0fa6570c50c11"
+                  }
+                ],
+                "checks": [
+                  "subtitle-in-frame"
+                ],
+                "effect": "local"
+              },
+              {
+                "planRev": 1,
+                "version": "1.0.0",
+                "id": "task-preserve-audio",
+                "definitionId": "def-preserve-audio",
+                "dependsOn": [],
+                "targets": [
+                  "clip-original-audio"
+                ],
+                "capabilityId": "audio.preserve",
+                "inputs": [
+                  {
+                    "resourceId": "res-existing-short",
+                    "versionId": "ver-source-original",
+                    "digest": "92ecf017d8953225987dbd4f1f0b085f29be2bc06b4613f98136ba6ec97e9849"
+                  }
+                ],
+                "checks": [
+                  "audio-duration"
+                ],
+                "effect": "local"
+              },
+              {
+                "planRev": 1,
+                "version": "1.0.0",
+                "id": "task-recompose",
+                "definitionId": "def-recompose",
+                "dependsOn": [
+                  "task-subtitle-revise",
+                  "task-preserve-audio"
+                ],
+                "targets": [
+                  "clip-source-video",
+                  "clip-subtitle",
+                  "clip-original-audio"
+                ],
+                "capabilityId": "video.recompose",
+                "inputs": [
+                  {
+                    "resourceId": "res-existing-short",
+                    "versionId": "ver-source-original",
+                    "digest": "92ecf017d8953225987dbd4f1f0b085f29be2bc06b4613f98136ba6ec97e9849"
+                  }
+                ],
+                "checks": [
+                  "duration",
+                  "source-digest-unchanged"
+                ],
+                "effect": "local"
+              }
+            ],
+            "clips": [
+              {
+                "sourceIn": 0,
+                "constraints": [
+                  "source-digest-immutable"
+                ],
+                "references": [
+                  {
+                    "resourceId": "res-existing-short",
+                    "versionId": "ver-source-original",
+                    "digest": "92ecf017d8953225987dbd4f1f0b085f29be2bc06b4613f98136ba6ec97e9849"
+                  }
+                ],
+                "transforms": {
+                  "fit": "contain",
+                  "scale": 1
+                },
+                "locked": true,
+                "id": "clip-source-video",
+                "trackId": "track-main",
+                "span": {
+                  "start": 0,
+                  "end": 480000
+                },
+                "role": "shot",
+                "intent": "existing short video source untouched",
+                "accepted": {
+                  "resourceId": "res-existing-short",
+                  "versionId": "ver-source-original",
+                  "digest": "92ecf017d8953225987dbd4f1f0b085f29be2bc06b4613f98136ba6ec97e9849"
+                }
+              },
+              {
+                "sourceIn": 0,
+                "constraints": [
+                  "preserve-original-audio"
+                ],
+                "references": [
+                  {
+                    "resourceId": "res-existing-short",
+                    "versionId": "ver-source-original",
+                    "digest": "92ecf017d8953225987dbd4f1f0b085f29be2bc06b4613f98136ba6ec97e9849"
+                  }
+                ],
+                "transforms": {
+                  "gainDb": 0
+                },
+                "locked": true,
+                "id": "clip-original-audio",
+                "trackId": "track-audio-original",
+                "span": {
+                  "start": 0,
+                  "end": 480000
+                },
+                "role": "audio",
+                "intent": "preserve original audio from existing short"
+              },
+              {
+                "sourceIn": 0,
+                "constraints": [
+                  "subtitle-within-frame"
+                ],
+                "references": [
+                  {
+                    "resourceId": "res-subtitle-draft",
+                    "versionId": "ver-subtitle-1",
+                    "digest": "d602ed327c88f8e083eabf4ca47df98a0f59649ebbda23a898d0fa6570c50c11"
+                  }
+                ],
+                "transforms": {
+                  "fontPx": 42,
+                  "bottomPx": 64
+                },
+                "locked": false,
+                "id": "clip-subtitle",
+                "trackId": "track-subtitle",
+                "span": {
+                  "start": 0,
+                  "end": 480000
+                },
+                "role": "overlay",
+                "intent": "editable subtitle layer over source"
+              }
+            ],
+            "links": [
+              {
+                "from": "task-extract",
+                "to": "clip-source-video",
+                "kind": "produces",
+                "hard": true
+              },
+              {
+                "from": "task-subtitle-revise",
+                "to": "clip-subtitle",
+                "kind": "produces",
+                "hard": true
+              },
+              {
+                "from": "task-preserve-audio",
+                "to": "clip-original-audio",
+                "kind": "produces",
+                "hard": true
+              },
+              {
+                "from": "clip-subtitle",
+                "to": "track-subtitle",
+                "kind": "places",
+                "hard": true
+              },
+              {
+                "from": "clip-subtitle",
+                "to": "res-existing-short",
+                "kind": "references",
+                "field": "subtitle.source",
+                "hard": false
+              },
+              {
+                "from": "clip-source-video",
+                "to": "res-existing-short",
+                "kind": "references",
+                "field": "media.original",
+                "hard": true
+              }
+            ]
+          }
+        },
+        "scope": [
+          "project:proj-adapt-existing-j5"
+        ]
+      },
+      "context": {
+        "projectId": "proj-adapt-existing-j5",
+        "currentRev": 5,
+        "authorizedScope": [
+          "project:proj-adapt-existing-j5"
+        ],
+        "currentPlanDigest": "cda072f386d37fc0c23b4fecde3b81d211cabe88b2d2092f467a1a01224d9231",
+        "lockedScopes": []
+      }
+    },
+    {
+      "name": "cmd-media-revise:RevisePlan",
+      "command": {
+        "id": "cmd-media-revise",
+        "projectId": "proj-adapt-existing-j5",
+        "expectedRev": 5,
+        "type": "RevisePlan",
+        "payload": {
+          "plan": {
+            "schemaVersion": "1",
+            "planRev": 2,
+            "assumptions": [
+              "synthetic-contract-fixture",
+              "existing media source immutable",
+              "target spec 1280x720 30fps 48kHz"
+            ],
+            "alternatives": [
+              "keep original subtitles unedited"
+            ],
+            "tasks": [
+              {
+                "planRev": 1,
+                "version": "1.0.0",
+                "id": "task-extract",
+                "definitionId": "def-restudio-extract",
+                "dependsOn": [],
+                "targets": [
+                  "clip-source-video"
+                ],
+                "capabilityId": "restudio.extract",
+                "inputs": [
+                  {
+                    "resourceId": "res-existing-short",
+                    "versionId": "ver-source-original",
+                    "digest": "92ecf017d8953225987dbd4f1f0b085f29be2bc06b4613f98136ba6ec97e9849"
+                  }
+                ],
+                "checks": [
+                  "source-digest-unchanged"
+                ],
+                "effect": "pure"
+              },
+              {
+                "planRev": 1,
+                "version": "1.0.0",
+                "id": "task-subtitle-revise",
+                "definitionId": "def-subtitle-revise",
+                "dependsOn": [
+                  "task-extract"
+                ],
+                "targets": [
+                  "clip-subtitle"
+                ],
+                "capabilityId": "subtitle.revise",
+                "inputs": [
+                  {
+                    "resourceId": "res-existing-short",
+                    "versionId": "ver-source-original",
+                    "digest": "92ecf017d8953225987dbd4f1f0b085f29be2bc06b4613f98136ba6ec97e9849"
+                  },
+                  {
+                    "resourceId": "res-subtitle-draft",
+                    "versionId": "ver-subtitle-1",
+                    "digest": "d602ed327c88f8e083eabf4ca47df98a0f59649ebbda23a898d0fa6570c50c11"
+                  }
+                ],
+                "checks": [
+                  "subtitle-in-frame"
+                ],
+                "effect": "local"
+              },
+              {
+                "planRev": 1,
+                "version": "1.0.0",
+                "id": "task-preserve-audio",
+                "definitionId": "def-preserve-audio",
+                "dependsOn": [],
+                "targets": [
+                  "clip-original-audio"
+                ],
+                "capabilityId": "audio.preserve",
+                "inputs": [
+                  {
+                    "resourceId": "res-existing-short",
+                    "versionId": "ver-source-original",
+                    "digest": "92ecf017d8953225987dbd4f1f0b085f29be2bc06b4613f98136ba6ec97e9849"
+                  }
+                ],
+                "checks": [
+                  "audio-duration"
+                ],
+                "effect": "local"
+              },
+              {
+                "planRev": 1,
+                "version": "1.0.0",
+                "id": "task-recompose",
+                "definitionId": "def-recompose",
+                "dependsOn": [
+                  "task-subtitle-revise",
+                  "task-preserve-audio"
+                ],
+                "targets": [
+                  "clip-source-video",
+                  "clip-subtitle",
+                  "clip-original-audio"
+                ],
+                "capabilityId": "video.recompose",
+                "inputs": [
+                  {
+                    "resourceId": "res-existing-short",
+                    "versionId": "ver-source-original",
+                    "digest": "92ecf017d8953225987dbd4f1f0b085f29be2bc06b4613f98136ba6ec97e9849"
+                  }
+                ],
+                "checks": [
+                  "duration",
+                  "source-digest-unchanged"
+                ],
+                "effect": "local"
+              }
+            ],
+            "clips": [
+              {
+                "sourceIn": 0,
+                "constraints": [
+                  "source-digest-immutable"
+                ],
+                "references": [
+                  {
+                    "resourceId": "res-existing-short",
+                    "versionId": "ver-source-original",
+                    "digest": "92ecf017d8953225987dbd4f1f0b085f29be2bc06b4613f98136ba6ec97e9849"
+                  }
+                ],
+                "transforms": {
+                  "fit": "contain",
+                  "scale": 1
+                },
+                "locked": true,
+                "id": "clip-source-video",
+                "trackId": "track-main",
+                "span": {
+                  "start": 0,
+                  "end": 480000
+                },
+                "role": "shot",
+                "intent": "existing short video source untouched",
+                "accepted": {
+                  "resourceId": "res-existing-short",
+                  "versionId": "ver-source-original",
+                  "digest": "92ecf017d8953225987dbd4f1f0b085f29be2bc06b4613f98136ba6ec97e9849"
+                }
+              },
+              {
+                "sourceIn": 0,
+                "constraints": [
+                  "preserve-original-audio"
+                ],
+                "references": [
+                  {
+                    "resourceId": "res-existing-short",
+                    "versionId": "ver-source-original",
+                    "digest": "92ecf017d8953225987dbd4f1f0b085f29be2bc06b4613f98136ba6ec97e9849"
+                  }
+                ],
+                "transforms": {
+                  "gainDb": 0
+                },
+                "locked": true,
+                "id": "clip-original-audio",
+                "trackId": "track-audio-original",
+                "span": {
+                  "start": 0,
+                  "end": 480000
+                },
+                "role": "audio",
+                "intent": "preserve original audio from existing short"
+              },
+              {
+                "sourceIn": 0,
+                "constraints": [
+                  "subtitle-within-frame"
+                ],
+                "references": [
+                  {
+                    "resourceId": "res-subtitle-draft",
+                    "versionId": "ver-subtitle-1",
+                    "digest": "d602ed327c88f8e083eabf4ca47df98a0f59649ebbda23a898d0fa6570c50c11"
+                  }
+                ],
+                "transforms": {
+                  "fontPx": 42,
+                  "bottomPx": 64
+                },
+                "locked": false,
+                "id": "clip-subtitle",
+                "trackId": "track-subtitle",
+                "span": {
+                  "start": 0,
+                  "end": 480000
+                },
+                "role": "overlay",
+                "intent": "editable subtitle layer over source"
+              }
+            ],
+            "links": [
+              {
+                "from": "task-extract",
+                "to": "clip-source-video",
+                "kind": "produces",
+                "hard": true
+              },
+              {
+                "from": "task-subtitle-revise",
+                "to": "clip-subtitle",
+                "kind": "produces",
+                "hard": true
+              },
+              {
+                "from": "task-preserve-audio",
+                "to": "clip-original-audio",
+                "kind": "produces",
+                "hard": true
+              },
+              {
+                "from": "clip-subtitle",
+                "to": "track-subtitle",
+                "kind": "places",
+                "hard": true
+              },
+              {
+                "from": "clip-subtitle",
+                "to": "res-existing-short",
+                "kind": "references",
+                "field": "subtitle.source",
+                "hard": false
+              },
+              {
+                "from": "clip-source-video",
+                "to": "res-existing-short",
+                "kind": "references",
+                "field": "media.original",
+                "hard": true
+              }
+            ]
+          },
+          "reason": "pin target spec and subtitle constraints"
+        },
+        "scope": [
+          "project:proj-adapt-existing-j5"
+        ],
+        "planDigest": "cda072f386d37fc0c23b4fecde3b81d211cabe88b2d2092f467a1a01224d9231"
+      },
+      "context": {
+        "projectId": "proj-adapt-existing-j5",
+        "currentRev": 5,
+        "authorizedScope": [
+          "project:proj-adapt-existing-j5"
+        ],
+        "currentPlanDigest": "cda072f386d37fc0c23b4fecde3b81d211cabe88b2d2092f467a1a01224d9231",
+        "lockedScopes": []
+      }
+    },
+    {
+      "name": "cmd-media-confirm:Confirm",
+      "command": {
+        "id": "cmd-media-confirm",
+        "projectId": "proj-adapt-existing-j5",
+        "expectedRev": 5,
+        "type": "Confirm",
+        "payload": {
+          "planRev": 1
+        },
+        "scope": [
+          "project:proj-adapt-existing-j5"
+        ],
+        "planDigest": "cda072f386d37fc0c23b4fecde3b81d211cabe88b2d2092f467a1a01224d9231"
+      },
+      "context": {
+        "projectId": "proj-adapt-existing-j5",
+        "currentRev": 5,
+        "authorizedScope": [
+          "project:proj-adapt-existing-j5"
+        ],
+        "currentPlanDigest": "cda072f386d37fc0c23b4fecde3b81d211cabe88b2d2092f467a1a01224d9231",
+        "lockedScopes": []
+      }
+    },
+    {
+      "name": "cmd-media-editclip:EditClip",
+      "command": {
+        "id": "cmd-media-editclip",
+        "projectId": "proj-adapt-existing-j5",
+        "expectedRev": 5,
+        "type": "EditClip",
+        "payload": {
+          "clipId": "clip-subtitle",
+          "patch": {
+            "intent": "revised Chinese subtitles"
+          }
+        },
+        "scope": [
+          "project:proj-adapt-existing-j5",
+          "clip:clip-subtitle"
+        ]
+      },
+      "context": {
+        "projectId": "proj-adapt-existing-j5",
+        "currentRev": 5,
+        "authorizedScope": [
+          "project:proj-adapt-existing-j5",
+          "clip:clip-subtitle"
+        ],
+        "currentPlanDigest": "cda072f386d37fc0c23b4fecde3b81d211cabe88b2d2092f467a1a01224d9231",
+        "lockedScopes": []
+      }
+    },
+    {
+      "name": "cmd-media-setfact:SetFact",
+      "command": {
+        "id": "cmd-media-setfact",
+        "projectId": "proj-adapt-existing-j5",
+        "expectedRev": 5,
+        "type": "SetFact",
+        "payload": {
+          "field": "subtitle.language",
+          "value": {
+            "kind": "text",
+            "text": "zh-CN"
+          }
+        },
+        "scope": [
+          "project:proj-adapt-existing-j5",
+          "fact:subtitle.language"
+        ]
+      },
+      "context": {
+        "projectId": "proj-adapt-existing-j5",
+        "currentRev": 5,
+        "authorizedScope": [
+          "project:proj-adapt-existing-j5",
+          "fact:subtitle.language"
+        ],
+        "currentPlanDigest": "cda072f386d37fc0c23b4fecde3b81d211cabe88b2d2092f467a1a01224d9231",
+        "lockedScopes": []
+      }
+    },
+    {
+      "name": "cmd-media-accept:Accept",
+      "command": {
+        "id": "cmd-media-accept",
+        "projectId": "proj-adapt-existing-j5",
+        "expectedRev": 5,
+        "type": "Accept",
+        "payload": {
+          "candidateId": "cand-subtitle-1",
+          "taskId": "task-subtitle-revise"
+        },
+        "scope": [
+          "project:proj-adapt-existing-j5",
+          "task:task-subtitle-revise"
+        ],
+        "planDigest": "cda072f386d37fc0c23b4fecde3b81d211cabe88b2d2092f467a1a01224d9231"
+      },
+      "context": {
+        "projectId": "proj-adapt-existing-j5",
+        "currentRev": 5,
+        "authorizedScope": [
+          "project:proj-adapt-existing-j5",
+          "task:task-subtitle-revise"
+        ],
+        "currentPlanDigest": "cda072f386d37fc0c23b4fecde3b81d211cabe88b2d2092f467a1a01224d9231",
+        "lockedScopes": []
+      }
+    },
+    {
+      "name": "cmd-media-reject:Reject",
+      "command": {
+        "id": "cmd-media-reject",
+        "projectId": "proj-adapt-existing-j5",
+        "expectedRev": 5,
+        "type": "Reject",
+        "payload": {
+          "candidateId": "cand-subtitle-2",
+          "taskId": "task-subtitle-revise",
+          "reason": "line break too wide"
+        },
+        "scope": [
+          "project:proj-adapt-existing-j5",
+          "task:task-subtitle-revise"
+        ]
+      },
+      "context": {
+        "projectId": "proj-adapt-existing-j5",
+        "currentRev": 5,
+        "authorizedScope": [
+          "project:proj-adapt-existing-j5",
+          "task:task-subtitle-revise"
+        ],
+        "currentPlanDigest": "cda072f386d37fc0c23b4fecde3b81d211cabe88b2d2092f467a1a01224d9231",
+        "lockedScopes": []
+      }
+    },
+    {
+      "name": "cmd-media-export:Export",
+      "command": {
+        "id": "cmd-media-export",
+        "projectId": "proj-adapt-existing-j5",
+        "expectedRev": 5,
+        "type": "Export",
+        "payload": {
+          "format": "mp4",
+          "width": 1280,
+          "height": 720,
+          "fps": {
+            "numerator": 30,
+            "denominator": 1
+          },
+          "sampleRate": 48000
+        },
+        "scope": [
+          "project:proj-adapt-existing-j5",
+          "export:proj-adapt-existing-j5"
+        ],
+        "planDigest": "cda072f386d37fc0c23b4fecde3b81d211cabe88b2d2092f467a1a01224d9231"
+      },
+      "context": {
+        "projectId": "proj-adapt-existing-j5",
+        "currentRev": 5,
+        "authorizedScope": [
+          "project:proj-adapt-existing-j5",
+          "export:proj-adapt-existing-j5"
+        ],
+        "currentPlanDigest": "cda072f386d37fc0c23b4fecde3b81d211cabe88b2d2092f467a1a01224d9231",
+        "lockedScopes": []
+      }
+    }
+  ],
+  "events": [
+    {
+      "schemaVersion": "1",
+      "projectId": "proj-adapt-existing-j5",
+      "seq": 1,
+      "commandId": "cmd-media-plan",
+      "type": "PlanProposed",
+      "inputHash": "7a748bf5d71664616df9ea2738156ea9736f44df60519b59b876e3b594c2dc7d",
+      "body": {
+        "plan": {
+          "schemaVersion": "1",
+          "planRev": 1,
+          "assumptions": [
+            "synthetic-contract-fixture",
+            "existing media source immutable"
+          ],
+          "alternatives": [
+            "keep original subtitles unedited"
+          ],
+          "tasks": [
+            {
+              "planRev": 1,
+              "version": "1.0.0",
+              "id": "task-extract",
+              "definitionId": "def-restudio-extract",
+              "dependsOn": [],
+              "targets": [
+                "clip-source-video"
+              ],
+              "capabilityId": "restudio.extract",
+              "inputs": [
+                {
+                  "resourceId": "res-existing-short",
+                  "versionId": "ver-source-original",
+                  "digest": "92ecf017d8953225987dbd4f1f0b085f29be2bc06b4613f98136ba6ec97e9849"
+                }
+              ],
+              "checks": [
+                "source-digest-unchanged"
+              ],
+              "effect": "pure"
+            },
+            {
+              "planRev": 1,
+              "version": "1.0.0",
+              "id": "task-subtitle-revise",
+              "definitionId": "def-subtitle-revise",
+              "dependsOn": [
+                "task-extract"
+              ],
+              "targets": [
+                "clip-subtitle"
+              ],
+              "capabilityId": "subtitle.revise",
+              "inputs": [
+                {
+                  "resourceId": "res-existing-short",
+                  "versionId": "ver-source-original",
+                  "digest": "92ecf017d8953225987dbd4f1f0b085f29be2bc06b4613f98136ba6ec97e9849"
+                },
+                {
+                  "resourceId": "res-subtitle-draft",
+                  "versionId": "ver-subtitle-1",
+                  "digest": "d602ed327c88f8e083eabf4ca47df98a0f59649ebbda23a898d0fa6570c50c11"
+                }
+              ],
+              "checks": [
+                "subtitle-in-frame"
+              ],
+              "effect": "local"
+            },
+            {
+              "planRev": 1,
+              "version": "1.0.0",
+              "id": "task-preserve-audio",
+              "definitionId": "def-preserve-audio",
+              "dependsOn": [],
+              "targets": [
+                "clip-original-audio"
+              ],
+              "capabilityId": "audio.preserve",
+              "inputs": [
+                {
+                  "resourceId": "res-existing-short",
+                  "versionId": "ver-source-original",
+                  "digest": "92ecf017d8953225987dbd4f1f0b085f29be2bc06b4613f98136ba6ec97e9849"
+                }
+              ],
+              "checks": [
+                "audio-duration"
+              ],
+              "effect": "local"
+            },
+            {
+              "planRev": 1,
+              "version": "1.0.0",
+              "id": "task-recompose",
+              "definitionId": "def-recompose",
+              "dependsOn": [
+                "task-subtitle-revise",
+                "task-preserve-audio"
+              ],
+              "targets": [
+                "clip-source-video",
+                "clip-subtitle",
+                "clip-original-audio"
+              ],
+              "capabilityId": "video.recompose",
+              "inputs": [
+                {
+                  "resourceId": "res-existing-short",
+                  "versionId": "ver-source-original",
+                  "digest": "92ecf017d8953225987dbd4f1f0b085f29be2bc06b4613f98136ba6ec97e9849"
+                }
+              ],
+              "checks": [
+                "duration",
+                "source-digest-unchanged"
+              ],
+              "effect": "local"
+            }
+          ],
+          "clips": [
+            {
+              "sourceIn": 0,
+              "constraints": [
+                "source-digest-immutable"
+              ],
+              "references": [
+                {
+                  "resourceId": "res-existing-short",
+                  "versionId": "ver-source-original",
+                  "digest": "92ecf017d8953225987dbd4f1f0b085f29be2bc06b4613f98136ba6ec97e9849"
+                }
+              ],
+              "transforms": {
+                "fit": "contain",
+                "scale": 1
+              },
+              "locked": true,
+              "id": "clip-source-video",
+              "trackId": "track-main",
+              "span": {
+                "start": 0,
+                "end": 480000
+              },
+              "role": "shot",
+              "intent": "existing short video source untouched",
+              "accepted": {
+                "resourceId": "res-existing-short",
+                "versionId": "ver-source-original",
+                "digest": "92ecf017d8953225987dbd4f1f0b085f29be2bc06b4613f98136ba6ec97e9849"
+              }
+            },
+            {
+              "sourceIn": 0,
+              "constraints": [
+                "preserve-original-audio"
+              ],
+              "references": [
+                {
+                  "resourceId": "res-existing-short",
+                  "versionId": "ver-source-original",
+                  "digest": "92ecf017d8953225987dbd4f1f0b085f29be2bc06b4613f98136ba6ec97e9849"
+                }
+              ],
+              "transforms": {
+                "gainDb": 0
+              },
+              "locked": true,
+              "id": "clip-original-audio",
+              "trackId": "track-audio-original",
+              "span": {
+                "start": 0,
+                "end": 480000
+              },
+              "role": "audio",
+              "intent": "preserve original audio from existing short"
+            },
+            {
+              "sourceIn": 0,
+              "constraints": [
+                "subtitle-within-frame"
+              ],
+              "references": [
+                {
+                  "resourceId": "res-subtitle-draft",
+                  "versionId": "ver-subtitle-1",
+                  "digest": "d602ed327c88f8e083eabf4ca47df98a0f59649ebbda23a898d0fa6570c50c11"
+                }
+              ],
+              "transforms": {
+                "fontPx": 42,
+                "bottomPx": 64
+              },
+              "locked": false,
+              "id": "clip-subtitle",
+              "trackId": "track-subtitle",
+              "span": {
+                "start": 0,
+                "end": 480000
+              },
+              "role": "overlay",
+              "intent": "editable subtitle layer over source"
+            }
+          ],
+          "links": [
+            {
+              "from": "task-extract",
+              "to": "clip-source-video",
+              "kind": "produces",
+              "hard": true
+            },
+            {
+              "from": "task-subtitle-revise",
+              "to": "clip-subtitle",
+              "kind": "produces",
+              "hard": true
+            },
+            {
+              "from": "task-preserve-audio",
+              "to": "clip-original-audio",
+              "kind": "produces",
+              "hard": true
+            },
+            {
+              "from": "clip-subtitle",
+              "to": "track-subtitle",
+              "kind": "places",
+              "hard": true
+            },
+            {
+              "from": "clip-subtitle",
+              "to": "res-existing-short",
+              "kind": "references",
+              "field": "subtitle.source",
+              "hard": false
+            },
+            {
+              "from": "clip-source-video",
+              "to": "res-existing-short",
+              "kind": "references",
+              "field": "media.original",
+              "hard": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "schemaVersion": "1",
+      "projectId": "proj-adapt-existing-j5",
+      "seq": 2,
+      "commandId": "cmd-media-revise",
+      "type": "PlanRevised",
+      "inputHash": "ce6e78d5f04694c2ed2e961f51c4781ce04d3d978ead2bcee82c2e96c29b8f91",
+      "body": {
+        "plan": {
+          "schemaVersion": "1",
+          "planRev": 2,
+          "assumptions": [
+            "synthetic-contract-fixture",
+            "existing media source immutable",
+            "target spec 1280x720 30fps 48kHz"
+          ],
+          "alternatives": [
+            "keep original subtitles unedited"
+          ],
+          "tasks": [
+            {
+              "planRev": 1,
+              "version": "1.0.0",
+              "id": "task-extract",
+              "definitionId": "def-restudio-extract",
+              "dependsOn": [],
+              "targets": [
+                "clip-source-video"
+              ],
+              "capabilityId": "restudio.extract",
+              "inputs": [
+                {
+                  "resourceId": "res-existing-short",
+                  "versionId": "ver-source-original",
+                  "digest": "92ecf017d8953225987dbd4f1f0b085f29be2bc06b4613f98136ba6ec97e9849"
+                }
+              ],
+              "checks": [
+                "source-digest-unchanged"
+              ],
+              "effect": "pure"
+            },
+            {
+              "planRev": 1,
+              "version": "1.0.0",
+              "id": "task-subtitle-revise",
+              "definitionId": "def-subtitle-revise",
+              "dependsOn": [
+                "task-extract"
+              ],
+              "targets": [
+                "clip-subtitle"
+              ],
+              "capabilityId": "subtitle.revise",
+              "inputs": [
+                {
+                  "resourceId": "res-existing-short",
+                  "versionId": "ver-source-original",
+                  "digest": "92ecf017d8953225987dbd4f1f0b085f29be2bc06b4613f98136ba6ec97e9849"
+                },
+                {
+                  "resourceId": "res-subtitle-draft",
+                  "versionId": "ver-subtitle-1",
+                  "digest": "d602ed327c88f8e083eabf4ca47df98a0f59649ebbda23a898d0fa6570c50c11"
+                }
+              ],
+              "checks": [
+                "subtitle-in-frame"
+              ],
+              "effect": "local"
+            },
+            {
+              "planRev": 1,
+              "version": "1.0.0",
+              "id": "task-preserve-audio",
+              "definitionId": "def-preserve-audio",
+              "dependsOn": [],
+              "targets": [
+                "clip-original-audio"
+              ],
+              "capabilityId": "audio.preserve",
+              "inputs": [
+                {
+                  "resourceId": "res-existing-short",
+                  "versionId": "ver-source-original",
+                  "digest": "92ecf017d8953225987dbd4f1f0b085f29be2bc06b4613f98136ba6ec97e9849"
+                }
+              ],
+              "checks": [
+                "audio-duration"
+              ],
+              "effect": "local"
+            },
+            {
+              "planRev": 1,
+              "version": "1.0.0",
+              "id": "task-recompose",
+              "definitionId": "def-recompose",
+              "dependsOn": [
+                "task-subtitle-revise",
+                "task-preserve-audio"
+              ],
+              "targets": [
+                "clip-source-video",
+                "clip-subtitle",
+                "clip-original-audio"
+              ],
+              "capabilityId": "video.recompose",
+              "inputs": [
+                {
+                  "resourceId": "res-existing-short",
+                  "versionId": "ver-source-original",
+                  "digest": "92ecf017d8953225987dbd4f1f0b085f29be2bc06b4613f98136ba6ec97e9849"
+                }
+              ],
+              "checks": [
+                "duration",
+                "source-digest-unchanged"
+              ],
+              "effect": "local"
+            }
+          ],
+          "clips": [
+            {
+              "sourceIn": 0,
+              "constraints": [
+                "source-digest-immutable"
+              ],
+              "references": [
+                {
+                  "resourceId": "res-existing-short",
+                  "versionId": "ver-source-original",
+                  "digest": "92ecf017d8953225987dbd4f1f0b085f29be2bc06b4613f98136ba6ec97e9849"
+                }
+              ],
+              "transforms": {
+                "fit": "contain",
+                "scale": 1
+              },
+              "locked": true,
+              "id": "clip-source-video",
+              "trackId": "track-main",
+              "span": {
+                "start": 0,
+                "end": 480000
+              },
+              "role": "shot",
+              "intent": "existing short video source untouched",
+              "accepted": {
+                "resourceId": "res-existing-short",
+                "versionId": "ver-source-original",
+                "digest": "92ecf017d8953225987dbd4f1f0b085f29be2bc06b4613f98136ba6ec97e9849"
+              }
+            },
+            {
+              "sourceIn": 0,
+              "constraints": [
+                "preserve-original-audio"
+              ],
+              "references": [
+                {
+                  "resourceId": "res-existing-short",
+                  "versionId": "ver-source-original",
+                  "digest": "92ecf017d8953225987dbd4f1f0b085f29be2bc06b4613f98136ba6ec97e9849"
+                }
+              ],
+              "transforms": {
+                "gainDb": 0
+              },
+              "locked": true,
+              "id": "clip-original-audio",
+              "trackId": "track-audio-original",
+              "span": {
+                "start": 0,
+                "end": 480000
+              },
+              "role": "audio",
+              "intent": "preserve original audio from existing short"
+            },
+            {
+              "sourceIn": 0,
+              "constraints": [
+                "subtitle-within-frame"
+              ],
+              "references": [
+                {
+                  "resourceId": "res-subtitle-draft",
+                  "versionId": "ver-subtitle-1",
+                  "digest": "d602ed327c88f8e083eabf4ca47df98a0f59649ebbda23a898d0fa6570c50c11"
+                }
+              ],
+              "transforms": {
+                "fontPx": 42,
+                "bottomPx": 64
+              },
+              "locked": false,
+              "id": "clip-subtitle",
+              "trackId": "track-subtitle",
+              "span": {
+                "start": 0,
+                "end": 480000
+              },
+              "role": "overlay",
+              "intent": "editable subtitle layer over source"
+            }
+          ],
+          "links": [
+            {
+              "from": "task-extract",
+              "to": "clip-source-video",
+              "kind": "produces",
+              "hard": true
+            },
+            {
+              "from": "task-subtitle-revise",
+              "to": "clip-subtitle",
+              "kind": "produces",
+              "hard": true
+            },
+            {
+              "from": "task-preserve-audio",
+              "to": "clip-original-audio",
+              "kind": "produces",
+              "hard": true
+            },
+            {
+              "from": "clip-subtitle",
+              "to": "track-subtitle",
+              "kind": "places",
+              "hard": true
+            },
+            {
+              "from": "clip-subtitle",
+              "to": "res-existing-short",
+              "kind": "references",
+              "field": "subtitle.source",
+              "hard": false
+            },
+            {
+              "from": "clip-source-video",
+              "to": "res-existing-short",
+              "kind": "references",
+              "field": "media.original",
+              "hard": true
+            }
+          ]
+        },
+        "reason": "pin target spec and subtitle constraints"
+      },
+      "planDigest": "cda072f386d37fc0c23b4fecde3b81d211cabe88b2d2092f467a1a01224d9231"
+    },
+    {
+      "schemaVersion": "1",
+      "projectId": "proj-adapt-existing-j5",
+      "seq": 3,
+      "commandId": "cmd-media-confirm",
+      "type": "PlanConfirmed",
+      "inputHash": "dac5a208275fb357b50098cfbe355f4a494d1b6819c53dbeff299ab4785c9d4b",
+      "body": {
+        "planRev": 1
+      },
+      "planDigest": "cda072f386d37fc0c23b4fecde3b81d211cabe88b2d2092f467a1a01224d9231"
+    },
+    {
+      "schemaVersion": "1",
+      "projectId": "proj-adapt-existing-j5",
+      "seq": 4,
+      "commandId": "cmd-media-editclip",
+      "type": "ClipEdited",
+      "inputHash": "dd9323f6faf7e2c844958913af6f29e7d128630763ea859f591dbc379e263929",
+      "body": {
+        "clipId": "clip-subtitle",
+        "patch": {
+          "intent": "revised Chinese subtitles"
+        }
+      }
+    },
+    {
+      "schemaVersion": "1",
+      "projectId": "proj-adapt-existing-j5",
+      "seq": 5,
+      "commandId": "cmd-media-setfact",
+      "type": "FactSet",
+      "inputHash": "88fdd1f9956522fb9b4dee82f6fc9dc4e4a2168cc183c581697e94e5fc7f0542",
+      "body": {
+        "field": "subtitle.language",
+        "value": {
+          "kind": "text",
+          "text": "zh-CN"
+        }
+      }
+    },
+    {
+      "schemaVersion": "1",
+      "projectId": "proj-adapt-existing-j5",
+      "seq": 6,
+      "commandId": "cmd-media-accept",
+      "type": "CandidateAccepted",
+      "inputHash": "35408286961bc1b5195298455138ab19d204c47e9f140f693b7c61d5cc5ec733",
+      "body": {
+        "candidateId": "cand-subtitle-1",
+        "taskId": "task-subtitle-revise"
+      },
+      "planDigest": "cda072f386d37fc0c23b4fecde3b81d211cabe88b2d2092f467a1a01224d9231"
+    },
+    {
+      "schemaVersion": "1",
+      "projectId": "proj-adapt-existing-j5",
+      "seq": 7,
+      "commandId": "cmd-media-reject",
+      "type": "CandidateRejected",
+      "inputHash": "8495024ec8aa1947da271671dcdf68e0dd1facc5a7f062713d8fe5da7335d7fb",
+      "body": {
+        "candidateId": "cand-subtitle-2",
+        "taskId": "task-subtitle-revise",
+        "reason": "line break too wide"
+      }
+    },
+    {
+      "schemaVersion": "1",
+      "projectId": "proj-adapt-existing-j5",
+      "seq": 8,
+      "commandId": "cmd-media-export",
+      "type": "ExportRequested",
+      "inputHash": "9d9129c3f30d9328e8c568dd0d226261213df95d78ff65a1093f2e289b2aa664",
+      "body": {
+        "format": "mp4",
+        "width": 1280,
+        "height": 720,
+        "fps": {
+          "numerator": 30,
+          "denominator": 1
+        },
+        "sampleRate": 48000
+      },
+      "planDigest": "cda072f386d37fc0c23b4fecde3b81d211cabe88b2d2092f467a1a01224d9231"
+    }
+  ],
+  "tick": {
+    "fps": {
+      "numerator": 30,
+      "denominator": 1
+    },
+    "sampleRate": 48000,
+    "startFrame": 0,
+    "endFrame": 300,
+    "expectedSpan": {
+      "start": 0,
+      "end": 480000
+    },
+    "expectedTicksPerFrame": 1600,
+    "totalFrames": 300,
+    "totalSpan": {
+      "start": 0,
+      "end": 480000
+    }
+  },
+  "ipc": {
+    "requests": [
+      {
+        "schemaVersion": "1",
+        "op": "GetProject",
+        "projectId": "proj-adapt-existing-j5"
+      },
+      {
+        "schemaVersion": "1",
+        "op": "ImportMedia",
+        "projectId": "proj-adapt-existing-j5",
+        "ticket": "ticket-existing-short-local"
+      },
+      {
+        "schemaVersion": "1",
+        "op": "GetMedia",
+        "projectId": "proj-adapt-existing-j5",
+        "versionId": "ver-source-original",
+        "range": {
+          "start": 0,
+          "end": 2048
+        }
+      },
+      {
+        "schemaVersion": "1",
+        "op": "SubmitCommand",
+        "projectId": "proj-adapt-existing-j5",
+        "command": {
+          "id": "cmd-media-export",
+          "projectId": "proj-adapt-existing-j5",
+          "expectedRev": 5,
+          "type": "Export",
+          "payload": {
+            "format": "mp4",
+            "width": 1280,
+            "height": 720,
+            "fps": {
+              "numerator": 30,
+              "denominator": 1
+            },
+            "sampleRate": 48000
+          },
+          "scope": [
+            "project:proj-adapt-existing-j5",
+            "export:proj-adapt-existing-j5"
+          ],
+          "planDigest": "cda072f386d37fc0c23b4fecde3b81d211cabe88b2d2092f467a1a01224d9231"
+        }
+      },
+      {
+        "schemaVersion": "1",
+        "op": "Chat",
+        "projectId": "proj-adapt-existing-j5",
+        "conversationId": "conv-media-1",
+        "scope": [
+          "project:proj-adapt-existing-j5",
+          "clip:clip-subtitle"
+        ],
+        "text": "修订中文字幕并保留原声与源文件摘要",
+        "clientId": "client-web-1"
+      }
+    ],
+    "responses": [
+      {
+        "schemaVersion": "1",
+        "status": "ok",
+        "op": "GetProject",
+        "result": {
+          "project": {
+            "id": "proj-adapt-existing-j5",
+            "rev": 5,
+            "name": "已有媒体改编",
+            "mode": "audio-visual",
+            "spec": {
+              "mode": "audio-visual",
+              "fps": {
+                "numerator": 30,
+                "denominator": 1
+              },
+              "sampleRate": 48000,
+              "durationTicks": 480000,
+              "width": 1280,
+              "height": 720
+            },
+            "brief": "Adapt an existing short video, preserve original audio and source digest, revise subtitles.",
+            "sourceRefs": [
+              {
+                "resourceId": "res-existing-short",
+                "versionId": "ver-source-original",
+                "digest": "92ecf017d8953225987dbd4f1f0b085f29be2bc06b4613f98136ba6ec97e9849"
+              }
+            ],
+            "planDigest": "cda072f386d37fc0c23b4fecde3b81d211cabe88b2d2092f467a1a01224d9231"
+          }
+        }
+      },
+      {
+        "schemaVersion": "1",
+        "status": "ok",
+        "op": "ImportMedia",
+        "result": {
+          "ref": {
+            "resourceId": "res-existing-short",
+            "versionId": "ver-source-original",
+            "digest": "92ecf017d8953225987dbd4f1f0b085f29be2bc06b4613f98136ba6ec97e9849"
+          }
+        }
+      },
+      {
+        "schemaVersion": "1",
+        "status": "ok",
+        "op": "GetMedia",
+        "result": {
+          "contentType": "video/mp4",
+          "contentLength": 2097152,
+          "range": {
+            "start": 0,
+            "end": 2048
+          }
+        }
+      },
+      {
+        "schemaVersion": "1",
+        "status": "ok",
+        "op": "SubmitCommand",
+        "result": {
+          "rev": 6,
+          "eventIds": [
+            "evt-media-export-1"
+          ],
+          "affected": [
+            "clip-subtitle"
+          ],
+          "kept": [
+            "clip-source-video",
+            "clip-original-audio"
+          ],
+          "conflicts": [],
+          "runIds": [
+            "run-media-recompose-1"
+          ]
+        }
+      },
+      {
+        "schemaVersion": "1",
+        "status": "ok",
+        "op": "Chat",
+        "result": {
+          "messages": [
+            {
+              "id": "msg-media-1",
+              "conversationId": "conv-media-1",
+              "role": "assistant",
+              "text": "修订字幕不会改动源视频与原声摘要，经确认后导出新片。"
+            }
+          ],
+          "proposals": [
+            {
+              "id": "prop-media-1",
+              "summary": "仅修订字幕 intent",
+              "type": "EditClip",
+              "payload": {
+                "clipId": "clip-subtitle",
+                "patch": {
+                  "intent": "revised Chinese subtitles"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "schemaVersion": "1",
+        "status": "error",
+        "op": "SubmitCommand",
+        "error": {
+          "code": "DENIED",
+          "status": 403,
+          "message": "scope clip:clip-source-video is not granted",
+          "object": "clip:clip-source-video",
+          "recovery": "request a scoped grant for the locked source clip"
+        }
+      }
+    ],
+    "chatContext": {
+      "projectId": "proj-adapt-existing-j5",
+      "authorizedScope": [
+        "project:proj-adapt-existing-j5",
+        "clip:clip-subtitle"
+      ]
+    }
+  }
+}

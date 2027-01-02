@@ -1,0 +1,743 @@
+{
+  "meta": {
+    "schema": "mixstudio-r3/a02-fixture/v1",
+    "fixture": true,
+    "synthetic": true,
+    "realEvidence": false,
+    "task": "MSR3-A02",
+    "kind": "audio",
+    "label": "纯音频",
+    "journey": "J4",
+    "note": "Synthetic schema-only contract fixture. Never used as real media, provider, SDK or acceptance evidence.",
+    "expectedSamplesPerChannel": 816000
+  },
+  "project": {
+    "id": "proj-audio-only-j4",
+    "rev": 4,
+    "name": "纯音频 17s",
+    "mode": "audio",
+    "spec": {
+      "mode": "audio",
+      "sampleRate": 48000,
+      "durationTicks": 816000,
+      "channels": 2
+    },
+    "brief": "17 second pure audio project, 48 kHz stereo, no visual groups.",
+    "sourceRefs": [
+      {
+        "resourceId": "res-voice-take",
+        "versionId": "ver-voice-1",
+        "digest": "442abe7fe0767103b13d2917f58931510638a1732fd3c4c95744c5a02de0342d"
+      },
+      {
+        "resourceId": "res-audio-music",
+        "versionId": "ver-music-1",
+        "digest": "51c5e9b57346b26524767563964a54695139392c0bfb8a77918b71c0afca87a8"
+      },
+      {
+        "resourceId": "res-audio-rain",
+        "versionId": "ver-rain-1",
+        "digest": "9df98d270f37b71fa0337ad9c1ec258a0c3c72462aec6facd0819f8a815f6d30"
+      }
+    ],
+    "planDigest": "1548a978a094735976e577929417867f065ad641f9ee78abe62df4f54029146c"
+  },
+  "plan": {
+    "schemaVersion": "1",
+    "planRev": 1,
+    "assumptions": [
+      "synthetic-contract-fixture"
+    ],
+    "alternatives": [],
+    "tasks": [
+      {
+        "planRev": 1,
+        "version": "1.0.0",
+        "id": "task-voice",
+        "definitionId": "def-voice",
+        "dependsOn": [],
+        "targets": [
+          "clip-voice"
+        ],
+        "capabilityId": "audio.tts",
+        "inputs": [
+          {
+            "resourceId": "res-voice-take",
+            "versionId": "ver-voice-1",
+            "digest": "442abe7fe0767103b13d2917f58931510638a1732fd3c4c95744c5a02de0342d"
+          }
+        ],
+        "checks": [
+          "loudness"
+        ],
+        "effect": "provider"
+      },
+      {
+        "planRev": 1,
+        "version": "1.0.0",
+        "id": "task-music",
+        "definitionId": "def-music",
+        "dependsOn": [],
+        "targets": [
+          "clip-music"
+        ],
+        "capabilityId": "audio.import",
+        "inputs": [
+          {
+            "resourceId": "res-audio-music",
+            "versionId": "ver-music-1",
+            "digest": "51c5e9b57346b26524767563964a54695139392c0bfb8a77918b71c0afca87a8"
+          }
+        ],
+        "checks": [
+          "sample-rate"
+        ],
+        "effect": "local"
+      },
+      {
+        "planRev": 1,
+        "version": "1.0.0",
+        "id": "task-ambience",
+        "definitionId": "def-ambience",
+        "dependsOn": [],
+        "targets": [
+          "clip-ambience"
+        ],
+        "capabilityId": "audio.gain",
+        "inputs": [
+          {
+            "resourceId": "res-audio-rain",
+            "versionId": "ver-rain-1",
+            "digest": "9df98d270f37b71fa0337ad9c1ec258a0c3c72462aec6facd0819f8a815f6d30"
+          }
+        ],
+        "checks": [
+          "peak-level"
+        ],
+        "effect": "local"
+      },
+      {
+        "planRev": 1,
+        "version": "1.0.0",
+        "id": "task-export-mix",
+        "definitionId": "def-export-mix",
+        "dependsOn": [
+          "task-voice",
+          "task-music",
+          "task-ambience"
+        ],
+        "targets": [
+          "clip-voice",
+          "clip-music",
+          "clip-ambience"
+        ],
+        "capabilityId": "audio.mix",
+        "inputs": [
+          {
+            "resourceId": "res-voice-take",
+            "versionId": "ver-voice-1",
+            "digest": "442abe7fe0767103b13d2917f58931510638a1732fd3c4c95744c5a02de0342d"
+          },
+          {
+            "resourceId": "res-audio-music",
+            "versionId": "ver-music-1",
+            "digest": "51c5e9b57346b26524767563964a54695139392c0bfb8a77918b71c0afca87a8"
+          },
+          {
+            "resourceId": "res-audio-rain",
+            "versionId": "ver-rain-1",
+            "digest": "9df98d270f37b71fa0337ad9c1ec258a0c3c72462aec6facd0819f8a815f6d30"
+          }
+        ],
+        "checks": [
+          "peak-level",
+          "silence",
+          "sample-count"
+        ],
+        "effect": "local"
+      }
+    ],
+    "clips": [
+      {
+        "sourceIn": 0,
+        "constraints": [
+          "no-clipping"
+        ],
+        "references": [
+          {
+            "resourceId": "res-voice-take",
+            "versionId": "ver-voice-1",
+            "digest": "442abe7fe0767103b13d2917f58931510638a1732fd3c4c95744c5a02de0342d"
+          }
+        ],
+        "transforms": {
+          "gainDb": 0,
+          "fadeMs": 0
+        },
+        "locked": false,
+        "id": "clip-voice",
+        "trackId": "track-audio-voice",
+        "span": {
+          "start": 0,
+          "end": 720000
+        },
+        "role": "audio",
+        "intent": "narration take",
+        "accepted": {
+          "resourceId": "res-voice-take",
+          "versionId": "ver-voice-1",
+          "digest": "442abe7fe0767103b13d2917f58931510638a1732fd3c4c95744c5a02de0342d"
+        }
+      },
+      {
+        "sourceIn": 0,
+        "constraints": [],
+        "references": [
+          {
+            "resourceId": "res-audio-music",
+            "versionId": "ver-music-1",
+            "digest": "51c5e9b57346b26524767563964a54695139392c0bfb8a77918b71c0afca87a8"
+          }
+        ],
+        "transforms": {
+          "gainDb": -3,
+          "fadeMs": 1000
+        },
+        "locked": false,
+        "id": "clip-music",
+        "trackId": "track-audio-music",
+        "span": {
+          "start": 0,
+          "end": 816000
+        },
+        "role": "audio",
+        "intent": "music bed"
+      },
+      {
+        "sourceIn": 48000,
+        "constraints": [],
+        "references": [
+          {
+            "resourceId": "res-audio-rain",
+            "versionId": "ver-rain-1",
+            "digest": "9df98d270f37b71fa0337ad9c1ec258a0c3c72462aec6facd0819f8a815f6d30"
+          }
+        ],
+        "transforms": {
+          "gainDb": -6,
+          "fadeMs": 1000
+        },
+        "locked": false,
+        "id": "clip-ambience",
+        "trackId": "track-audio-ambience",
+        "span": {
+          "start": 48000,
+          "end": 816000
+        },
+        "role": "audio",
+        "intent": "ambience under the full 17 seconds"
+      }
+    ],
+    "links": [
+      {
+        "from": "task-voice",
+        "to": "clip-voice",
+        "kind": "produces",
+        "hard": true
+      },
+      {
+        "from": "task-music",
+        "to": "clip-music",
+        "kind": "produces",
+        "hard": true
+      },
+      {
+        "from": "task-ambience",
+        "to": "clip-ambience",
+        "kind": "produces",
+        "hard": true
+      },
+      {
+        "from": "clip-ambience",
+        "to": "track-audio-ambience",
+        "kind": "places",
+        "hard": true
+      },
+      {
+        "from": "clip-ambience",
+        "to": "res-audio-rain",
+        "kind": "references",
+        "field": "mix.ambience",
+        "hard": false
+      }
+    ]
+  },
+  "commands": [
+    {
+      "name": "cmd-audio-confirm:Confirm",
+      "command": {
+        "id": "cmd-audio-confirm",
+        "projectId": "proj-audio-only-j4",
+        "expectedRev": 4,
+        "type": "Confirm",
+        "payload": {
+          "planRev": 1
+        },
+        "scope": [
+          "project:proj-audio-only-j4"
+        ],
+        "planDigest": "1548a978a094735976e577929417867f065ad641f9ee78abe62df4f54029146c"
+      },
+      "context": {
+        "projectId": "proj-audio-only-j4",
+        "currentRev": 4,
+        "authorizedScope": [
+          "project:proj-audio-only-j4"
+        ],
+        "currentPlanDigest": "1548a978a094735976e577929417867f065ad641f9ee78abe62df4f54029146c",
+        "lockedScopes": []
+      }
+    },
+    {
+      "name": "cmd-audio-editclip:EditClip",
+      "command": {
+        "id": "cmd-audio-editclip",
+        "projectId": "proj-audio-only-j4",
+        "expectedRev": 4,
+        "type": "EditClip",
+        "payload": {
+          "clipId": "clip-ambience",
+          "patch": {
+            "transforms": {
+              "gainDb": -6,
+              "fadeMs": 1000
+            }
+          }
+        },
+        "scope": [
+          "project:proj-audio-only-j4",
+          "clip:clip-ambience"
+        ]
+      },
+      "context": {
+        "projectId": "proj-audio-only-j4",
+        "currentRev": 4,
+        "authorizedScope": [
+          "project:proj-audio-only-j4",
+          "clip:clip-ambience"
+        ],
+        "currentPlanDigest": "1548a978a094735976e577929417867f065ad641f9ee78abe62df4f54029146c",
+        "lockedScopes": []
+      }
+    },
+    {
+      "name": "cmd-audio-setfact:SetFact",
+      "command": {
+        "id": "cmd-audio-setfact",
+        "projectId": "proj-audio-only-j4",
+        "expectedRev": 4,
+        "type": "SetFact",
+        "payload": {
+          "field": "mix.ambience.gainDb",
+          "value": {
+            "kind": "integer",
+            "value": -6
+          }
+        },
+        "scope": [
+          "project:proj-audio-only-j4",
+          "fact:mix.ambience.gainDb"
+        ]
+      },
+      "context": {
+        "projectId": "proj-audio-only-j4",
+        "currentRev": 4,
+        "authorizedScope": [
+          "project:proj-audio-only-j4",
+          "fact:mix.ambience.gainDb"
+        ],
+        "currentPlanDigest": "1548a978a094735976e577929417867f065ad641f9ee78abe62df4f54029146c",
+        "lockedScopes": []
+      }
+    },
+    {
+      "name": "cmd-audio-cancel:Cancel",
+      "command": {
+        "id": "cmd-audio-cancel",
+        "projectId": "proj-audio-only-j4",
+        "expectedRev": 4,
+        "type": "Cancel",
+        "payload": {
+          "taskIds": [
+            "task-voice"
+          ]
+        },
+        "scope": [
+          "project:proj-audio-only-j4",
+          "task:task-voice"
+        ]
+      },
+      "context": {
+        "projectId": "proj-audio-only-j4",
+        "currentRev": 4,
+        "authorizedScope": [
+          "project:proj-audio-only-j4",
+          "task:task-voice"
+        ],
+        "currentPlanDigest": "1548a978a094735976e577929417867f065ad641f9ee78abe62df4f54029146c",
+        "lockedScopes": []
+      }
+    },
+    {
+      "name": "cmd-audio-retry:Retry",
+      "command": {
+        "id": "cmd-audio-retry",
+        "projectId": "proj-audio-only-j4",
+        "expectedRev": 4,
+        "type": "Retry",
+        "payload": {
+          "taskId": "task-voice",
+          "attemptIntent": "attempt-2"
+        },
+        "scope": [
+          "project:proj-audio-only-j4",
+          "task:task-voice"
+        ]
+      },
+      "context": {
+        "projectId": "proj-audio-only-j4",
+        "currentRev": 4,
+        "authorizedScope": [
+          "project:proj-audio-only-j4",
+          "task:task-voice"
+        ],
+        "currentPlanDigest": "1548a978a094735976e577929417867f065ad641f9ee78abe62df4f54029146c",
+        "lockedScopes": []
+      }
+    },
+    {
+      "name": "cmd-audio-export:Export",
+      "command": {
+        "id": "cmd-audio-export",
+        "projectId": "proj-audio-only-j4",
+        "expectedRev": 4,
+        "type": "Export",
+        "payload": {
+          "format": "wav",
+          "sampleRate": 48000,
+          "channels": 2,
+          "bitDepth": 16
+        },
+        "scope": [
+          "project:proj-audio-only-j4",
+          "export:proj-audio-only-j4"
+        ],
+        "planDigest": "1548a978a094735976e577929417867f065ad641f9ee78abe62df4f54029146c"
+      },
+      "context": {
+        "projectId": "proj-audio-only-j4",
+        "currentRev": 4,
+        "authorizedScope": [
+          "project:proj-audio-only-j4",
+          "export:proj-audio-only-j4"
+        ],
+        "currentPlanDigest": "1548a978a094735976e577929417867f065ad641f9ee78abe62df4f54029146c",
+        "lockedScopes": []
+      }
+    }
+  ],
+  "events": [
+    {
+      "schemaVersion": "1",
+      "projectId": "proj-audio-only-j4",
+      "seq": 1,
+      "commandId": "cmd-audio-confirm",
+      "type": "PlanConfirmed",
+      "inputHash": "b244a9c60e63efb3a23b7cce5ef5591f1bdd4f130fe987dec95a61353c53327e",
+      "body": {
+        "planRev": 1
+      },
+      "planDigest": "1548a978a094735976e577929417867f065ad641f9ee78abe62df4f54029146c"
+    },
+    {
+      "schemaVersion": "1",
+      "projectId": "proj-audio-only-j4",
+      "seq": 2,
+      "commandId": "cmd-audio-editclip",
+      "type": "ClipEdited",
+      "inputHash": "b90e545849127f8cd4d8ea9d76ede9811df157de6b9e4c2368ab437fa3291f1c",
+      "body": {
+        "clipId": "clip-ambience",
+        "patch": {
+          "transforms": {
+            "gainDb": -6,
+            "fadeMs": 1000
+          }
+        }
+      }
+    },
+    {
+      "schemaVersion": "1",
+      "projectId": "proj-audio-only-j4",
+      "seq": 3,
+      "commandId": "cmd-audio-setfact",
+      "type": "FactSet",
+      "inputHash": "3a20c9b3b9d4d79d534ac35b5193d2590e08e2c032d322cdb4795fd0a7fea032",
+      "body": {
+        "field": "mix.ambience.gainDb",
+        "value": {
+          "kind": "integer",
+          "value": -6
+        }
+      }
+    },
+    {
+      "schemaVersion": "1",
+      "projectId": "proj-audio-only-j4",
+      "seq": 4,
+      "commandId": "cmd-audio-cancel",
+      "type": "PlanCancelled",
+      "inputHash": "7de24062d13f26d52df6da0b8e275aecfb974739b4b5e606bc0890fa4294f5fa",
+      "body": {
+        "taskIds": [
+          "task-voice"
+        ]
+      }
+    },
+    {
+      "schemaVersion": "1",
+      "projectId": "proj-audio-only-j4",
+      "seq": 5,
+      "commandId": "cmd-audio-retry",
+      "type": "TaskRetried",
+      "inputHash": "24431b96e55fbae5068d38b4c75bc286d31c6809e76fcd16d54c00383f933ff2",
+      "body": {
+        "taskId": "task-voice",
+        "attemptIntent": "attempt-2"
+      }
+    },
+    {
+      "schemaVersion": "1",
+      "projectId": "proj-audio-only-j4",
+      "seq": 6,
+      "commandId": "cmd-audio-export",
+      "type": "ExportRequested",
+      "inputHash": "c100eb05da8b824177300018fea4d37cb26644dc525fe42136f22f5e1d62fb80",
+      "body": {
+        "format": "wav",
+        "sampleRate": 48000,
+        "channels": 2,
+        "bitDepth": 16
+      },
+      "planDigest": "1548a978a094735976e577929417867f065ad641f9ee78abe62df4f54029146c"
+    }
+  ],
+  "tick": {
+    "sampleRate": 48000,
+    "durationSeconds": 17,
+    "durationTicks": 816000,
+    "expectedSamplesPerChannel": 816000,
+    "channels": 2
+  },
+  "ipc": {
+    "requests": [
+      {
+        "schemaVersion": "1",
+        "op": "CreateProject",
+        "name": "纯音频 17s",
+        "mode": "audio",
+        "spec": {
+          "mode": "audio",
+          "sampleRate": 48000,
+          "durationTicks": 816000,
+          "channels": 2
+        },
+        "brief": "17 second pure audio project, 48 kHz stereo, no visual groups.",
+        "sourceRefs": [
+          {
+            "resourceId": "res-voice-take",
+            "versionId": "ver-voice-1",
+            "digest": "442abe7fe0767103b13d2917f58931510638a1732fd3c4c95744c5a02de0342d"
+          },
+          {
+            "resourceId": "res-audio-music",
+            "versionId": "ver-music-1",
+            "digest": "51c5e9b57346b26524767563964a54695139392c0bfb8a77918b71c0afca87a8"
+          },
+          {
+            "resourceId": "res-audio-rain",
+            "versionId": "ver-rain-1",
+            "digest": "9df98d270f37b71fa0337ad9c1ec258a0c3c72462aec6facd0819f8a815f6d30"
+          }
+        ]
+      },
+      {
+        "schemaVersion": "1",
+        "op": "SubmitCommand",
+        "projectId": "proj-audio-only-j4",
+        "command": {
+          "id": "cmd-audio-export",
+          "projectId": "proj-audio-only-j4",
+          "expectedRev": 4,
+          "type": "Export",
+          "payload": {
+            "format": "wav",
+            "sampleRate": 48000,
+            "channels": 2,
+            "bitDepth": 16
+          },
+          "scope": [
+            "project:proj-audio-only-j4",
+            "export:proj-audio-only-j4"
+          ],
+          "planDigest": "1548a978a094735976e577929417867f065ad641f9ee78abe62df4f54029146c"
+        }
+      },
+      {
+        "schemaVersion": "1",
+        "op": "StreamEvents",
+        "projectId": "proj-audio-only-j4",
+        "afterSeq": 2
+      },
+      {
+        "schemaVersion": "1",
+        "op": "Chat",
+        "projectId": "proj-audio-only-j4",
+        "conversationId": "conv-audio-1",
+        "scope": [
+          "project:proj-audio-only-j4",
+          "clip:clip-ambience"
+        ],
+        "text": "环境音降低 6 dB 并淡出 1 秒，然后导出 WAV",
+        "clientId": "client-web-1"
+      }
+    ],
+    "responses": [
+      {
+        "schemaVersion": "1",
+        "status": "ok",
+        "op": "CreateProject",
+        "result": {
+          "id": "proj-audio-only-j4",
+          "rev": 0
+        }
+      },
+      {
+        "schemaVersion": "1",
+        "status": "ok",
+        "op": "SubmitCommand",
+        "result": {
+          "rev": 5,
+          "eventIds": [
+            "evt-audio-export-1"
+          ],
+          "affected": [
+            "clip-ambience",
+            "clip-music",
+            "clip-voice"
+          ],
+          "kept": [],
+          "conflicts": [],
+          "runIds": [
+            "run-audio-mix-1"
+          ]
+        }
+      },
+      {
+        "schemaVersion": "1",
+        "status": "ok",
+        "op": "StreamEvents",
+        "result": {
+          "frames": [
+            {
+              "id": "3",
+              "event": "project-event",
+              "data": {
+                "schemaVersion": "1",
+                "projectId": "proj-audio-only-j4",
+                "seq": 3,
+                "commandId": "cmd-audio-setfact",
+                "type": "FactSet",
+                "inputHash": "3a20c9b3b9d4d79d534ac35b5193d2590e08e2c032d322cdb4795fd0a7fea032",
+                "body": {
+                  "field": "mix.ambience.gainDb",
+                  "value": {
+                    "kind": "integer",
+                    "value": -6
+                  }
+                }
+              }
+            },
+            {
+              "id": "4",
+              "event": "project-event",
+              "data": {
+                "schemaVersion": "1",
+                "projectId": "proj-audio-only-j4",
+                "seq": 4,
+                "commandId": "cmd-audio-cancel",
+                "type": "PlanCancelled",
+                "inputHash": "7de24062d13f26d52df6da0b8e275aecfb974739b4b5e606bc0890fa4294f5fa",
+                "body": {
+                  "taskIds": [
+                    "task-voice"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "schemaVersion": "1",
+        "status": "ok",
+        "op": "Chat",
+        "result": {
+          "messages": [
+            {
+              "id": "msg-audio-1",
+              "conversationId": "conv-audio-1",
+              "role": "assistant",
+              "text": "可以按同一命令确认环境音增益与导出规格。"
+            }
+          ],
+          "proposals": [
+            {
+              "id": "prop-audio-1",
+              "summary": "环境音 -6 dB 并淡出 1000 ms",
+              "type": "EditClip",
+              "payload": {
+                "clipId": "clip-ambience",
+                "patch": {
+                  "transforms": {
+                    "gainDb": -6,
+                    "fadeMs": 1000
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "schemaVersion": "1",
+        "status": "error",
+        "op": "SubmitCommand",
+        "error": {
+          "code": "LOCKED",
+          "status": 409,
+          "message": "clip-ambience is locked by another batch",
+          "object": "clip-ambience",
+          "recovery": "wait for the lock release or resolve the conflict explicitly"
+        }
+      }
+    ],
+    "chatContext": {
+      "projectId": "proj-audio-only-j4",
+      "authorizedScope": [
+        "project:proj-audio-only-j4",
+        "clip:clip-ambience"
+      ]
+    }
+  }
+}
