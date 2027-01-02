@@ -1,0 +1,17 @@
+# Failure Matrix — MSR3-B05 @ 7d89660792a9f6d4a2a9f97bfac6cbdfc09ed5cc
+
+```yaml
+failure_cases:
+  - case: "真实 WAV 处理，非削波样本 -6 dB 误差≤0.2 dB，拒绝越界路径与未知能力"
+    input: "Task acceptance negative path and adversarial fixture"
+    expected_rejection: "FAIL_CLOSED; no business success, partial commit or fabricated evidence"
+defect_routing:
+  product_defect: "Repair only under Builder dispatch, commit a new SHA and rerun affected gates."
+  environment_inability: "Publish BLOCKED with the exact unavailable capability; continue independent ready work."
+  authority_contradiction: "Stop as TASK_PACK_DEFECT / ARCHITECTURE_CONTRADICTION / EXECUTION_PACK_INVALID; do not redesign locally."
+negative_oracle:
+  - case: "Fixture, static sample, disconnected SDK/provider, wrong digest or unknown capability attempts to masquerade as real success"
+    why: "The contract requires real consumption and explicit failure states."
+  - case: "HEAD drift, stale Execution Pack or write-set escape"
+    why: "Execution authority is exact-base and bounded; admission must fail closed."
+```
