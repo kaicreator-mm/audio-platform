@@ -432,7 +432,9 @@ def _validate_shape(shape: dict[str, Any], value: Any, path: str, errors: list[d
                     errors.append(_err("INVALID_SCHEMA", _child_path(path, field), "missing-field"))
             else:
                 _validate_shape(field_shape, value[field], _child_path(path, field), errors)
-        for key in sorted(value.keys(), key=lambda item: item.encode("utf-16-be")):
+        for key in sorted(
+            value.keys(), key=lambda item: item.encode("utf-16-be", errors="surrogatepass")
+        ):
             if key not in fields:
                 errors.append(_err("INVALID_SCHEMA", _child_path(path, key), "unknown-field"))
         if len(errors) == before:

@@ -6,7 +6,7 @@
   "generator": "mixstudio/packages/ports/scripts/generate-contracts.mjs",
   "outputs": {
     "src/index.ts": "48b5b79f4323a671b6025a321f68b47ae08d35019fa1a08ff2176ed6e6473e91",
-    "python/src/mixstudio_ports/schema_v1.py": "71886d4ff00b7b1d789598b1d146e6b031585b4ba3604ed8c0ed53df70ce51e2",
+    "python/src/mixstudio_ports/schema_v1.py": "f084360b32742d5da17faf4c8a71b469ef97b44115c68b86a9b0bde1392f3602",
     "python/src/mixstudio_ports/__init__.py": "4b8e8d74772b9ff3107f63d74afefe1e6d3bfcb786d48795a1ff9a8e8fef6a39"
   }
 }

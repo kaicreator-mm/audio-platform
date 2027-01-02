@@ -1022,6 +1022,40 @@ function addAdversarialCases(): void {
       ),
     },
   )
+
+  // Unknown lone-surrogate keys must report unknown-field, never UnicodeEncodeError.
+  const loneKey = '\ud800'
+  const rawSpanLone = '{"start":0,"end":1,"\\ud800":1}'
+  addCase('adv:span-object-lone-key', 'validateSpan', { start: 0, end: 1, [loneKey]: 1 })
+  addCase('adv:span-object-lone-key-order', 'validateSpan', {
+    start: 0,
+    end: 1,
+    [loneKey]: 1,
+    a: 2,
+  })
+  addCase('adv:span-raw-lone-key', 'validateSpan', rawSpanLone)
+  addCase('adv:validateRaw-span-lone-key', 'validateRawJson', {
+    typeName: 'Span',
+    text: rawSpanLone,
+  })
+  addCase(
+    'adv:submit-object-lone-key',
+    'validateCommandSubmission',
+    { ...confirm.command, [loneKey]: 1 },
+    confirmContext,
+  )
+  addCase(
+    'adv:submit-raw-lone-key',
+    'validateCommandSubmission',
+    `${JSON.stringify(confirm.command).slice(0, -1)},"\\ud800":1}`,
+    confirmContext,
+  )
+  addCase(
+    'adv:submit-context-lone-key',
+    'validateCommandSubmission',
+    confirm.command,
+    { ...confirmContext, [loneKey]: 1 },
+  )
 }
 
 test('TypeScript and Python validators return identical verdicts on the same inputs', () => {
