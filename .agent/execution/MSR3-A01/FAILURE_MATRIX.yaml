@@ -1,0 +1,17 @@
+# Failure Matrix — MSR3-A01 @ f96a607f3a31aaacf52c0cefb3df8a34b457167f
+
+```yaml
+failure_cases:
+  - case: "真实根节点结束且 mountMessages 挂载，缺包、错摘要和假包均失败；干净 npm ci --ignore-scripts 与 npm ls 对所有后续 workspace 无缺失 manifest、依赖或重复 SDK"
+    input: "Task acceptance negative path and adversarial fixture"
+    expected_rejection: "FAIL_CLOSED; no business success, partial commit or fabricated evidence"
+defect_routing:
+  product_defect: "Repair only under Builder dispatch, commit a new SHA and rerun affected gates."
+  environment_inability: "Publish BLOCKED with the exact unavailable capability; continue independent ready work."
+  authority_contradiction: "Stop as TASK_PACK_DEFECT / ARCHITECTURE_CONTRADICTION / EXECUTION_PACK_INVALID; do not redesign locally."
+negative_oracle:
+  - case: "Fixture, static sample, disconnected SDK/provider, wrong digest or unknown capability attempts to masquerade as real success"
+    why: "The contract requires real consumption and explicit failure states."
+  - case: "HEAD drift, stale Execution Pack or write-set escape"
+    why: "Execution authority is exact-base and bounded; admission must fail closed."
+```
