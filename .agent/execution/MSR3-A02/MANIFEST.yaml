@@ -1,0 +1,33 @@
+pack_id: "mixstudio-r3:A02:a5f4e4d3:pack-v1"
+task_id: "MSR3-A02"
+repository: "kaicreator-mm/audio-platform"
+version: "mixstudio-r3"
+base_sha: "a5f4e4d35b636e0f8ed330ae5e375f04af6eb39e"
+task_pack_ref: "https://github.com/kaicreator-mm/audio-platform/blob/f96a607f3a31aaacf52c0cefb3df8a34b457167f/docs/implementation/mixstudio-r3/TASKS.md"
+branch: "task/mixstudio-r3-A02"
+parent_issue: "#4"
+agent_freedom: "F1_BOUNDED_IMPLEMENTATION"
+pinned_standard_revision: "933c4fd3e0e1b9f1a73ed6a9b552077baaf5376c"
+generated_by: "zcode:mixstudio-r3-scheduler"
+generated_at: "2027-01-02T12:06:52.591078Z"
+dependency_completion:
+  - "MSR3-A01@a5f4e4d35b636e0f8ed330ae5e375f04af6eb39e"
+material_paths:
+  - "AGENTS.md"
+  - "docs/implementation/mixstudio-r3"
+  - "mixstudio/package-lock.json"
+  - "mixstudio/package.json"
+  - "mixstudio/packages/ports/"
+  - "mixstudio/tests/A02/"
+  - "mixstudio/tsconfig"
+core_artifacts:
+  - "MANIFEST.yaml"
+  - "EXECUTION_CONTRACT.md"
+  - "TEST_MATRIX.yaml"
+  - "FAILURE_MATRIX.yaml"
+  - "IMPLEMENTATION_MAP.md"
+  - "REVIEW_CHECKLIST.md"
+optional_artifacts: []
+retention: "durable"
+package_excluded: true
+pack_state_at_generation: "PACK_CURRENT"
