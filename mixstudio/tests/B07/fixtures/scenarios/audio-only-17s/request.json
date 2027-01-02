@@ -1,0 +1,32 @@
+{
+  "requirement": "从空白建立17秒纯音频作品：导入两条源，环境音降低6dB并淡出1秒",
+  "project": {
+    "id": "proj-b07-audio-only",
+    "mode": "audio",
+    "spec": {
+      "mode": "audio",
+      "sampleRate": 48000,
+      "durationTicks": 816000,
+      "channels": 2
+    },
+    "brief": "17 second audio-only piece: voice narration over ambient music with a fade out.",
+    "sourceRefs": [
+      {
+        "resourceId": "res-ambient-music",
+        "versionId": "ver-music-1",
+        "digest": "8112d927890d3a2ff22c1a40e6e952c465e2a871b70705004d3d05de1de55452"
+      },
+      {
+        "resourceId": "res-voice-script",
+        "versionId": "ver-script-1",
+        "digest": "ad0ded4f95240f9e372d9270c36902208d1eb4fae874340a3e68345065992883"
+      }
+    ]
+  },
+  "planRev": 1,
+  "budget": {
+    "maxTasks": 5,
+    "maxClips": 5,
+    "maxOutputTokens": 2048
+  }
+}

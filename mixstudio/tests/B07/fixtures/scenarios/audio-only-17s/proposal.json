@@ -1,0 +1,130 @@
+{
+  "schemaVersion": "1",
+  "tasks": [
+    {
+      "id": "task-voice",
+      "definitionId": "def-tts-voice",
+      "version": "fixture-1.0.0",
+      "capabilityId": "audio.tts",
+      "effect": "provider",
+      "targets": ["clip-voice"],
+      "inputs": [
+        {
+          "resourceId": "res-voice-script",
+          "versionId": "ver-script-1",
+          "digest": "ad0ded4f95240f9e372d9270c36902208d1eb4fae874340a3e68345065992883"
+        }
+      ],
+      "checks": ["duration", "audible"]
+    },
+    {
+      "id": "task-music",
+      "definitionId": "def-music-mix",
+      "version": "fixture-1.0.0",
+      "capabilityId": "audio.mix",
+      "effect": "local",
+      "targets": ["clip-music"],
+      "inputs": [
+        {
+          "resourceId": "res-ambient-music",
+          "versionId": "ver-music-1",
+          "digest": "8112d927890d3a2ff22c1a40e6e952c465e2a871b70705004d3d05de1de55452"
+        }
+      ],
+      "checks": ["gain"]
+    },
+    {
+      "id": "task-mix",
+      "definitionId": "def-audio-final-mix",
+      "version": "fixture-1.0.0",
+      "capabilityId": "audio.mix",
+      "effect": "local",
+      "targets": ["clip-mix"],
+      "inputs": [
+        {
+          "resourceId": "res-ambient-music",
+          "versionId": "ver-music-1",
+          "digest": "8112d927890d3a2ff22c1a40e6e952c465e2a871b70705004d3d05de1de55452"
+        },
+        {
+          "resourceId": "res-voice-script",
+          "versionId": "ver-script-1",
+          "digest": "ad0ded4f95240f9e372d9270c36902208d1eb4fae874340a3e68345065992883"
+        }
+      ],
+      "checks": ["sample-count"]
+    }
+  ],
+  "edges": [
+    { "from": "task-mix", "to": "task-voice", "kind": "dependsOn", "hard": true },
+    { "from": "task-mix", "to": "task-music", "kind": "dependsOn", "hard": true },
+    { "from": "task-voice", "to": "clip-voice", "kind": "produces", "hard": true },
+    { "from": "task-music", "to": "clip-music", "kind": "produces", "hard": true },
+    { "from": "task-mix", "to": "clip-mix", "kind": "produces", "hard": true },
+    { "from": "task-voice", "to": "res-voice-script", "kind": "uses", "hard": false },
+    { "from": "task-music", "to": "res-ambient-music", "kind": "uses", "hard": false }
+  ],
+  "placements": [
+    {
+      "id": "clip-voice",
+      "trackId": "track-voice",
+      "span": { "start": 0, "end": 816000 },
+      "sourceIn": 0,
+      "role": "audio",
+      "intent": "voice narration for the audio-only piece",
+      "constraints": [],
+      "references": [
+        {
+          "resourceId": "res-voice-script",
+          "versionId": "ver-script-1",
+          "digest": "ad0ded4f95240f9e372d9270c36902208d1eb4fae874340a3e68345065992883"
+        }
+      ],
+      "transforms": { "gainDb": 0 },
+      "locked": false
+    },
+    {
+      "id": "clip-music",
+      "trackId": "track-music",
+      "span": { "start": 0, "end": 816000 },
+      "sourceIn": 0,
+      "role": "audio",
+      "intent": "ambient music bed lowered by 6 dB with a 1s fade out",
+      "constraints": [],
+      "references": [
+        {
+          "resourceId": "res-ambient-music",
+          "versionId": "ver-music-1",
+          "digest": "8112d927890d3a2ff22c1a40e6e952c465e2a871b70705004d3d05de1de55452"
+        }
+      ],
+      "transforms": { "gainDb": -6, "fadeMs": 1000 },
+      "locked": false
+    },
+    {
+      "id": "clip-mix",
+      "trackId": "track-mix",
+      "span": { "start": 0, "end": 816000 },
+      "sourceIn": 0,
+      "role": "audio",
+      "intent": "stereo mix of voice and music",
+      "constraints": [],
+      "references": [
+        {
+          "resourceId": "res-ambient-music",
+          "versionId": "ver-music-1",
+          "digest": "8112d927890d3a2ff22c1a40e6e952c465e2a871b70705004d3d05de1de55452"
+        },
+        {
+          "resourceId": "res-voice-script",
+          "versionId": "ver-script-1",
+          "digest": "ad0ded4f95240f9e372d9270c36902208d1eb4fae874340a3e68345065992883"
+        }
+      ],
+      "transforms": { "channels": 2 },
+      "locked": false
+    }
+  ],
+  "assumptions": ["synthetic-fixture-audio-only"],
+  "alternatives": ["voice-only"]
+}
