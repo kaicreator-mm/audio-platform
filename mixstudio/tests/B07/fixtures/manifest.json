@@ -1,0 +1,12 @@
+{
+  "schema": "mixstudio-r3/b07-fixture-manifest/v1",
+  "task": "MSR3-B07",
+  "fixture": true,
+  "synthetic": true,
+  "realEvidence": false,
+  "note": "Synthetic offline provider fixtures for MSR3-B07 unit tests only. Never real provider output, live evidence, media evidence or acceptance evidence.",
+  "scenarios": [
+    "ad-umbrella-12s",
+    "audio-only-17s"
+  ]
+}

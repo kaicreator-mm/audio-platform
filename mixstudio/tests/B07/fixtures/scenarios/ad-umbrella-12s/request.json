@@ -1,0 +1,39 @@
+{
+  "requirement": "制作12秒雨伞广告：25fps、四镜，独立价签、旁白、音乐与雨声",
+  "project": {
+    "id": "proj-b07-ad-umbrella",
+    "mode": "audio-visual",
+    "spec": {
+      "mode": "audio-visual",
+      "fps": { "numerator": 25, "denominator": 1 },
+      "sampleRate": 48000,
+      "durationTicks": 576000,
+      "width": 1920,
+      "height": 1080
+    },
+    "brief": "12 second umbrella advertisement with price tag, narration, music and rain ambience.",
+    "sourceRefs": [
+      {
+        "resourceId": "res-umbrella-sku",
+        "versionId": "ver-sku-1",
+        "digest": "16d6440b64c3889bf758e47f490de21c345c3d4ddf46956ec45a8c648200a3af"
+      },
+      {
+        "resourceId": "res-rain-bed",
+        "versionId": "ver-rain-1",
+        "digest": "41af90e5462f66033bed3fc20b691dfee19d7c55b1897dd43846b80ccf991808"
+      },
+      {
+        "resourceId": "res-narration-script",
+        "versionId": "ver-script-1",
+        "digest": "0ce4e80ad34fe239cdbe942b1fdd16278d33e99aba97ed97f11168cc55720748"
+      }
+    ]
+  },
+  "planRev": 1,
+  "budget": {
+    "maxTasks": 8,
+    "maxClips": 10,
+    "maxOutputTokens": 2048
+  }
+}

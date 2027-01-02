@@ -1,0 +1,12 @@
+{
+  "fixture": true,
+  "synthetic": true,
+  "realEvidence": false,
+  "model": "fixture-llm-v1",
+  "providerRequestId": "fixture-llm-ad-1",
+  "usage": {
+    "inputTokens": 180,
+    "outputTokens": 420,
+    "totalTokens": 600
+  }
+}

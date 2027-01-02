@@ -1,0 +1,19 @@
+{
+  "schema": "mixstudio-r3/b07-fixture-scenario/v1",
+  "fixture": true,
+  "synthetic": true,
+  "realEvidence": false,
+  "task": "MSR3-B07",
+  "scenario": "ad-umbrella-12s",
+  "label": "广告 12s 25fps fixture",
+  "expectRequirement": "雨伞广告",
+  "expectProjectId": "proj-b07-ad-umbrella",
+  "expectImagePrompt": "umbrella",
+  "expectTtsText": "雨伞",
+  "providerRequestIds": {
+    "llm": "fixture-llm-ad-1",
+    "image": "fixture-img-ad-1",
+    "tts": "fixture-tts-ad-1"
+  },
+  "note": "Synthetic offline provider fixture. Never real provider output, live evidence or acceptance evidence."
+}

@@ -1,0 +1,266 @@
+{
+  "schemaVersion": "1",
+  "tasks": [
+    {
+      "id": "task-shots",
+      "definitionId": "def-shot-gen",
+      "version": "fixture-1.0.0",
+      "capabilityId": "image.shot",
+      "effect": "provider",
+      "targets": ["clip-shot-1", "clip-shot-2", "clip-shot-3", "clip-shot-4"],
+      "inputs": [
+        {
+          "resourceId": "res-umbrella-sku",
+          "versionId": "ver-sku-1",
+          "digest": "16d6440b64c3889bf758e47f490de21c345c3d4ddf46956ec45a8c648200a3af"
+        }
+      ],
+      "checks": ["frame-count", "product-visible"]
+    },
+    {
+      "id": "task-overlay",
+      "definitionId": "def-price-overlay",
+      "version": "fixture-1.0.0",
+      "capabilityId": "text.overlay",
+      "effect": "local",
+      "targets": ["clip-price-tag"],
+      "inputs": [
+        {
+          "resourceId": "res-umbrella-sku",
+          "versionId": "ver-sku-1",
+          "digest": "16d6440b64c3889bf758e47f490de21c345c3d4ddf46956ec45a8c648200a3af"
+        }
+      ],
+      "checks": ["price-consistency"]
+    },
+    {
+      "id": "task-narration",
+      "definitionId": "def-tts-narration",
+      "version": "fixture-1.0.0",
+      "capabilityId": "audio.tts",
+      "effect": "provider",
+      "targets": ["clip-narration"],
+      "inputs": [
+        {
+          "resourceId": "res-narration-script",
+          "versionId": "ver-script-1",
+          "digest": "0ce4e80ad34fe239cdbe942b1fdd16278d33e99aba97ed97f11168cc55720748"
+        }
+      ],
+      "checks": ["duration", "audible"]
+    },
+    {
+      "id": "task-rain",
+      "definitionId": "def-rain-mix",
+      "version": "fixture-1.0.0",
+      "capabilityId": "audio.mix",
+      "effect": "local",
+      "targets": ["clip-rain"],
+      "inputs": [
+        {
+          "resourceId": "res-rain-bed",
+          "versionId": "ver-rain-1",
+          "digest": "41af90e5462f66033bed3fc20b691dfee19d7c55b1897dd43846b80ccf991808"
+        }
+      ],
+      "checks": ["gain"]
+    },
+    {
+      "id": "task-mix",
+      "definitionId": "def-final-mix",
+      "version": "fixture-1.0.0",
+      "capabilityId": "audio.mix",
+      "effect": "local",
+      "targets": ["clip-mix"],
+      "inputs": [
+        {
+          "resourceId": "res-rain-bed",
+          "versionId": "ver-rain-1",
+          "digest": "41af90e5462f66033bed3fc20b691dfee19d7c55b1897dd43846b80ccf991808"
+        },
+        {
+          "resourceId": "res-narration-script",
+          "versionId": "ver-script-1",
+          "digest": "0ce4e80ad34fe239cdbe942b1fdd16278d33e99aba97ed97f11168cc55720748"
+        }
+      ],
+      "checks": ["sample-count"]
+    }
+  ],
+  "edges": [
+    { "from": "task-mix", "to": "task-narration", "kind": "dependsOn", "hard": true },
+    { "from": "task-mix", "to": "task-rain", "kind": "dependsOn", "hard": true },
+    { "from": "task-shots", "to": "clip-shot-1", "kind": "produces", "hard": true },
+    { "from": "task-shots", "to": "clip-shot-2", "kind": "produces", "hard": true },
+    { "from": "task-shots", "to": "clip-shot-3", "kind": "produces", "hard": true },
+    { "from": "task-shots", "to": "clip-shot-4", "kind": "produces", "hard": true },
+    { "from": "task-overlay", "to": "clip-price-tag", "kind": "produces", "hard": true },
+    { "from": "task-narration", "to": "clip-narration", "kind": "produces", "hard": true },
+    { "from": "task-rain", "to": "clip-rain", "kind": "produces", "hard": true },
+    { "from": "task-mix", "to": "clip-mix", "kind": "produces", "hard": true },
+    { "from": "task-shots", "to": "res-umbrella-sku", "kind": "uses", "hard": false },
+    { "from": "task-narration", "to": "res-narration-script", "kind": "uses", "hard": false },
+    { "from": "task-rain", "to": "res-rain-bed", "kind": "uses", "hard": false },
+    {
+      "from": "clip-price-tag",
+      "to": "res-umbrella-sku",
+      "kind": "references",
+      "field": "product.price",
+      "span": { "start": 288000, "end": 432000 },
+      "hard": true
+    }
+  ],
+  "placements": [
+    {
+      "id": "clip-shot-1",
+      "trackId": "track-main",
+      "span": { "start": 0, "end": 144000 },
+      "sourceIn": 0,
+      "role": "shot",
+      "intent": "opening shot: rainy street with umbrella product",
+      "constraints": ["keep-product-visible"],
+      "references": [
+        {
+          "resourceId": "res-umbrella-sku",
+          "versionId": "ver-sku-1",
+          "digest": "16d6440b64c3889bf758e47f490de21c345c3d4ddf46956ec45a8c648200a3af"
+        }
+      ],
+      "transforms": { "fit": "contain", "zoom": 1.05 },
+      "locked": false
+    },
+    {
+      "id": "clip-shot-2",
+      "trackId": "track-main",
+      "span": { "start": 144000, "end": 288000 },
+      "sourceIn": 0,
+      "role": "shot",
+      "intent": "second shot: umbrella canopy close-up in rain",
+      "constraints": ["keep-product-visible"],
+      "references": [
+        {
+          "resourceId": "res-umbrella-sku",
+          "versionId": "ver-sku-1",
+          "digest": "16d6440b64c3889bf758e47f490de21c345c3d4ddf46956ec45a8c648200a3af"
+        }
+      ],
+      "transforms": { "fit": "contain", "zoom": 1.1 },
+      "locked": false
+    },
+    {
+      "id": "clip-shot-3",
+      "trackId": "track-main",
+      "span": { "start": 288000, "end": 432000 },
+      "sourceIn": 0,
+      "role": "shot",
+      "intent": "third shot holds the umbrella and price tag",
+      "constraints": ["keep-product-visible"],
+      "references": [
+        {
+          "resourceId": "res-umbrella-sku",
+          "versionId": "ver-sku-1",
+          "digest": "16d6440b64c3889bf758e47f490de21c345c3d4ddf46956ec45a8c648200a3af"
+        }
+      ],
+      "transforms": { "fit": "contain", "zoom": 1.0 },
+      "locked": false
+    },
+    {
+      "id": "clip-shot-4",
+      "trackId": "track-main",
+      "span": { "start": 432000, "end": 576000 },
+      "sourceIn": 0,
+      "role": "shot",
+      "intent": "closing shot: umbrella folds into a compact bag",
+      "constraints": ["keep-product-visible"],
+      "references": [
+        {
+          "resourceId": "res-umbrella-sku",
+          "versionId": "ver-sku-1",
+          "digest": "16d6440b64c3889bf758e47f490de21c345c3d4ddf46956ec45a8c648200a3af"
+        }
+      ],
+      "transforms": { "fit": "contain", "zoom": 1.05 },
+      "locked": false
+    },
+    {
+      "id": "clip-price-tag",
+      "trackId": "track-overlay",
+      "span": { "start": 288000, "end": 432000 },
+      "sourceIn": 0,
+      "role": "overlay",
+      "intent": "independent price tag overlay",
+      "constraints": ["price-consistency"],
+      "references": [
+        {
+          "resourceId": "res-umbrella-sku",
+          "versionId": "ver-sku-1",
+          "digest": "16d6440b64c3889bf758e47f490de21c345c3d4ddf46956ec45a8c648200a3af"
+        }
+      ],
+      "transforms": { "x": 0.5, "y": 0.8, "fontSize": 48 },
+      "locked": false
+    },
+    {
+      "id": "clip-narration",
+      "trackId": "track-voice",
+      "span": { "start": 0, "end": 576000 },
+      "sourceIn": 0,
+      "role": "audio",
+      "intent": "voice narration across the full spot",
+      "constraints": [],
+      "references": [
+        {
+          "resourceId": "res-narration-script",
+          "versionId": "ver-script-1",
+          "digest": "0ce4e80ad34fe239cdbe942b1fdd16278d33e99aba97ed97f11168cc55720748"
+        }
+      ],
+      "transforms": { "gainDb": 0 },
+      "locked": false
+    },
+    {
+      "id": "clip-rain",
+      "trackId": "track-rain",
+      "span": { "start": 0, "end": 576000 },
+      "sourceIn": 0,
+      "role": "audio",
+      "intent": "rain ambience under the whole spot",
+      "constraints": [],
+      "references": [
+        {
+          "resourceId": "res-rain-bed",
+          "versionId": "ver-rain-1",
+          "digest": "41af90e5462f66033bed3fc20b691dfee19d7c55b1897dd43846b80ccf991808"
+        }
+      ],
+      "transforms": { "gainDb": -6 },
+      "locked": false
+    },
+    {
+      "id": "clip-mix",
+      "trackId": "track-mix",
+      "span": { "start": 0, "end": 576000 },
+      "sourceIn": 0,
+      "role": "audio",
+      "intent": "final stereo mix of narration and rain",
+      "constraints": [],
+      "references": [
+        {
+          "resourceId": "res-rain-bed",
+          "versionId": "ver-rain-1",
+          "digest": "41af90e5462f66033bed3fc20b691dfee19d7c55b1897dd43846b80ccf991808"
+        },
+        {
+          "resourceId": "res-narration-script",
+          "versionId": "ver-script-1",
+          "digest": "0ce4e80ad34fe239cdbe942b1fdd16278d33e99aba97ed97f11168cc55720748"
+        }
+      ],
+      "transforms": { "fadeMs": 1000 },
+      "locked": false
+    }
+  ],
+  "assumptions": ["synthetic-fixture-ad"],
+  "alternatives": ["single-shot-product-hero"]
+}

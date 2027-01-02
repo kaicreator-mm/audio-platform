@@ -1,0 +1,18 @@
+{
+  "schema": "mixstudio-r3/b07-fixture-scenario/v1",
+  "fixture": true,
+  "synthetic": true,
+  "realEvidence": false,
+  "task": "MSR3-B07",
+  "scenario": "audio-only-17s",
+  "label": "纯音频 17s fixture",
+  "expectRequirement": "纯音频",
+  "expectProjectId": "proj-b07-audio-only",
+  "expectTtsText": "纯音频",
+  "providerRequestIds": {
+    "llm": "fixture-llm-audio-1",
+    "image": "fixture-img-audio-1",
+    "tts": "fixture-tts-audio-1"
+  },
+  "note": "Synthetic offline provider fixture. Never real provider output, live evidence or acceptance evidence."
+}
