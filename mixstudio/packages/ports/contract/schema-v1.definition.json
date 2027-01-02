@@ -1,0 +1,696 @@
+{
+  "schema": "mixstudio-r3/ports-contract-definition/v1",
+  "contractVersion": "1",
+  "authority": "docs/implementation/mixstudio-r3/L3.md#2-工程契约-v1",
+  "patterns": {
+    "id": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+    "sha256": "^[a-f0-9]{64}$",
+    "currency": "^[A-Z]{3}$",
+    "scope": "^(project|track|clip|task|resource|fact|export):[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+    "seqDecimal": "^[1-9][0-9]*$"
+  },
+  "maxSafeInteger": 9007199254740991,
+  "limits": {
+    "maxDepth": 256,
+    "maxBytes": 1000000,
+    "maxAbsNumber": 9007199254740991
+  },
+  "enums": {
+    "clipRole": ["shot", "overlay", "audio"],
+    "linkKind": ["produces", "uses", "references", "checks", "places"],
+    "taskEffect": ["pure", "local", "provider", "manual"],
+    "projectMode": ["audio-visual", "audio"],
+    "chatRole": ["user", "assistant"],
+    "commandType": [
+      "EditClip",
+      "SetFact",
+      "Plan",
+      "RevisePlan",
+      "Confirm",
+      "Cancel",
+      "Retry",
+      "Accept",
+      "Reject",
+      "Undo",
+      "Redo",
+      "Export"
+    ],
+    "errorCode": [
+      "BAD_REQUEST",
+      "DENIED",
+      "NOT_FOUND",
+      "IDEMPOTENCY_CONFLICT",
+      "STALE_REV",
+      "LOCKED",
+      "INVALID_SCHEMA",
+      "INVALID_PLAN",
+      "EVENT_CONTRACT_MISMATCH",
+      "UNKNOWN_CAPABILITY",
+      "PROVIDER_UNAVAILABLE"
+    ]
+  },
+  "errors": {
+    "BAD_REQUEST": 400,
+    "DENIED": 403,
+    "NOT_FOUND": 404,
+    "IDEMPOTENCY_CONFLICT": 409,
+    "STALE_REV": 409,
+    "LOCKED": 409,
+    "INVALID_SCHEMA": 422,
+    "INVALID_PLAN": 422,
+    "EVENT_CONTRACT_MISMATCH": 422,
+    "UNKNOWN_CAPABILITY": 422,
+    "PROVIDER_UNAVAILABLE": 503
+  },
+  "types": {
+    "Span": {
+      "kind": "object",
+      "fields": {
+        "start": { "kind": "safeInt", "min": 0 },
+        "end": { "kind": "safeInt", "min": 0 }
+      },
+      "checks": ["span-order"]
+    },
+    "ByteRange": {
+      "kind": "object",
+      "fields": {
+        "start": { "kind": "safeInt", "min": 0 },
+        "end": { "kind": "safeInt", "min": 0 }
+      },
+      "checks": ["span-order"]
+    },
+    "Ref": {
+      "kind": "object",
+      "fields": {
+        "resourceId": { "kind": "string", "nonEmpty": true, "patternRef": "id" },
+        "versionId": { "kind": "string", "nonEmpty": true, "patternRef": "id" },
+        "digest": { "kind": "string", "nonEmpty": true, "patternRef": "sha256" }
+      }
+    },
+    "Clip": {
+      "kind": "object",
+      "fields": {
+        "id": { "kind": "string", "nonEmpty": true, "patternRef": "id" },
+        "trackId": { "kind": "string", "nonEmpty": true, "patternRef": "id" },
+        "span": { "ref": "Span" },
+        "sourceIn": { "kind": "safeInt", "min": 0 },
+        "role": { "kind": "string", "enumRef": "clipRole" },
+        "intent": { "kind": "string" },
+        "constraints": {
+          "kind": "array",
+          "items": { "kind": "string", "nonEmpty": true },
+          "uniqueItems": true
+        },
+        "accepted": { "ref": "Ref", "optional": true },
+        "references": {
+          "kind": "array",
+          "items": { "ref": "Ref" },
+          "uniqueItems": true
+        },
+        "transforms": { "kind": "anyObject" },
+        "locked": { "kind": "boolean" }
+      }
+    },
+    "Link": {
+      "kind": "object",
+      "fields": {
+        "from": { "kind": "string", "nonEmpty": true, "patternRef": "id" },
+        "to": { "kind": "string", "nonEmpty": true, "patternRef": "id" },
+        "kind": { "kind": "string", "enumRef": "linkKind" },
+        "field": { "kind": "string", "nonEmpty": true, "optional": true },
+        "span": { "ref": "Span", "optional": true },
+        "hard": { "kind": "boolean" }
+      },
+      "checks": ["link-endpoints-differ"]
+    },
+    "Task": {
+      "kind": "object",
+      "fields": {
+        "id": { "kind": "string", "nonEmpty": true, "patternRef": "id" },
+        "definitionId": { "kind": "string", "nonEmpty": true, "patternRef": "id" },
+        "version": { "kind": "string", "nonEmpty": true },
+        "planRev": { "kind": "safeInt", "min": 0 },
+        "dependsOn": {
+          "kind": "array",
+          "items": { "kind": "string", "nonEmpty": true, "patternRef": "id" },
+          "uniqueItems": true
+        },
+        "targets": {
+          "kind": "array",
+          "items": { "kind": "string", "nonEmpty": true, "patternRef": "id" },
+          "uniqueItems": true
+        },
+        "capabilityId": { "kind": "string", "nonEmpty": true, "patternRef": "id" },
+        "inputs": {
+          "kind": "array",
+          "items": { "ref": "Ref" },
+          "uniqueItems": true
+        },
+        "checks": {
+          "kind": "array",
+          "items": { "kind": "string", "nonEmpty": true },
+          "uniqueItems": true
+        },
+        "effect": { "kind": "string", "enumRef": "taskEffect" }
+      },
+      "checks": ["task-depends-on-self"]
+    },
+    "Plan": {
+      "kind": "object",
+      "fields": {
+        "schemaVersion": { "kind": "const", "value": "1" },
+        "planRev": { "kind": "safeInt", "min": 1 },
+        "tasks": { "kind": "array", "items": { "ref": "Task" }, "minItems": 1 },
+        "clips": { "kind": "array", "items": { "ref": "Clip" } },
+        "links": { "kind": "array", "items": { "ref": "Link" } },
+        "assumptions": {
+          "kind": "array",
+          "items": { "kind": "string", "nonEmpty": true },
+          "uniqueItems": true
+        },
+        "alternatives": {
+          "kind": "array",
+          "items": { "kind": "string", "nonEmpty": true },
+          "uniqueItems": true
+        }
+      },
+      "checks": ["plan-graph"]
+    },
+    "Rational": {
+      "kind": "object",
+      "fields": {
+        "numerator": { "kind": "safeInt", "min": 1 },
+        "denominator": { "kind": "safeInt", "min": 1 }
+      }
+    },
+    "AudioVisualProjectSpec": {
+      "kind": "object",
+      "fields": {
+        "mode": { "kind": "const", "value": "audio-visual" },
+        "fps": { "ref": "Rational" },
+        "sampleRate": { "kind": "safeInt", "min": 1 },
+        "durationTicks": { "kind": "safeInt", "min": 1 },
+        "width": { "kind": "safeInt", "min": 1 },
+        "height": { "kind": "safeInt", "min": 1 }
+      },
+      "checks": ["audio-visual-duration"]
+    },
+    "AudioProjectSpec": {
+      "kind": "object",
+      "fields": {
+        "mode": { "kind": "const", "value": "audio" },
+        "sampleRate": { "kind": "safeInt", "min": 1 },
+        "durationTicks": { "kind": "safeInt", "min": 1 },
+        "channels": { "kind": "safeInt", "enum": [1, 2] }
+      }
+    },
+    "ProjectSpec": {
+      "kind": "union",
+      "discriminator": "mode",
+      "variants": {
+        "audio-visual": { "ref": "AudioVisualProjectSpec" },
+        "audio": { "ref": "AudioProjectSpec" }
+      }
+    },
+    "ClipPatch": {
+      "kind": "object",
+      "fields": {
+        "span": { "ref": "Span", "optional": true },
+        "sourceIn": { "kind": "safeInt", "min": 0, "optional": true },
+        "trackId": { "kind": "string", "nonEmpty": true, "patternRef": "id", "optional": true },
+        "role": { "kind": "string", "enumRef": "clipRole", "optional": true },
+        "intent": { "kind": "string", "optional": true },
+        "constraints": {
+          "kind": "array",
+          "items": { "kind": "string", "nonEmpty": true },
+          "uniqueItems": true,
+          "optional": true
+        },
+        "transforms": { "kind": "anyObject", "optional": true },
+        "locked": { "kind": "boolean", "optional": true }
+      },
+      "checks": ["patch-non-empty"]
+    },
+    "EditClipPayload": {
+      "kind": "object",
+      "fields": {
+        "clipId": { "kind": "string", "nonEmpty": true, "patternRef": "id" },
+        "patch": { "ref": "ClipPatch" }
+      }
+    },
+    "PriceFactValue": {
+      "kind": "object",
+      "fields": {
+        "kind": { "kind": "const", "value": "price" },
+        "currency": { "kind": "string", "nonEmpty": true, "patternRef": "currency" },
+        "minorUnits": { "kind": "safeInt", "min": 0 }
+      }
+    },
+    "TextFactValue": {
+      "kind": "object",
+      "fields": {
+        "kind": { "kind": "const", "value": "text" },
+        "text": { "kind": "string" }
+      }
+    },
+    "IntegerFactValue": {
+      "kind": "object",
+      "fields": {
+        "kind": { "kind": "const", "value": "integer" },
+        "value": { "kind": "safeInt" }
+      }
+    },
+    "BooleanFactValue": {
+      "kind": "object",
+      "fields": {
+        "kind": { "kind": "const", "value": "boolean" },
+        "value": { "kind": "boolean" }
+      }
+    },
+    "FactValue": {
+      "kind": "union",
+      "discriminator": "kind",
+      "variants": {
+        "price": { "ref": "PriceFactValue" },
+        "text": { "ref": "TextFactValue" },
+        "integer": { "ref": "IntegerFactValue" },
+        "boolean": { "ref": "BooleanFactValue" }
+      }
+    },
+    "SetFactPayload": {
+      "kind": "object",
+      "fields": {
+        "field": { "kind": "string", "nonEmpty": true, "patternRef": "id" },
+        "value": { "ref": "FactValue" }
+      }
+    },
+    "PlanPayload": {
+      "kind": "object",
+      "fields": {
+        "plan": { "ref": "Plan" }
+      }
+    },
+    "RevisePlanPayload": {
+      "kind": "object",
+      "fields": {
+        "plan": { "ref": "Plan" },
+        "reason": { "kind": "string", "nonEmpty": true }
+      }
+    },
+    "ConfirmPayload": {
+      "kind": "object",
+      "fields": {
+        "planRev": { "kind": "safeInt", "min": 1 }
+      }
+    },
+    "CancelPayload": {
+      "kind": "object",
+      "fields": {
+        "taskIds": {
+          "kind": "array",
+          "items": { "kind": "string", "nonEmpty": true, "patternRef": "id" },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      }
+    },
+    "RetryPayload": {
+      "kind": "object",
+      "fields": {
+        "taskId": { "kind": "string", "nonEmpty": true, "patternRef": "id" },
+        "attemptIntent": { "kind": "string", "nonEmpty": true, "patternRef": "id" }
+      }
+    },
+    "AcceptPayload": {
+      "kind": "object",
+      "fields": {
+        "candidateId": { "kind": "string", "nonEmpty": true, "patternRef": "id" },
+        "taskId": { "kind": "string", "nonEmpty": true, "patternRef": "id" }
+      }
+    },
+    "RejectPayload": {
+      "kind": "object",
+      "fields": {
+        "candidateId": { "kind": "string", "nonEmpty": true, "patternRef": "id" },
+        "taskId": { "kind": "string", "nonEmpty": true, "patternRef": "id" },
+        "reason": { "kind": "string", "nonEmpty": true, "optional": true }
+      }
+    },
+    "UndoPayload": {
+      "kind": "object",
+      "fields": {
+        "targetCommandId": { "kind": "string", "nonEmpty": true, "patternRef": "id" }
+      }
+    },
+    "RedoPayload": {
+      "kind": "object",
+      "fields": {
+        "targetCommandId": { "kind": "string", "nonEmpty": true, "patternRef": "id" }
+      }
+    },
+    "WavExportSpec": {
+      "kind": "object",
+      "fields": {
+        "format": { "kind": "const", "value": "wav" },
+        "sampleRate": { "kind": "safeInt", "min": 1 },
+        "channels": { "kind": "safeInt", "enum": [1, 2] },
+        "bitDepth": { "kind": "safeInt", "enum": [16, 24, 32] }
+      }
+    },
+    "Mp4ExportSpec": {
+      "kind": "object",
+      "fields": {
+        "format": { "kind": "const", "value": "mp4" },
+        "width": { "kind": "safeInt", "min": 1 },
+        "height": { "kind": "safeInt", "min": 1 },
+        "fps": { "ref": "Rational" },
+        "sampleRate": { "kind": "safeInt", "min": 1 }
+      }
+    },
+    "ExportPayload": {
+      "kind": "union",
+      "discriminator": "format",
+      "variants": {
+        "wav": { "ref": "WavExportSpec" },
+        "mp4": { "ref": "Mp4ExportSpec" }
+      }
+    },
+    "CommandContext": {
+      "kind": "object",
+      "fields": {
+        "projectId": { "kind": "string", "nonEmpty": true, "patternRef": "id" },
+        "currentRev": { "kind": "safeInt", "min": 0 },
+        "authorizedScope": {
+          "kind": "array",
+          "items": { "kind": "string", "nonEmpty": true, "patternRef": "scope" },
+          "uniqueItems": true
+        },
+        "currentPlanDigest": {
+          "kind": "string",
+          "nonEmpty": true,
+          "patternRef": "sha256",
+          "optional": true
+        },
+        "lockedScopes": {
+          "kind": "array",
+          "items": { "kind": "string", "nonEmpty": true, "patternRef": "scope" },
+          "uniqueItems": true,
+          "optional": true
+        }
+      }
+    },
+    "ScopeContext": {
+      "kind": "object",
+      "fields": {
+        "projectId": { "kind": "string", "nonEmpty": true, "patternRef": "id" },
+        "authorizedScope": {
+          "kind": "array",
+          "items": { "kind": "string", "nonEmpty": true, "patternRef": "scope" },
+          "uniqueItems": true
+        }
+      }
+    },
+    "ProjectProjection": {
+      "kind": "object",
+      "fields": {
+        "id": { "kind": "string", "nonEmpty": true, "patternRef": "id" },
+        "rev": { "kind": "safeInt", "min": 0 },
+        "name": { "kind": "string", "nonEmpty": true },
+        "mode": { "kind": "string", "enumRef": "projectMode" },
+        "spec": { "ref": "ProjectSpec" },
+        "brief": { "kind": "string" },
+        "sourceRefs": {
+          "kind": "array",
+          "items": { "ref": "Ref" },
+          "uniqueItems": true
+        },
+        "planDigest": {
+          "kind": "string",
+          "nonEmpty": true,
+          "patternRef": "sha256",
+          "optional": true
+        }
+      },
+      "checks": ["project-projection-mode"]
+    },
+    "CommandResult": {
+      "kind": "object",
+      "fields": {
+        "rev": { "kind": "safeInt", "min": 0 },
+        "eventIds": {
+          "kind": "array",
+          "items": { "kind": "string", "nonEmpty": true, "patternRef": "id" },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "affected": {
+          "kind": "array",
+          "items": { "kind": "string", "nonEmpty": true, "patternRef": "id" },
+          "uniqueItems": true
+        },
+        "kept": {
+          "kind": "array",
+          "items": { "kind": "string", "nonEmpty": true, "patternRef": "id" },
+          "uniqueItems": true
+        },
+        "conflicts": {
+          "kind": "array",
+          "items": { "kind": "string", "nonEmpty": true },
+          "uniqueItems": true
+        },
+        "runIds": {
+          "kind": "array",
+          "items": { "kind": "string", "nonEmpty": true, "patternRef": "id" },
+          "uniqueItems": true
+        }
+      }
+    },
+    "ChatMessage": {
+      "kind": "object",
+      "fields": {
+        "id": { "kind": "string", "nonEmpty": true, "patternRef": "id" },
+        "conversationId": { "kind": "string", "nonEmpty": true, "patternRef": "id" },
+        "role": { "kind": "string", "enumRef": "chatRole" },
+        "text": { "kind": "string" }
+      }
+    },
+    "IpcError": {
+      "kind": "object",
+      "fields": {
+        "code": { "kind": "string", "nonEmpty": true, "enumRef": "errorCode" },
+        "status": { "kind": "safeInt", "min": 100, "max": 599 },
+        "message": { "kind": "string", "nonEmpty": true },
+        "object": { "kind": "string", "nonEmpty": true },
+        "recovery": { "kind": "string", "nonEmpty": true }
+      },
+      "checks": ["error-status"]
+    },
+    "CreateProjectResult": {
+      "kind": "object",
+      "fields": {
+        "id": { "kind": "string", "nonEmpty": true, "patternRef": "id" },
+        "rev": { "kind": "safeInt", "min": 0 }
+      }
+    },
+    "GetProjectResult": {
+      "kind": "object",
+      "fields": {
+        "project": { "ref": "ProjectProjection" }
+      }
+    },
+    "ImportMediaResult": {
+      "kind": "object",
+      "fields": {
+        "ref": { "ref": "Ref" }
+      }
+    },
+    "GetMediaResult": {
+      "kind": "object",
+      "fields": {
+        "contentType": { "kind": "string", "nonEmpty": true },
+        "contentLength": { "kind": "safeInt", "min": 0 },
+        "range": { "ref": "ByteRange", "optional": true }
+      }
+    },
+    "StreamEventsResult": {
+      "kind": "object",
+      "fields": {
+        "frames": { "kind": "array", "items": { "ref": "SseFrame" } }
+      }
+    },
+    "ChatResult": {
+      "kind": "object",
+      "fields": {
+        "messages": { "kind": "array", "items": { "ref": "ChatMessage" } },
+        "proposals": { "kind": "array", "items": { "ref": "Proposal" } }
+      }
+    },
+    "SseFrame": {
+      "kind": "object",
+      "fields": {
+        "id": { "kind": "string", "nonEmpty": true, "patternRef": "seqDecimal" },
+        "event": { "kind": "const", "value": "project-event" },
+        "data": { "ref": "ProjectEvent" }
+      },
+      "checks": ["sse-frame-id"]
+    }
+  },
+  "commands": {
+    "EditClip": {
+      "payload": "EditClipPayload",
+      "event": "ClipEdited",
+      "requiresPlanDigest": false,
+      "requiredScopes": ["project:{projectId}", "clip:{payload.clipId}"]
+    },
+    "SetFact": {
+      "payload": "SetFactPayload",
+      "event": "FactSet",
+      "requiresPlanDigest": false,
+      "requiredScopes": ["project:{projectId}", "fact:{payload.field}"]
+    },
+    "Plan": {
+      "payload": "PlanPayload",
+      "event": "PlanProposed",
+      "requiresPlanDigest": false,
+      "requiredScopes": ["project:{projectId}"]
+    },
+    "RevisePlan": {
+      "payload": "RevisePlanPayload",
+      "event": "PlanRevised",
+      "requiresPlanDigest": true,
+      "requiredScopes": ["project:{projectId}"]
+    },
+    "Confirm": {
+      "payload": "ConfirmPayload",
+      "event": "PlanConfirmed",
+      "requiresPlanDigest": true,
+      "requiredScopes": ["project:{projectId}"]
+    },
+    "Cancel": {
+      "payload": "CancelPayload",
+      "event": "PlanCancelled",
+      "requiresPlanDigest": false,
+      "requiredScopes": ["project:{projectId}", "task:{payload.taskIds[*]}"]
+    },
+    "Retry": {
+      "payload": "RetryPayload",
+      "event": "TaskRetried",
+      "requiresPlanDigest": false,
+      "requiredScopes": ["project:{projectId}", "task:{payload.taskId}"]
+    },
+    "Accept": {
+      "payload": "AcceptPayload",
+      "event": "CandidateAccepted",
+      "requiresPlanDigest": true,
+      "requiredScopes": ["project:{projectId}", "task:{payload.taskId}"]
+    },
+    "Reject": {
+      "payload": "RejectPayload",
+      "event": "CandidateRejected",
+      "requiresPlanDigest": false,
+      "requiredScopes": ["project:{projectId}", "task:{payload.taskId}"]
+    },
+    "Undo": {
+      "payload": "UndoPayload",
+      "event": "UndoApplied",
+      "requiresPlanDigest": false,
+      "requiredScopes": ["project:{projectId}"]
+    },
+    "Redo": {
+      "payload": "RedoPayload",
+      "event": "RedoApplied",
+      "requiresPlanDigest": false,
+      "requiredScopes": ["project:{projectId}"]
+    },
+    "Export": {
+      "payload": "ExportPayload",
+      "event": "ExportRequested",
+      "requiresPlanDigest": true,
+      "requiredScopes": ["project:{projectId}", "export:{projectId}"]
+    }
+  },
+  "ipc": {
+    "requests": {
+      "CreateProject": {
+        "fields": {
+          "name": { "kind": "string", "nonEmpty": true },
+          "mode": { "kind": "string", "enumRef": "projectMode" },
+          "spec": { "ref": "ProjectSpec" },
+          "brief": { "kind": "string" },
+          "sourceRefs": {
+            "kind": "array",
+            "items": { "ref": "Ref" },
+            "uniqueItems": true
+          }
+        },
+        "checks": ["create-project-spec-mode"]
+      },
+      "GetProject": {
+        "fields": {
+          "projectId": { "kind": "string", "nonEmpty": true, "patternRef": "id" }
+        }
+      },
+      "ImportMedia": {
+        "fields": {
+          "projectId": { "kind": "string", "nonEmpty": true, "patternRef": "id" },
+          "ticket": { "kind": "string", "nonEmpty": true }
+        }
+      },
+      "GetMedia": {
+        "fields": {
+          "projectId": { "kind": "string", "nonEmpty": true, "patternRef": "id" },
+          "versionId": { "kind": "string", "nonEmpty": true, "patternRef": "id" },
+          "range": { "ref": "ByteRange", "optional": true }
+        }
+      },
+      "SubmitCommand": {
+        "fields": {
+          "projectId": { "kind": "string", "nonEmpty": true, "patternRef": "id" },
+          "command": { "ref": "Command" }
+        },
+        "checks": ["submit-command-project"]
+      },
+      "StreamEvents": {
+        "fields": {
+          "projectId": { "kind": "string", "nonEmpty": true, "patternRef": "id" },
+          "afterSeq": { "kind": "safeInt", "min": 0 }
+        }
+      },
+      "Chat": {
+        "fields": {
+          "projectId": { "kind": "string", "nonEmpty": true, "patternRef": "id" },
+          "conversationId": { "kind": "string", "nonEmpty": true, "patternRef": "id" },
+          "scope": {
+            "kind": "array",
+            "items": { "kind": "string", "nonEmpty": true, "patternRef": "scope" },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "text": { "kind": "string", "nonEmpty": true },
+          "clientId": { "kind": "string", "nonEmpty": true, "patternRef": "id" }
+        }
+      }
+    },
+    "results": {
+      "CreateProject": "CreateProjectResult",
+      "GetProject": "GetProjectResult",
+      "ImportMedia": "ImportMediaResult",
+      "GetMedia": "GetMediaResult",
+      "SubmitCommand": "CommandResult",
+      "StreamEvents": "StreamEventsResult",
+      "Chat": "ChatResult"
+    }
+  },
+  "semantics": {
+    "planRequiringPlanDigest": ["RevisePlan", "Confirm", "Accept", "Export"],
+    "planDigestOnAllCommands": "optional-sha256",
+    "scopeKinds": ["project", "track", "clip", "task", "resource", "fact", "export"],
+    "chatRequiredScopes": ["project:{projectId}"],
+    "timestampTicks": "safe-integer",
+    "spanIntervals": "[start,end)",
+    "jsonNumbers": "safe-integer-or-finite-decimal",
+    "rawJsonNumbers": "strict-decimal-token-kind",
+    "canonicalNumbers": "language-independent-decimal",
+    "eventContractMismatchStatus": 422
+  }
+}

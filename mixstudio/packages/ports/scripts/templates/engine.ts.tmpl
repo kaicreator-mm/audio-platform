@@ -1,0 +1,1253 @@
+type Shape = Record<string, any>
+type ErrorList = VerdictError[]
+
+export const ERROR_STATUS: Record<string, number> = ERRORS
+
+export function isCommandType(value: string): boolean {
+  return COMMAND_TYPES.includes(value)
+}
+
+export function isIpcOperation(value: string): boolean {
+  return IPC_OPS.includes(value)
+}
+
+function err(code: string, path: string, detail: string): VerdictError {
+  return { code, path, detail }
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false
+  const proto = Object.getPrototypeOf(value)
+  return proto === Object.prototype || proto === null
+}
+
+function hasOwn(value: Record<string, unknown>, key: string): boolean {
+  return Object.prototype.hasOwnProperty.call(value, key)
+}
+
+function compareUtf16(left: string, right: string): number {
+  return left < right ? -1 : left > right ? 1 : 0
+}
+
+const patternCache = new Map<string, RegExp>()
+
+function patternFor(pattern: string): RegExp {
+  let compiled = patternCache.get(pattern)
+  if (!compiled) {
+    compiled = new RegExp(pattern, 'u')
+    patternCache.set(pattern, compiled)
+  }
+  return compiled
+}
+
+function childPath(path: string, key: string): string {
+  return /^[A-Za-z_][A-Za-z0-9_]*$/u.test(key) ? `${path}.${key}` : `${path}[${quoteJsonString(key)}]`
+}
+
+export class ParsedJsonFloat {
+  readonly value: number
+  readonly lexeme: string
+
+  constructor(value: number, lexeme: string) {
+    this.value = value
+    this.lexeme = lexeme
+  }
+
+  valueOf(): number {
+    return this.value
+  }
+
+  toJSON(): number {
+    return this.value
+  }
+}
+
+function utf8ByteLength(text: string): number {
+  return new TextEncoder().encode(text).length
+}
+
+function quoteJsonString(value: string): string {
+  let out = '"'
+  for (let index = 0; index < value.length; index += 1) {
+    const code = value.charCodeAt(index)
+    if (code === 0x22) out += '\\"'
+    else if (code === 0x5c) out += '\\\\'
+    else if (code === 0x08) out += '\\b'
+    else if (code === 0x0c) out += '\\f'
+    else if (code === 0x0a) out += '\\n'
+    else if (code === 0x0d) out += '\\r'
+    else if (code === 0x09) out += '\\t'
+    else if (code < 0x20) out += `\\u${code.toString(16).padStart(4, '0')}`
+    else if (code >= 0xd800 && code <= 0xdbff) {
+      const next = index + 1 < value.length ? value.charCodeAt(index + 1) : -1
+      if (next >= 0xdc00 && next <= 0xdfff) {
+        out += value.charAt(index) + value.charAt(index + 1)
+        index += 1
+      } else {
+        out += `\\u${code.toString(16).padStart(4, '0')}`
+      }
+    } else if (code >= 0xdc00 && code <= 0xdfff) {
+      out += `\\u${code.toString(16).padStart(4, '0')}`
+    } else {
+      out += value.charAt(index)
+    }
+  }
+  return `${out}"`
+}
+
+function canonicalNumber(value: unknown): string | null {
+  const numeric = value instanceof ParsedJsonFloat ? value.value : value
+  if (typeof numeric !== 'number' || !Number.isFinite(numeric) || Math.abs(numeric) > MAX_ABS_NUMBER) {
+    return null
+  }
+  return JSON.stringify(numeric) as string
+}
+
+function canonicalNumberOrThrow(value: unknown): string {
+  const token = canonicalNumber(value)
+  if (token === null) throw new Error('CANONICAL_NON_SAFE_NUMBER')
+  return token
+}
+
+type LimitFrame =
+  | { kind: 'array'; value: unknown[]; index: number; depth: number }
+  | { kind: 'object'; value: Record<string, unknown>; keys: string[]; index: number; depth: number }
+
+function checkValueLimits(value: unknown): VerdictError | null {
+  let bytes = 0
+  let failed: VerdictError | null = null
+  const add = (text: string): boolean => {
+    bytes += utf8ByteLength(text)
+    if (bytes > MAX_BYTES) {
+      failed = err('INVALID_SCHEMA', '$', 'max-bytes-exceeded')
+      return false
+    }
+    return true
+  }
+  const ancestors = new Set<object>()
+  const stack: LimitFrame[] = []
+  const enter = (current: unknown, depth: number): LimitFrame | null => {
+    if (current === null) {
+      add('null')
+      return null
+    }
+    if (current instanceof ParsedJsonFloat) {
+      const token = canonicalNumber(current)
+      if (token !== null) add(token)
+      return null
+    }
+    const kind = typeof current
+    if (kind === 'boolean') {
+      add(current ? 'true' : 'false')
+      return null
+    }
+    if (kind === 'number') {
+      const token = canonicalNumber(current)
+      if (token !== null) add(token)
+      return null
+    }
+    if (kind === 'string') {
+      add(quoteJsonString(current as string))
+      return null
+    }
+    if (Array.isArray(current)) {
+      const nextDepth = depth + 1
+      if (nextDepth > MAX_DEPTH) {
+        failed = err('INVALID_SCHEMA', '$', 'max-depth-exceeded')
+        return null
+      }
+      if (ancestors.has(current)) {
+        failed = err('INVALID_SCHEMA', '$', 'cyclic-value')
+        return null
+      }
+      if (!add('[')) return null
+      if (current.length === 0) {
+        add(']')
+        return null
+      }
+      ancestors.add(current)
+      return { kind: 'array', value: current, index: 0, depth: nextDepth }
+    }
+    if (isPlainObject(current)) {
+      const nextDepth = depth + 1
+      if (nextDepth > MAX_DEPTH) {
+        failed = err('INVALID_SCHEMA', '$', 'max-depth-exceeded')
+        return null
+      }
+      if (ancestors.has(current)) {
+        failed = err('INVALID_SCHEMA', '$', 'cyclic-value')
+        return null
+      }
+      const keys = Object.keys(current).sort(compareUtf16)
+      if (!add('{')) return null
+      if (keys.length === 0) {
+        add('}')
+        return null
+      }
+      ancestors.add(current)
+      return { kind: 'object', value: current, keys, index: 0, depth: nextDepth }
+    }
+    return null
+  }
+  let pending: unknown = value
+  let pendingDepth = 0
+  let hasPending = true
+  while (hasPending || stack.length > 0) {
+    if (failed) return failed
+    if (hasPending) {
+      hasPending = false
+      const frame = enter(pending, pendingDepth)
+      if (failed) return failed
+      if (frame) stack.push(frame)
+      continue
+    }
+    const frame = stack[stack.length - 1] as LimitFrame
+    if (frame.kind === 'array') {
+      if (frame.index >= frame.value.length) {
+        stack.pop()
+        ancestors.delete(frame.value)
+        if (!add(']')) return failed
+        continue
+      }
+      if (frame.index > 0 && !add(',')) return failed
+      const child = frame.value[frame.index]
+      frame.index += 1
+      pending = child
+      pendingDepth = frame.depth
+      hasPending = true
+      continue
+    }
+    if (frame.index >= frame.keys.length) {
+      stack.pop()
+      ancestors.delete(frame.value)
+      if (!add('}')) return failed
+      continue
+    }
+    if (frame.index > 0 && !add(',')) return failed
+    const key = frame.keys[frame.index] as string
+    frame.index += 1
+    if (!add(quoteJsonString(key)) || !add(':')) return failed
+    pending = frame.value[key]
+    pendingDepth = frame.depth
+    hasPending = true
+  }
+  return failed
+}
+
+function serializeCanonical(value: unknown): string {
+  if (value === null) return 'null'
+  if (value instanceof ParsedJsonFloat) return canonicalNumberOrThrow(value)
+  if (typeof value === 'boolean') return value ? 'true' : 'false'
+  if (typeof value === 'number') return canonicalNumberOrThrow(value)
+  if (typeof value === 'string') return quoteJsonString(value)
+  if (Array.isArray(value)) {
+    return `[${value.map((item) => serializeCanonical(item)).join(',')}]`
+  }
+  if (isPlainObject(value)) {
+    const keys = Object.keys(value).sort(compareUtf16)
+    return `{${keys.map((key) => `${quoteJsonString(key)}:${serializeCanonical(value[key])}`).join(',')}}`
+  }
+  throw new Error('CANONICAL_UNSUPPORTED_VALUE')
+}
+
+function canonicalLimitMessage(detail: string): string {
+  if (detail === 'max-depth-exceeded') return 'MAX_DEPTH_EXCEEDED'
+  if (detail === 'max-bytes-exceeded') return 'MAX_BYTES_EXCEEDED'
+  if (detail === 'cyclic-value') return 'CYCLIC_VALUE'
+  return 'CANONICAL_LIMIT_EXCEEDED'
+}
+
+function gcd(left: number, right: number): number {
+  let a = left
+  let b = right
+  while (b !== 0) {
+    const next = a % b
+    a = b
+    b = next
+  }
+  return a
+}
+
+function timebaseMath(
+  numerator: number,
+  denominator: number,
+  sampleRate: number,
+): { ok: true; timebase: number; ticksPerFrame: number } | { ok: false; detail: string } {
+  const divisor = gcd(numerator, sampleRate)
+  const reduced = numerator / divisor
+  if (reduced > Math.floor(MAX_SAFE_INTEGER / sampleRate)) {
+    return { ok: false, detail: 'timebase-overflow' }
+  }
+  const timebase = reduced * sampleRate
+  if (!Number.isSafeInteger(timebase)) return { ok: false, detail: 'timebase-overflow' }
+  if (denominator > Math.floor(MAX_SAFE_INTEGER / timebase)) {
+    return { ok: false, detail: 'timebase-overflow' }
+  }
+  const product = timebase * denominator
+  if (product % numerator !== 0) return { ok: false, detail: 'tpf-not-integer' }
+  const ticksPerFrame = product / numerator
+  if (!Number.isSafeInteger(ticksPerFrame) || ticksPerFrame < 1) {
+    return { ok: false, detail: 'timebase-overflow' }
+  }
+  return { ok: true, timebase, ticksPerFrame }
+}
+
+function validateJsonValue(value: unknown, path: string, errors: ErrorList, stack: unknown[]): void {
+  if (value === null) return
+  if (value instanceof ParsedJsonFloat) {
+    const numeric = value.value
+    if (!Number.isFinite(numeric) || Math.abs(numeric) > MAX_ABS_NUMBER) {
+      errors.push(err('INVALID_SCHEMA', path, 'not-safe-integer'))
+    }
+    return
+  }
+  if (typeof value === 'number') {
+    if (!Number.isFinite(value) || Math.abs(value) > MAX_ABS_NUMBER) {
+      errors.push(err('INVALID_SCHEMA', path, 'not-safe-integer'))
+    }
+    return
+  }
+  const kind = typeof value
+  if (kind === 'boolean' || kind === 'string') return
+  if (kind !== 'object') {
+    errors.push(err('INVALID_SCHEMA', path, 'invalid-json-value'))
+    return
+  }
+  if (stack.includes(value)) {
+    errors.push(err('INVALID_SCHEMA', path, 'invalid-json-value'))
+    return
+  }
+  stack.push(value)
+  if (Array.isArray(value)) {
+    for (let index = 0; index < value.length; index += 1) {
+      validateJsonValue(value[index], `${path}[${index}]`, errors, stack)
+    }
+  } else if (isPlainObject(value)) {
+    for (const key of Object.keys(value).sort(compareUtf16)) {
+      validateJsonValue(value[key], childPath(path, key), errors, stack)
+    }
+  } else {
+    errors.push(err('INVALID_SCHEMA', path, 'invalid-json-value'))
+  }
+  stack.pop()
+}
+
+function validateStringShape(shape: Shape, value: unknown, path: string, errors: ErrorList): void {
+  if (typeof value !== 'string') {
+    errors.push(err('INVALID_SCHEMA', path, 'expected-string'))
+    return
+  }
+  if (shape.nonEmpty === true && value.length === 0) {
+    errors.push(err('INVALID_SCHEMA', path, 'empty-string'))
+    return
+  }
+  if (Array.isArray(shape.enum) && !shape.enum.includes(value)) {
+    errors.push(err('INVALID_SCHEMA', path, 'not-enum'))
+    return
+  }
+  if (typeof shape.enumRef === 'string') {
+    const values = ENUMS[shape.enumRef]
+    if (!Array.isArray(values) || !values.includes(value)) {
+      errors.push(err('INVALID_SCHEMA', path, 'not-enum'))
+      return
+    }
+  }
+  let pattern: unknown = shape.pattern
+  if (typeof pattern !== 'string' && typeof shape.patternRef === 'string') {
+    pattern = PATTERNS[shape.patternRef]
+  }
+  if (typeof pattern === 'string' && !patternFor(pattern).test(value)) {
+    errors.push(err('INVALID_SCHEMA', path, 'pattern-mismatch'))
+  }
+}
+
+function validateSafeIntShape(shape: Shape, value: unknown, path: string, errors: ErrorList): void {
+  if (typeof value !== 'number' || !Number.isInteger(value) || !Number.isSafeInteger(value)) {
+    errors.push(err('INVALID_SCHEMA', path, 'not-safe-integer'))
+    return
+  }
+  if (typeof shape.min === 'number' && value < shape.min) {
+    errors.push(err('INVALID_SCHEMA', path, 'below-min'))
+    return
+  }
+  if (typeof shape.max === 'number' && value > shape.max) {
+    errors.push(err('INVALID_SCHEMA', path, 'above-max'))
+    return
+  }
+  if (Array.isArray(shape.enum) && !shape.enum.includes(value)) {
+    errors.push(err('INVALID_SCHEMA', path, 'not-enum'))
+  }
+}
+
+function constMatches(expected: unknown, actual: unknown): boolean {
+  if (typeof expected === 'number') return typeof actual === 'number' && actual === expected
+  if (typeof expected === 'boolean') return typeof actual === 'boolean' && actual === expected
+  return typeof actual === typeof expected && actual === expected
+}
+
+function runCheck(check: string, value: Record<string, any>, path: string): VerdictError | null {
+  switch (check) {
+    case 'span-order':
+      if (value.end <= value.start) return err('INVALID_SCHEMA', `${path}.end`, 'span-order')
+      return null
+    case 'link-endpoints-differ':
+      if (value.from === value.to) return err('INVALID_SCHEMA', `${path}.to`, 'self-link')
+      return null
+    case 'task-depends-on-self': {
+      if (!Array.isArray(value.dependsOn)) return null
+      const index = value.dependsOn.indexOf(value.id)
+      return index >= 0 ? err('INVALID_SCHEMA', `${path}.dependsOn[${index}]`, 'self-dependency') : null
+    }
+    case 'patch-non-empty':
+      return isPlainObject(value) && Object.keys(value).length === 0
+        ? err('INVALID_SCHEMA', path, 'empty-patch')
+        : null
+    case 'audio-visual-duration': {
+      const math = timebaseMath(value.fps.numerator, value.fps.denominator, value.sampleRate)
+      if (!math.ok) return err('INVALID_SCHEMA', `${path}.durationTicks`, math.detail)
+      if (value.durationTicks % math.ticksPerFrame !== 0) {
+        return err('INVALID_SCHEMA', `${path}.durationTicks`, 'frame-alignment')
+      }
+      return null
+    }
+    case 'plan-graph':
+      return planGraphError(value, path)
+    case 'project-projection-mode':
+      if (value.spec?.mode !== value.mode) return err('INVALID_SCHEMA', `${path}.spec.mode`, 'mode-mismatch')
+      return null
+    case 'error-status': {
+      const expected = ERRORS[value.code]
+      if (expected !== value.status) return err('INVALID_SCHEMA', `${path}.status`, 'status-mismatch')
+      return null
+    }
+    case 'sse-frame-id':
+      if (String(value.data?.seq) !== value.id) return err('INVALID_SCHEMA', `${path}.id`, 'seq-mismatch')
+      return null
+    case 'create-project-spec-mode':
+      if (value.spec?.mode !== value.mode) return err('INVALID_SCHEMA', `${path}.spec.mode`, 'mode-mismatch')
+      return null
+    case 'submit-command-project':
+      if (value.command?.projectId !== value.projectId) {
+        return err('INVALID_SCHEMA', `${path}.command.projectId`, 'project-mismatch')
+      }
+      return null
+    default:
+      return err('INVALID_SCHEMA', path, `unknown-check:${check}`)
+  }
+}
+
+function planGraphError(value: Record<string, any>, path: string): VerdictError | null {
+  const tasks = value.tasks as Array<Record<string, any>>
+  const clips = value.clips as Array<Record<string, any>>
+  const links = value.links as Array<Record<string, any>>
+  const taskIds = new Set<string>()
+  for (let index = 0; index < tasks.length; index += 1) {
+    const id = String(tasks[index]?.id)
+    if (taskIds.has(id)) return err('INVALID_PLAN', `${path}.tasks[${index}].id`, 'duplicate-id')
+    taskIds.add(id)
+  }
+  const clipIds = new Set<string>()
+  for (let index = 0; index < clips.length; index += 1) {
+    const id = String(clips[index]?.id)
+    if (clipIds.has(id)) return err('INVALID_PLAN', `${path}.clips[${index}].id`, 'duplicate-id')
+    clipIds.add(id)
+  }
+  for (let index = 0; index < clips.length; index += 1) {
+    if (taskIds.has(String(clips[index]?.id))) {
+      return err('INVALID_PLAN', `${path}.clips[${index}].id`, 'duplicate-id')
+    }
+  }
+  for (let index = 0; index < tasks.length; index += 1) {
+    const dependencies = tasks[index]?.dependsOn as string[]
+    for (let depIndex = 0; depIndex < dependencies.length; depIndex += 1) {
+      if (!taskIds.has(dependencies[depIndex] ?? '')) {
+        return err('INVALID_PLAN', `${path}.tasks[${index}].dependsOn[${depIndex}]`, 'dangling-reference')
+      }
+    }
+  }
+  for (let index = 0; index < tasks.length; index += 1) {
+    const targets = tasks[index]?.targets as string[]
+    for (let targetIndex = 0; targetIndex < targets.length; targetIndex += 1) {
+      if (!clipIds.has(targets[targetIndex] ?? '')) {
+        return err('INVALID_PLAN', `${path}.tasks[${index}].targets[${targetIndex}]`, 'dangling-reference')
+      }
+    }
+  }
+  const indegree = new Map<string, number>()
+  const outgoing = new Map<string, string[]>()
+  for (const task of tasks) {
+    indegree.set(String(task.id), 0)
+    outgoing.set(String(task.id), [])
+  }
+  for (const task of tasks) {
+    const id = String(task.id)
+    for (const dependency of task.dependsOn as string[]) {
+      indegree.set(id, (indegree.get(id) ?? 0) + 1)
+      const list = outgoing.get(dependency)
+      if (list) list.push(id)
+    }
+  }
+  const queue: string[] = []
+  for (const task of tasks) {
+    const id = String(task.id)
+    if ((indegree.get(id) ?? 0) === 0) queue.push(id)
+  }
+  let visited = 0
+  while (queue.length > 0) {
+    const id = queue.shift() as string
+    visited += 1
+    for (const next of outgoing.get(id) ?? []) {
+      const count = (indegree.get(next) ?? 0) - 1
+      indegree.set(next, count)
+      if (count === 0) queue.push(next)
+    }
+  }
+  if (visited !== tasks.length) return err('INVALID_PLAN', `${path}.tasks`, 'dependency-cycle')
+
+  const nodes = new Set<string>()
+  for (const task of tasks) nodes.add(String(task.id))
+  for (const clip of clips) {
+    nodes.add(String(clip.id))
+    nodes.add(String(clip.trackId))
+    if (clip.accepted && typeof clip.accepted.resourceId === 'string') nodes.add(clip.accepted.resourceId)
+    for (const reference of clip.references as Array<Record<string, any>>) {
+      nodes.add(String(reference.resourceId))
+    }
+  }
+  for (let index = 0; index < links.length; index += 1) {
+    const link = links[index]
+    if (!nodes.has(String(link?.from))) {
+      return err('INVALID_PLAN', `${path}.links[${index}].from`, 'dangling-reference')
+    }
+    if (!nodes.has(String(link?.to))) {
+      return err('INVALID_PLAN', `${path}.links[${index}].to`, 'dangling-reference')
+    }
+  }
+  const seenLinks = new Set<string>()
+  for (let index = 0; index < links.length; index += 1) {
+    const link = links[index]
+    const key = `${String(link?.from)}\u0000${String(link?.to)}\u0000${String(link?.kind)}`
+    if (seenLinks.has(key)) return err('INVALID_PLAN', `${path}.links[${index}]`, 'duplicate-link')
+    seenLinks.add(key)
+  }
+  return null
+}
+
+function runChecks(checks: unknown, value: unknown, path: string, errors: ErrorList): void {
+  if (!Array.isArray(checks) || !isPlainObject(value)) return
+  for (const check of checks) {
+    if (typeof check !== 'string') continue
+    const problem = runCheck(check, value, path)
+    if (problem) {
+      errors.push(problem)
+      return
+    }
+  }
+}
+
+function validateShape(shape: Shape, value: unknown, path: string, errors: ErrorList): void {
+  if (typeof shape.ref === 'string') {
+    const target = CONTRACT.types[shape.ref]
+    if (!target) {
+      errors.push(err('INVALID_SCHEMA', path, 'unknown-type'))
+      return
+    }
+    validateShape(target, value, path, errors)
+    return
+  }
+  switch (shape.kind) {
+    case 'string':
+      validateStringShape(shape, value, path, errors)
+      return
+    case 'safeInt':
+      validateSafeIntShape(shape, value, path, errors)
+      return
+    case 'boolean':
+      if (typeof value !== 'boolean') errors.push(err('INVALID_SCHEMA', path, 'expected-boolean'))
+      return
+    case 'const':
+      if (!constMatches(shape.value, value)) {
+        errors.push(err('INVALID_SCHEMA', path, 'const-mismatch'))
+      }
+      return
+    case 'anyObject':
+      if (!isPlainObject(value)) {
+        errors.push(err('INVALID_SCHEMA', path, 'expected-object'))
+        return
+      }
+      validateJsonValue(value, path, errors, [])
+      return
+    case 'array': {
+      if (!Array.isArray(value)) {
+        errors.push(err('INVALID_SCHEMA', path, 'expected-array'))
+        return
+      }
+      if (typeof shape.minItems === 'number' && value.length < shape.minItems) {
+        errors.push(err('INVALID_SCHEMA', path, 'too-few-items'))
+      }
+      const seen = new Set<string>()
+      for (let index = 0; index < value.length; index += 1) {
+        const before = errors.length
+        validateShape(shape.items, value[index], `${path}[${index}]`, errors)
+        if (shape.uniqueItems === true && errors.length === before) {
+          const key = canonicalJson(value[index])
+          if (seen.has(key)) errors.push(err('INVALID_SCHEMA', `${path}[${index}]`, 'duplicate-item'))
+          else seen.add(key)
+        }
+      }
+      return
+    }
+    case 'object': {
+      if (!isPlainObject(value)) {
+        errors.push(err('INVALID_SCHEMA', path, 'expected-object'))
+        return
+      }
+      const before = errors.length
+      const fields = (shape.fields ?? {}) as Record<string, Shape>
+      for (const [field, fieldShape] of Object.entries(fields)) {
+        if (!hasOwn(value, field)) {
+          if (fieldShape.optional !== true) {
+            errors.push(err('INVALID_SCHEMA', childPath(path, field), 'missing-field'))
+          }
+        } else {
+          validateShape(fieldShape, value[field], childPath(path, field), errors)
+        }
+      }
+      for (const key of Object.keys(value).sort(compareUtf16)) {
+        if (!hasOwn(fields, key)) {
+          errors.push(err('INVALID_SCHEMA', childPath(path, key), 'unknown-field'))
+        }
+      }
+      if (errors.length === before) runChecks(shape.checks, value, path, errors)
+      return
+    }
+    case 'union': {
+      if (!isPlainObject(value)) {
+        errors.push(err('INVALID_SCHEMA', path, 'expected-object'))
+        return
+      }
+      const discriminator = String(shape.discriminator)
+      const discPath = childPath(path, discriminator)
+      if (!hasOwn(value, discriminator)) {
+        errors.push(err('INVALID_SCHEMA', discPath, 'missing-field'))
+        return
+      }
+      const discValue = value[discriminator]
+      if (typeof discValue !== 'string') {
+        errors.push(err('INVALID_SCHEMA', discPath, 'expected-string'))
+        return
+      }
+      const variants = (shape.variants ?? {}) as Record<string, Shape>
+      if (!hasOwn(variants, discValue)) {
+        errors.push(err('INVALID_SCHEMA', discPath, 'unknown-variant'))
+        return
+      }
+      validateShape(variants[discValue] as Shape, value, path, errors)
+      return
+    }
+    default:
+      errors.push(err('INVALID_SCHEMA', path, 'unknown-shape'))
+  }
+}
+
+class StrictJsonFault extends Error {
+  readonly failure: VerdictError
+
+  constructor(failure: VerdictError) {
+    super(failure.detail)
+    this.failure = failure
+  }
+}
+
+class StrictJsonReader {
+  private index = 0
+  private readonly text: string
+
+  constructor(text: string) {
+    this.text = text
+  }
+
+  parse(): unknown {
+    this.skipWhitespace()
+    const value = this.readValue('$', 0)
+    this.skipWhitespace()
+    if (this.index !== this.text.length) throw new Error('STRICT_JSON_SYNTAX')
+    return value
+  }
+
+  private peek(): string {
+    return this.text.charAt(this.index)
+  }
+
+  private skipWhitespace(): void {
+    while (this.index < this.text.length) {
+      const ch = this.peek()
+      if (ch === ' ' || ch === '\t' || ch === '\n' || ch === '\r') this.index += 1
+      else break
+    }
+  }
+
+  private enterContainer(depth: number): void {
+    if (depth + 1 > MAX_DEPTH) {
+      throw new StrictJsonFault(err('INVALID_SCHEMA', '$', 'max-depth-exceeded'))
+    }
+  }
+
+  private readValue(path: string, depth: number): unknown {
+    this.skipWhitespace()
+    const ch = this.peek()
+    if (ch === '{') {
+      this.enterContainer(depth)
+      return this.readObject(path, depth + 1)
+    }
+    if (ch === '[') {
+      this.enterContainer(depth)
+      return this.readArray(path, depth + 1)
+    }
+    if (ch === '"') return this.readString()
+    if (ch === 't') return this.readLiteral('true', true)
+    if (ch === 'f') return this.readLiteral('false', false)
+    if (ch === 'n') return this.readLiteral('null', null)
+    if (ch === '-' || (ch >= '0' && ch <= '9')) return this.readNumber(path)
+    throw new Error('STRICT_JSON_SYNTAX')
+  }
+
+  private readLiteral(token: string, value: unknown): unknown {
+    if (!this.text.startsWith(token, this.index)) throw new Error('STRICT_JSON_SYNTAX')
+    this.index += token.length
+    return value
+  }
+
+  private readString(): string {
+    const start = this.index
+    this.index += 1
+    let closed = false
+    while (this.index < this.text.length) {
+      const ch = this.peek()
+      if (ch === '"') {
+        this.index += 1
+        closed = true
+        break
+      }
+      if (ch === '\\') {
+        this.index += 2
+        continue
+      }
+      this.index += 1
+    }
+    if (!closed) throw new Error('STRICT_JSON_SYNTAX')
+    try {
+      const decoded = JSON.parse(this.text.slice(start, this.index)) as unknown
+      if (typeof decoded !== 'string') throw new Error('STRICT_JSON_SYNTAX')
+      return decoded
+    } catch {
+      throw new Error('STRICT_JSON_SYNTAX')
+    }
+  }
+
+  private readDigits(): void {
+    while (this.index < this.text.length) {
+      const ch = this.peek()
+      if (ch >= '0' && ch <= '9') this.index += 1
+      else break
+    }
+  }
+
+  private readNumber(path: string): number | ParsedJsonFloat {
+    const start = this.index
+    if (this.peek() === '-') this.index += 1
+    const firstDigit = this.peek()
+    if (firstDigit < '0' || firstDigit > '9') throw new Error('STRICT_JSON_SYNTAX')
+    if (firstDigit === '0') {
+      this.index += 1
+      const next = this.peek()
+      if (next >= '0' && next <= '9') throw new Error('STRICT_JSON_SYNTAX')
+    } else {
+      this.readDigits()
+    }
+    let fractional = false
+    if (this.peek() === '.') {
+      fractional = true
+      this.index += 1
+      const digit = this.peek()
+      if (digit < '0' || digit > '9') throw new Error('STRICT_JSON_SYNTAX')
+      this.readDigits()
+    }
+    const exponentChar = this.peek()
+    if (exponentChar === 'e' || exponentChar === 'E') {
+      fractional = true
+      this.index += 1
+      const sign = this.peek()
+      if (sign === '+' || sign === '-') this.index += 1
+      const digit = this.peek()
+      if (digit < '0' || digit > '9') throw new Error('STRICT_JSON_SYNTAX')
+      this.readDigits()
+    }
+    const token = this.text.slice(start, this.index)
+    if (fractional) {
+      const numeric = Number(token)
+      const mantissa = token.split(/[eE]/u)[0] ?? ''
+      const significant = /[1-9]/u.test(mantissa)
+      if (
+        !Number.isFinite(numeric) ||
+        Math.abs(numeric) > MAX_ABS_NUMBER ||
+        (numeric === 0 && significant)
+      ) {
+        throw new StrictJsonFault(err('INVALID_SCHEMA', path, 'not-safe-integer'))
+      }
+      return new ParsedJsonFloat(numeric === 0 ? 0 : numeric, token)
+    }
+    const digits = token.startsWith('-') ? token.slice(1) : token
+    if (digits.length > 16) {
+      throw new StrictJsonFault(err('INVALID_SCHEMA', path, 'not-safe-integer'))
+    }
+    const numeric = Number(token)
+    if (
+      !Number.isInteger(numeric) ||
+      !Number.isSafeInteger(numeric) ||
+      Math.abs(numeric) > MAX_ABS_NUMBER
+    ) {
+      throw new StrictJsonFault(err('INVALID_SCHEMA', path, 'not-safe-integer'))
+    }
+    return numeric === 0 ? 0 : numeric
+  }
+
+  private readArray(path: string, depth: number): unknown[] {
+    this.index += 1
+    const result: unknown[] = []
+    this.skipWhitespace()
+    if (this.peek() === ']') {
+      this.index += 1
+      return result
+    }
+    for (;;) {
+      result.push(this.readValue(`${path}[${result.length}]`, depth))
+      this.skipWhitespace()
+      const ch = this.peek()
+      if (ch === ',') {
+        this.index += 1
+        continue
+      }
+      if (ch === ']') {
+        this.index += 1
+        return result
+      }
+      throw new Error('STRICT_JSON_SYNTAX')
+    }
+  }
+
+  private readObject(path: string, depth: number): Record<string, unknown> {
+    this.index += 1
+    const result: Record<string, unknown> = {}
+    this.skipWhitespace()
+    if (this.peek() === '}') {
+      this.index += 1
+      return result
+    }
+    for (;;) {
+      this.skipWhitespace()
+      if (this.peek() !== '"') throw new Error('STRICT_JSON_SYNTAX')
+      const key = this.readString()
+      this.skipWhitespace()
+      if (this.peek() !== ':') throw new Error('STRICT_JSON_SYNTAX')
+      this.index += 1
+      const value = this.readValue(childPath(path, key), depth)
+      Object.defineProperty(result, key, {
+        value,
+        enumerable: true,
+        writable: true,
+        configurable: true,
+      })
+      this.skipWhitespace()
+      const ch = this.peek()
+      if (ch === ',') {
+        this.index += 1
+        continue
+      }
+      if (ch === '}') {
+        this.index += 1
+        return result
+      }
+      throw new Error('STRICT_JSON_SYNTAX')
+    }
+  }
+}
+
+export function parseContractJson(text: unknown): ValueVerdict<unknown> {
+  if (typeof text !== 'string') {
+    return { ok: false, errors: [err('INVALID_SCHEMA', '$', 'expected-string')] }
+  }
+  if (utf8ByteLength(text) > MAX_BYTES) {
+    return { ok: false, errors: [err('INVALID_SCHEMA', '$', 'max-bytes-exceeded')] }
+  }
+  try {
+    const value = new StrictJsonReader(text).parse()
+    return { ok: true, value }
+  } catch (error) {
+    if (error instanceof StrictJsonFault) {
+      return { ok: false, errors: [error.failure] }
+    }
+    return { ok: false, errors: [err('INVALID_SCHEMA', '$', 'invalid-json')] }
+  }
+}
+
+function runRootValue(typeName: string, value: unknown): Verdict {
+  const limitError = checkValueLimits(value)
+  if (limitError) return { ok: false, errors: [limitError] }
+  const errors: ErrorList = []
+  validateShape({ ref: typeName }, value, '$', errors)
+  return errors.length === 0 ? { ok: true } : { ok: false, errors }
+}
+
+function runRoot(typeName: string, value: unknown): Verdict {
+  if (typeof value !== 'string') return runRootValue(typeName, value)
+  const parsed = parseContractJson(value)
+  if (!parsed.ok) return { ok: false, errors: parsed.errors }
+  return runRootValue(typeName, parsed.value)
+}
+
+export function validateRawJson(typeName: unknown, text: unknown): Verdict {
+  if (typeof typeName !== 'string' || !hasOwn(CONTRACT.types as Record<string, unknown>, typeName)) {
+    return { ok: false, errors: [err('INVALID_SCHEMA', '$', 'unknown-type')] }
+  }
+  const parsed = parseContractJson(text)
+  if (!parsed.ok) return { ok: false, errors: parsed.errors }
+  return runRootValue(typeName, parsed.value)
+}
+
+export function validateSpan(value: unknown): Verdict {
+  return runRoot('Span', value)
+}
+
+export function validateRef(value: unknown): Verdict {
+  return runRoot('Ref', value)
+}
+
+export function validateClip(value: unknown): Verdict {
+  return runRoot('Clip', value)
+}
+
+export function validateLink(value: unknown): Verdict {
+  return runRoot('Link', value)
+}
+
+export function validateTask(value: unknown): Verdict {
+  return runRoot('Task', value)
+}
+
+export function validatePlan(value: unknown): Verdict {
+  return runRoot('Plan', value)
+}
+
+export function validateProjectSpec(value: unknown): Verdict {
+  return runRoot('ProjectSpec', value)
+}
+
+export function validateProjectProjection(value: unknown): Verdict {
+  return runRoot('ProjectProjection', value)
+}
+
+export function validateCommandResult(value: unknown): Verdict {
+  return runRoot('CommandResult', value)
+}
+
+export function validateCommand(value: unknown): Verdict {
+  return runRoot('Command', value)
+}
+
+export function validateEvent(value: unknown): Verdict {
+  return runRoot('ProjectEvent', value)
+}
+
+export function validateProposal(value: unknown): Verdict {
+  return runRoot('Proposal', value)
+}
+
+export function validateIpcRequest(value: unknown): Verdict {
+  return runRoot('IpcRequest', value)
+}
+
+export function validateIpcResponse(value: unknown): Verdict {
+  return runRoot('IpcResponse', value)
+}
+
+export function validateSseFrame(value: unknown): Verdict {
+  return runRoot('SseFrame', value)
+}
+
+function scopeArray(ctx: Record<string, any>): string[] {
+  return (ctx.authorizedScope as string[]) ?? []
+}
+
+function requiredScopesFor(command: Record<string, any>): string[] {
+  const info = COMMANDS[command.type]
+  const templates = (info.requiredScopes as string[]) ?? []
+  const tokens: string[] = []
+  for (const template of templates) {
+    if (template.includes('[*]}')) {
+      const start = template.indexOf('{payload.') + '{payload.'.length
+      const end = template.indexOf('[*]}')
+      const field = template.slice(start, end)
+      const prefix = template.slice(0, template.indexOf('{'))
+      const ids = (command.payload?.[field] as unknown[]) ?? []
+      for (const id of ids) tokens.push(`${prefix}${String(id)}`)
+    } else {
+      let token = template.replace('{projectId}', String(command.projectId))
+      const match = /\{payload\.([A-Za-z0-9_]+)\}/u.exec(token)
+      if (match && match[1]) token = token.replace(match[0], String(command.payload?.[match[1]]))
+      tokens.push(token)
+    }
+  }
+  return tokens
+}
+
+export function validateCommandSubmission(command: unknown, context: unknown): Verdict {
+  const errors: ErrorList = []
+  if (typeof context === 'string') {
+    const parsed = parseContractJson(context)
+    if (!parsed.ok) return { ok: false, errors: parsed.errors }
+    context = parsed.value
+  }
+  const contextLimit = checkValueLimits(context)
+  if (contextLimit) return { ok: false, errors: [contextLimit] }
+  validateShape({ ref: 'CommandContext' }, context, '$.context', errors)
+  if (errors.length > 0) return { ok: false, errors }
+  if (typeof command === 'string') {
+    const parsed = parseContractJson(command)
+    if (!parsed.ok) return { ok: false, errors: parsed.errors }
+    command = parsed.value
+  }
+  const commandLimit = checkValueLimits(command)
+  if (commandLimit) return { ok: false, errors: [commandLimit] }
+  validateShape({ ref: 'Command' }, command, '$', errors)
+  if (errors.length > 0) return { ok: false, errors }
+  const cmd = command as Record<string, any>
+  const ctx = context as Record<string, any>
+  if (cmd.projectId !== ctx.projectId) {
+    return { ok: false, errors: [err('DENIED', '$.projectId', 'project-mismatch')] }
+  }
+  const scope = cmd.scope as string[]
+  const required = requiredScopesFor(cmd)
+  for (let index = 0; index < scope.length; index += 1) {
+    const token = scope[index] ?? ''
+    if (token.startsWith('project:') && token !== `project:${String(cmd.projectId)}`) {
+      return { ok: false, errors: [err('DENIED', `$.scope[${index}]`, 'project-scope-mismatch')] }
+    }
+  }
+  for (const token of required) {
+    if (!scope.includes(token)) {
+      return { ok: false, errors: [err('DENIED', '$.scope', 'missing-required-scope')] }
+    }
+  }
+  const authorized = scopeArray(ctx)
+  for (let index = 0; index < scope.length; index += 1) {
+    if (!authorized.includes(scope[index] ?? '')) {
+      return { ok: false, errors: [err('DENIED', `$.scope[${index}]`, 'scope-not-granted')] }
+    }
+  }
+  if (cmd.expectedRev !== ctx.currentRev) {
+    return { ok: false, errors: [err('STALE_REV', '$.expectedRev', 'stale-rev')] }
+  }
+  const locked = (ctx.lockedScopes as string[] | undefined) ?? []
+  for (let index = 0; index < scope.length; index += 1) {
+    if (locked.includes(scope[index] ?? '')) {
+      return { ok: false, errors: [err('LOCKED', `$.scope[${index}]`, 'locked-scope')] }
+    }
+  }
+  const requiresDigest =
+    PLAN_BOUND_COMMANDS.includes(String(cmd.type)) || COMMANDS[cmd.type]?.requiresPlanDigest === true
+  const hasDigest = hasOwn(cmd, 'planDigest')
+  if (hasDigest) {
+    const current = typeof ctx.currentPlanDigest === 'string' ? ctx.currentPlanDigest : null
+    if (current === null || current !== cmd.planDigest) {
+      return { ok: false, errors: [err('INVALID_PLAN', '$.planDigest', 'plan-digest-mismatch')] }
+    }
+  } else if (requiresDigest) {
+    return { ok: false, errors: [err('INVALID_SCHEMA', '$.planDigest', 'missing-field')] }
+  }
+  return { ok: true }
+}
+
+export function validateChatRequest(request: unknown, context: unknown): Verdict {
+  const errors: ErrorList = []
+  if (typeof request === 'string') {
+    const parsed = parseContractJson(request)
+    if (!parsed.ok) return { ok: false, errors: parsed.errors }
+    request = parsed.value
+  }
+  const requestLimit = checkValueLimits(request)
+  if (requestLimit) return { ok: false, errors: [requestLimit] }
+  validateShape({ ref: 'IpcRequest' }, request, '$', errors)
+  if (errors.length > 0) return { ok: false, errors }
+  const req = request as Record<string, any>
+  if (req.op !== 'Chat') {
+    return { ok: false, errors: [err('INVALID_SCHEMA', '$.op', 'expected-chat-op')] }
+  }
+  if (typeof context === 'string') {
+    const parsed = parseContractJson(context)
+    if (!parsed.ok) return { ok: false, errors: parsed.errors }
+    context = parsed.value
+  }
+  const contextLimit = checkValueLimits(context)
+  if (contextLimit) return { ok: false, errors: [contextLimit] }
+  validateShape({ ref: 'ScopeContext' }, context, '$.context', errors)
+  if (errors.length > 0) return { ok: false, errors }
+  const ctx = context as Record<string, any>
+  if (req.projectId !== ctx.projectId) {
+    return { ok: false, errors: [err('DENIED', '$.projectId', 'project-mismatch')] }
+  }
+  const scope = req.scope as string[]
+  const required = [`project:${String(req.projectId)}`]
+  for (let index = 0; index < scope.length; index += 1) {
+    const token = scope[index] ?? ''
+    if (token.startsWith('project:') && token !== `project:${String(req.projectId)}`) {
+      return { ok: false, errors: [err('DENIED', `$.scope[${index}]`, 'project-scope-mismatch')] }
+    }
+  }
+  for (const token of required) {
+    if (!scope.includes(token)) {
+      return { ok: false, errors: [err('DENIED', '$.scope', 'missing-required-scope')] }
+    }
+  }
+  const authorized = scopeArray(ctx)
+  for (let index = 0; index < scope.length; index += 1) {
+    if (!authorized.includes(scope[index] ?? '')) {
+      return { ok: false, errors: [err('DENIED', `$.scope[${index}]`, 'scope-not-granted')] }
+    }
+  }
+  return { ok: true }
+}
+
+export function validateEventForCommand(command: unknown, event: unknown): Verdict {
+  const errors: ErrorList = []
+  if (typeof command === 'string') {
+    const parsed = parseContractJson(command)
+    if (!parsed.ok) return { ok: false, errors: parsed.errors }
+    command = parsed.value
+  }
+  const commandLimit = checkValueLimits(command)
+  if (commandLimit) return { ok: false, errors: [commandLimit] }
+  validateShape({ ref: 'Command' }, command, '$', errors)
+  if (errors.length > 0) return { ok: false, errors }
+  if (typeof event === 'string') {
+    const parsed = parseContractJson(event)
+    if (!parsed.ok) return { ok: false, errors: parsed.errors }
+    event = parsed.value
+  }
+  const eventLimit = checkValueLimits(event)
+  if (eventLimit) return { ok: false, errors: [eventLimit] }
+  if (!isPlainObject(event)) {
+    validateShape({ ref: 'ProjectEvent' }, event, '$', errors)
+    return errors.length === 0 ? { ok: true } : { ok: false, errors }
+  }
+  const cmd = command as Record<string, any>
+  const ev = event as Record<string, any>
+  const expectedType = COMMAND_EVENTS[String(cmd.type)] ?? ''
+  if (ev.projectId !== cmd.projectId) {
+    return { ok: false, errors: [err('EVENT_CONTRACT_MISMATCH', '$.projectId', 'project-id-mismatch')] }
+  }
+  if (ev.commandId !== cmd.id) {
+    return { ok: false, errors: [err('EVENT_CONTRACT_MISMATCH', '$.commandId', 'command-id-mismatch')] }
+  }
+  if (ev.type !== expectedType) {
+    return { ok: false, errors: [err('EVENT_CONTRACT_MISMATCH', '$.type', 'event-type-mismatch')] }
+  }
+  const expectedHash = computeInputHash(cmd)
+  if (ev.inputHash !== expectedHash) {
+    return { ok: false, errors: [err('EVENT_CONTRACT_MISMATCH', '$.inputHash', 'input-hash-mismatch')] }
+  }
+  const commandHasDigest = hasOwn(cmd, 'planDigest')
+  const eventHasDigest = hasOwn(ev, 'planDigest')
+  if (commandHasDigest) {
+    if (!eventHasDigest || ev.planDigest !== cmd.planDigest) {
+      return { ok: false, errors: [err('EVENT_CONTRACT_MISMATCH', '$.planDigest', 'plan-digest-mismatch')] }
+    }
+  } else if (eventHasDigest) {
+    return { ok: false, errors: [err('EVENT_CONTRACT_MISMATCH', '$.planDigest', 'plan-digest-mismatch')] }
+  }
+  let bodiesMatch = false
+  try {
+    bodiesMatch = canonicalJson(ev.body) === canonicalJson(cmd.payload)
+  } catch {
+    bodiesMatch = false
+  }
+  if (!bodiesMatch) {
+    return { ok: false, errors: [err('EVENT_CONTRACT_MISMATCH', '$.body', 'body-mismatch')] }
+  }
+  validateShape({ ref: 'ProjectEvent' }, event, '$', errors)
+  return errors.length === 0 ? { ok: true } : { ok: false, errors }
+}
+
+export function canonicalJson(value: unknown): string {
+  const limitError = checkValueLimits(value)
+  if (limitError) throw new Error(canonicalLimitMessage(limitError.detail))
+  return serializeCanonical(value)
+}
+
+function sha256Hex(text: string): string {
+  return createHash('sha256').update(text, 'utf8').digest('hex')
+}
+
+export function computeInputHash(command: unknown): string {
+  if (!isPlainObject(command)) throw new Error('INPUT_HASH_REQUIRES_OBJECT')
+  const input: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(command)) {
+    if (key !== 'id') input[key] = value
+  }
+  return sha256Hex(canonicalJson(input))
+}
+
+export function computePlanDigest(plan: unknown): string {
+  return sha256Hex(canonicalJson(plan))
+}
+
+export function decideIdempotency(
+  existingInputHash: string | null,
+  command: unknown,
+): IdempotencyDecision {
+  const inputHash = computeInputHash(command)
+  if (existingInputHash === null) return { decision: 'NEW', inputHash }
+  if (existingInputHash === inputHash) return { decision: 'REPLAY', inputHash }
+  return { decision: 'CONFLICT', code: 'IDEMPOTENCY_CONFLICT', inputHash }
+}
+
+export function computeTimebase(fps: unknown, sampleRate: unknown): ValueVerdict<TimebaseInfo> {
+  const errors: ErrorList = []
+  validateShape({ ref: 'Rational' }, fps, '$.fps', errors)
+  validateShape({ kind: 'safeInt', min: 1 }, sampleRate, '$.sampleRate', errors)
+  if (errors.length > 0) return { ok: false, errors }
+  const rational = fps as { numerator: number; denominator: number }
+  const math = timebaseMath(rational.numerator, rational.denominator, sampleRate as number)
+  if (!math.ok) return { ok: false, errors: [err('INVALID_SCHEMA', '$', math.detail)] }
+  return { ok: true, value: { timebase: math.timebase, ticksPerFrame: math.ticksPerFrame } }
+}
+
+export function frameRangeToSpan(
+  startFrame: unknown,
+  endFrame: unknown,
+  fps: unknown,
+  sampleRate: unknown,
+): ValueVerdict<Span> {
+  const errors: ErrorList = []
+  validateShape({ kind: 'safeInt', min: 0 }, startFrame, '$.startFrame', errors)
+  validateShape({ kind: 'safeInt', min: 0 }, endFrame, '$.endFrame', errors)
+  validateShape({ ref: 'Rational' }, fps, '$.fps', errors)
+  validateShape({ kind: 'safeInt', min: 1 }, sampleRate, '$.sampleRate', errors)
+  if (errors.length > 0) return { ok: false, errors }
+  const start = startFrame as number
+  const end = endFrame as number
+  if (end <= start) return { ok: false, errors: [err('INVALID_SCHEMA', '$.endFrame', 'span-order')] }
+  const rational = fps as { numerator: number; denominator: number }
+  const math = timebaseMath(rational.numerator, rational.denominator, sampleRate as number)
+  if (!math.ok) return { ok: false, errors: [err('INVALID_SCHEMA', '$', math.detail)] }
+  if (start > Math.floor(MAX_SAFE_INTEGER / math.ticksPerFrame)) {
+    return { ok: false, errors: [err('INVALID_SCHEMA', '$.startFrame', 'tick-overflow')] }
+  }
+  if (end > Math.floor(MAX_SAFE_INTEGER / math.ticksPerFrame)) {
+    return { ok: false, errors: [err('INVALID_SCHEMA', '$.endFrame', 'tick-overflow')] }
+  }
+  return {
+    ok: true,
+    value: { start: start * math.ticksPerFrame, end: end * math.ticksPerFrame },
+  }
+}
