@@ -1370,6 +1370,117 @@ test('data: assessData projects the scoped task view and blocks on cross-project
   assert.equal(must(bypassContract.gaps[0], 'bypass contract gap').next, 'manual')
   assert.deepEqual(bypassContract.proposals, [])
 
+  // Conflicting record.scope/scope.id follows DE's OR visibility for enum enforcement.
+  const conflictScopes = [
+    { scope: 'proj-audio-only', id: 'proj-umbrella' },
+    { scope: 'proj-umbrella', id: 'proj-audio-only' },
+  ]
+  for (const [index, conflictScope] of conflictScopes.entries()) {
+    const conflictFact = assessTaskData(scope, {
+      taskId: 'task-ad-price-tag',
+      requirements: [priceRequirement()],
+      contracts: [productPriceContract()],
+      facts: [
+        priceFact({
+          id: `fact-price-jpy-conflict-${index}`,
+          scope: conflictScope,
+          value: { priceMinor: 9900, currency: 'JPY' },
+          sourceRefs: [{ id: `pos:jpy-conflict-${index}`, version: 1 }],
+        }),
+      ],
+      invalidRefs: [],
+      now: T0,
+    })
+    assert.equal(conflictFact.availability, 'blocked')
+    assert.deepEqual(conflictFact.view.requirements, [])
+    assert.equal(must(conflictFact.gaps[0], 'conflict fact gap').reason, 'invalid')
+  }
+  for (const [index, conflictScope] of conflictScopes.entries()) {
+    const conflictContract = productPriceContract()
+    conflictContract.scope = conflictScope
+    const conflictResult = assessTaskData(scope, {
+      taskId: 'task-ad-price-tag',
+      requirements: [priceRequirement()],
+      contracts: [conflictContract],
+      facts: [
+        priceFact({
+          id: `fact-price-jpy-contract-${index}`,
+          value: { priceMinor: 9900, currency: 'JPY' },
+          sourceRefs: [{ id: `pos:jpy-contract-${index}`, version: 1 }],
+        }),
+      ],
+      invalidRefs: [],
+      now: T0,
+    })
+    assert.equal(conflictResult.availability, 'blocked')
+    assert.deepEqual(conflictResult.view.requirements, [])
+    assert.equal(must(conflictResult.gaps[0], 'conflict contract gap').reason, 'invalid')
+  }
+
+  // Non-string / malformed scopes fail closed instead of becoming visible without enum checks.
+  const nonStringScopes: unknown[] = [123, null, ['proj-umbrella'], true]
+  for (const [index, badScope] of nonStringScopes.entries()) {
+    const badFact = priceFact({
+      id: `fact-price-bad-scope-${index}`,
+      scope: badScope,
+      value: { priceMinor: 9900, currency: 'JPY' },
+      sourceRefs: [{ id: `pos:bad-scope-${index}`, version: 1 }],
+    })
+    expectCode(
+      () =>
+        assessTaskData(scope, {
+          taskId: 'task-ad-price-tag',
+          requirements: [priceRequirement()],
+          contracts: [productPriceContract()],
+          facts: [badFact],
+          invalidRefs: [],
+          now: T0,
+        }),
+      'SHAPE',
+    )
+  }
+  const badContractScope = productPriceContract()
+  badContractScope.scope = 123
+  expectCode(
+    () =>
+      assessTaskData(scope, {
+        taskId: 'task-ad-price-tag',
+        requirements: [priceRequirement()],
+        contracts: [badContractScope],
+        facts: [priceFact()],
+        invalidRefs: [],
+        now: T0,
+      }),
+    'SHAPE',
+  )
+
+  // Non-array enum values are not sanitized into a valid schema; JPY cannot become ready.
+  for (const badEnum of ['CNY', null, { value: 'CNY' }]) {
+    const badEnumContract = productPriceContract()
+    const badEnumSchema = badEnumContract.schema as {
+      properties: Record<string, Record<string, unknown>>
+    }
+    must(badEnumSchema.properties.currency, 'currency schema').enum = badEnum
+    expectCode(
+      () =>
+        assessTaskData(scope, {
+          taskId: 'task-ad-price-tag',
+          requirements: [priceRequirement()],
+          contracts: [badEnumContract],
+          facts: [
+            priceFact({
+              id: 'fact-price-jpy-badenum',
+              value: { priceMinor: 9900, currency: 'JPY' },
+              sourceRefs: [{ id: 'pos:jpy-badenum', version: 1 }],
+            }),
+          ],
+          invalidRefs: [],
+          now: T0,
+        }),
+      'SHAPE',
+    )
+  }
+
   // Revoked source invalidates the only fact.
   const revoked = assessTaskData(scope, {
     taskId: 'task-ad-price-tag',

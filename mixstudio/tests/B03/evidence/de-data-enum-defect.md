@@ -58,12 +58,17 @@ asserts this document contains the exact pinned SHA/path and adaptation descript
    every visible contract enum constraint on a field present in the fact value), and records any violating fact in `invalidRefs` (`{id, version}`). The
    locked DE `assessData` then marks that fact invalid and returns `gap.reason = 'invalid'` /
    `availability = 'blocked'`; a mixed set of valid and JPY facts keeps the valid fact ready.
+   Visibility uses the same OR logic as the locked DE (`scope === wanted || id === wanted`
+   for record scopes), so conflicting `record.scope`/`scope.id` values still enforce the
+   enum in the data path; non-string or malformed scopes fail closed with `SHAPE`.
    Foreign-project facts/contracts are filtered by the current project scope; caller
    `readableScopes` is neither accepted nor forwarded.
 3. Before calling the locked `assessData`, the adapter passes a deep-cloned contract whose schema
-   has only the top-level `enum` keyword removed (types, `required`, units, selectors, verification
-   policy and all other DE checks stay in DE). This avoids the undefined `check` path while the
-   enum decision above remains enforced fail-closed by the adapter.
+   has only a valid top-level `enum` array removed (types, `required`, units, selectors,
+   verification policy and all other DE checks stay in DE). A non-array or malformed `enum` is
+   never stripped into a valid schema: the adapter throws `ElementsError('SHAPE')`, so a JPY fact
+   cannot become ready. This avoids the undefined `check` path while the enum decision above
+   remains enforced fail-closed by the adapter.
 4. Proposal and template paths do not use `task-view`; their enum validation stays in
    `@kaicreator/de-core/fields` via `reduceProposal` / `validateTemplate`. Negative tests cover
    `currency: 'JPY'`: proposal edit/preview report `ENUM`, confirm yields `INVALID_FIELDS` and no

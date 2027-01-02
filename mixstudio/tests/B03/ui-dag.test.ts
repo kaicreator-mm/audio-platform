@@ -7,11 +7,13 @@ import {
   mountTaskBoard,
   mountTaskReview,
 } from '../../packages/elements/src/index.ts'
+import type { TaskSnapshot } from '../../packages/elements/src/index.ts'
 import { installDom, must, tick } from './dom.ts'
 import {
   ALL_TASKS,
   AUDIO_ONLY_PLAN,
   DEFINITIONS,
+  T0,
   UM_ACTIVE_PLAN,
   UM_ACTIVE_SHOT,
   umbrellaScope,
@@ -195,6 +197,31 @@ test('createTaskGraph only accepts task IDs in dependsOn and hashes real task co
   const revised = createTaskGraph(changedRevision, { graphId: 'digest-graph', revision: '1' })
   assert.notEqual(revised.graph.sourceDigest, base.graph.sourceDigest)
 
+  // Runtime identity/retry/waiting fields are part of the content digest too.
+  const identityFieldPatches: Array<Partial<TaskSnapshot>> = [
+    { attempts: 2 },
+    { attempt: 2 },
+    { retryCount: 1 },
+    { runRef: 'run-digest-1' },
+    { lastRunRef: 'run-digest-0' },
+    { deadlineAt: T0 + 5000 },
+    { waitingUntil: T0 + 6000 },
+    { waitingSince: T0 - 1000 },
+  ]
+  for (const patch of identityFieldPatches) {
+    const variantScope = umbrellaScope(
+      ALL_TASKS.map((task) =>
+        task.taskId === 'task-ad-plan-1' ? { ...task, ...patch } : task,
+      ),
+    )
+    const variant = createTaskGraph(variantScope, { graphId: 'digest-graph', revision: '1' })
+    assert.notEqual(
+      variant.graph.sourceDigest,
+      base.graph.sourceDigest,
+      JSON.stringify(patch),
+    )
+  }
+
   // nodeId is a DAG position, never an accepted dependsOn reference.
   const nodeIdDependency = createTaskScope({
     projectId: 'proj-umbrella',
@@ -302,11 +329,12 @@ test('mountTaskBoard mounts mountTaskDag, returns selections for real task IDs a
       before,
     )
 
-    // Deselect clears the board selection and reports the previous task without creating work.
-    buttonByText(inspector, '返回').click()
+    // Programmatic updateSelection(null) behaves exactly like UI deselect.
+    board.updateSelection(null)
     await tick()
-    assert.deepEqual(deselections, [{ projectId: 'proj-umbrella', taskId: 'task-ad-audio-mix' }])
+    assert.equal(board.built.selection, null)
     assert.equal(board.model.selection, null)
+    assert.deepEqual(deselections, [{ projectId: 'proj-umbrella', taskId: 'task-ad-audio-mix' }])
     assert.match(inspector.textContent ?? '', /请选择节点/)
     assert.equal(
       Array.from(graphRoot(host).querySelectorAll('button.item')).some(
@@ -315,6 +343,27 @@ test('mountTaskBoard mounts mountTaskDag, returns selections for real task IDs a
       false,
     )
     assert.equal(selections.length, 2)
+
+    // UI deselect via the inspector back button reports the previous task as well.
+    nodeButton(graphRoot(host), 'node-audio-mix').click()
+    await tick()
+    assert.equal(selections.length, 3)
+    buttonByText(inspector, '返回').click()
+    await tick()
+    assert.deepEqual(deselections, [
+      { projectId: 'proj-umbrella', taskId: 'task-ad-audio-mix' },
+      { projectId: 'proj-umbrella', taskId: 'task-ad-audio-mix' },
+    ])
+    assert.equal(board.built.selection, null)
+    assert.equal(board.model.selection, null)
+    assert.match(inspector.textContent ?? '', /请选择节点/)
+    assert.equal(
+      Array.from(graphRoot(host).querySelectorAll('button.item')).some(
+        (button) => button.getAttribute('aria-pressed') === 'true',
+      ),
+      false,
+    )
+    assert.equal(selections.length, 3)
     assert.equal(intents.length, 1)
     assert.deepEqual(
       scope.listTasks().map((task) => task.taskId),

@@ -642,10 +642,11 @@ function scopeMatchesProject(scopeValue: unknown, projectId: string): boolean {
   if (scopeValue === undefined) return true
   if (typeof scopeValue === 'string') return scopeValue === projectId
   if (isPlainRecord(scopeValue)) {
-    const value = scopeValue.scope ?? scopeValue.id
-    return value === undefined || value === projectId
+    // Mirrors de-data contractVisible/factVisible: record scopes are visible when either
+    // scope.scope or scope.id equals the project scope; conflicting fields still follow OR.
+    return scopeValue.scope === projectId || scopeValue.id === projectId
   }
-  return false
+  throw new ElementsError('SHAPE', 'record scope must be a string or a plain scope object')
 }
 
 function factContractRef(rawFact: Record<string, unknown>): { id: string; version?: unknown } | null {
@@ -677,7 +678,15 @@ function sanitizeContract(
     for (const [field, property] of Object.entries(schema.properties)) {
       if (!isPlainRecord(property) || !Object.hasOwn(property, 'enum')) continue
       const allowed = property.enum
-      if (enforce && Array.isArray(allowed)) constraints.push({ field, allowed: [...allowed] })
+      if (
+        !Array.isArray(allowed) ||
+        allowed.length === 0 ||
+        allowed.length > 256 ||
+        new Set(allowed).size !== allowed.length
+      ) {
+        throw new ElementsError('SHAPE', `contract enum for ${field} is invalid`)
+      }
+      if (enforce) constraints.push({ field, allowed: [...allowed] })
       delete property.enum
     }
   }
@@ -1165,6 +1174,14 @@ function taskGraphContentDigest(
       dependsOn: [...(task.dependsOn ?? [])],
       derivedFrom: task.derivedFrom ?? null,
       resultRef: task.resultRef ?? null,
+      attempts: task.attempts ?? null,
+      attempt: task.attempt ?? null,
+      retryCount: task.retryCount ?? null,
+      runRef: task.runRef ?? null,
+      lastRunRef: task.lastRunRef ?? null,
+      deadlineAt: task.deadlineAt ?? null,
+      waitingUntil: task.waitingUntil ?? null,
+      waitingSince: task.waitingSince ?? null,
     })),
   }
   return `tasks:${fnv1a64Hex(canonical(content))}`
@@ -1344,20 +1361,23 @@ export function mountTaskBoard(host: HTMLElement, options: TaskBoardOptions): Ta
     if (taskId === undefined) throw new ElementsError('TARGET', 'selection has no bound task')
     return taskId
   }
+  const deselect = (): void => {
+    const previous = model.selection as TaskSelection | null
+    const previousTaskId =
+      previous !== null && typeof previous === 'object' && typeof previous.nodeId === 'string'
+        ? built.taskByNode.get(previous.nodeId)
+        : undefined
+    model.selection = null
+    built.selection = null
+    refresh?.()
+    if (previousTaskId !== undefined) {
+      options.onDeselect?.({ projectId: options.scope.projectId, taskId: previousTaskId })
+    }
+  }
   const events: Record<string, unknown> = {
     select(selection: unknown) {
       if (selection === null || selection === undefined) {
-        const previous = model.selection as TaskSelection | null
-        const previousTaskId =
-          previous !== null && typeof previous === 'object' && typeof previous.nodeId === 'string'
-            ? built.taskByNode.get(previous.nodeId)
-            : undefined
-        model.selection = null
-        built.selection = null
-        refresh?.()
-        if (previousTaskId !== undefined) {
-          options.onDeselect?.({ projectId: options.scope.projectId, taskId: previousTaskId })
-        }
+        deselect()
         return
       }
       const validated = built.decodeSelection(selection)
@@ -1397,8 +1417,7 @@ export function mountTaskBoard(host: HTMLElement, options: TaskBoardOptions): Ta
     },
     updateSelection(value) {
       if (value === null) {
-        model.selection = null
-        dag.update(model)
+        deselect()
         return
       }
       const validated = built.decodeSelection(value)
