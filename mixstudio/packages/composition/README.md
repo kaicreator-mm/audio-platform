@@ -56,7 +56,9 @@ All edits go through `applyCompositionCommand(state, command)` with unique `id`,
   overlap persists, auto-pruned when overlap/track ends, and restored by undo.
 - Locked clips/tracks reject writes with `LOCKED` and leave state, revision and history
   unchanged. Only an explicit unlock (`EditClip` patch `{ locked: false }` or `SetTrackFlags`
-  flags `{ locked: false }`) is accepted.
+  flags `{ locked: false }`) is accepted. Any transition creation or mutation that touches a
+  locked clip or a clip on a locked track (including move/trim/split/delete of its counterpart)
+  fails with `LOCKED` atomically.
 - `snapTick` / `snapMoveStart` snap to frame grid, visible clip edges and project bounds within a
   threshold; `createTimelineView`, `zoomTimeline`, `setTimelineZoom` and `setSnapEnabled` manage
   integer, clamped timeline zoom (25–800%).

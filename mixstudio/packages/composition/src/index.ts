@@ -558,8 +558,16 @@ function transitionKey(fromClipId: string, toClipId: string): string {
   return `${fromClipId}\u0000${toClipId}`
 }
 
-function transitionIdentity(transition: ShotTransition): string {
-  return `${transition.id}\u0000${transition.fromClipId}\u0000${transition.toClipId}`
+function transitionUnorderedIdentity(transition: ShotTransition): string {
+  const first =
+    transition.fromClipId < transition.toClipId
+      ? transition.fromClipId
+      : transition.toClipId
+  const second =
+    transition.fromClipId < transition.toClipId
+      ? transition.toClipId
+      : transition.fromClipId
+  return `${transition.id}\u0000${first}\u0000${second}`
 }
 
 function sortTransitions(transitions: ShotTransition[]): void {
@@ -1039,6 +1047,10 @@ function applyTransitionSpecs(
     if (other === undefined) {
       return fail('NOT_FOUND', `${path}.withClipId`, 'unknown-clip', withClipId)
     }
+    const targetLock = checkClipWritable(content, target, path)
+    if (targetLock !== null) return { ok: false, error: targetLock }
+    const otherLock = checkClipWritable(content, other, path)
+    if (otherLock !== null) return { ok: false, error: otherLock }
     if (existingIds.has(id) || added.some((entry) => entry.id === id)) {
       return fail('TRANSITION_CONFLICT', `${path}.id`, 'duplicate-transition-id')
     }
@@ -1110,6 +1122,25 @@ function lockedFailure(
   path: string,
 ): CompositionError | null {
   return checkClipWritable(content, clip, path)
+}
+
+function lockedTransitionFailure(
+  content: CompositionContent,
+  clipId: string,
+  path: string,
+): CompositionError | null {
+  for (const transition of content.transitions) {
+    if (transition.fromClipId !== clipId && transition.toClipId !== clipId) {
+      continue
+    }
+    const otherId =
+      transition.fromClipId === clipId ? transition.toClipId : transition.fromClipId
+    const other = content.clips.find((clip) => clip.id === otherId)
+    if (other === undefined) continue
+    const error = checkClipWritable(content, other, path)
+    if (error !== null) return error
+  }
+  return null
 }
 
 function applyOperation(
@@ -1304,6 +1335,8 @@ function applyOperation(
       }
       const locked = lockedFailure(content, clip, '$.clipId')
       if (locked !== null) return { ok: false, error: locked }
+      const transitionLock = lockedTransitionFailure(content, clipId, '$.clipId')
+      if (transitionLock !== null) return { ok: false, error: transitionLock }
       const startTick = op.startTick
       if (!isNonNegativeSafeInt(startTick)) {
         return fail('INVALID_SCHEMA', '$.startTick', 'not-safe-integer')
@@ -1338,9 +1371,11 @@ function applyOperation(
       normalizeInvolvingTransitions(content, clipId)
       const specs = applyTransitionSpecs(content, clipId, op.transitions)
       if (!specs.ok) return specs
-      const afterIdentities = new Set(content.transitions.map(transitionIdentity))
+      const afterIdentities = new Set(
+        content.transitions.map(transitionUnorderedIdentity),
+      )
       const removed = beforeTransitions.filter(
-        (transition) => !afterIdentities.has(transitionIdentity(transition)),
+        (transition) => !afterIdentities.has(transitionUnorderedIdentity(transition)),
       )
       const inverse: EditOperation = {
         type: 'MoveClip',
@@ -1369,6 +1404,8 @@ function applyOperation(
       }
       const locked = lockedFailure(content, clip, '$.clipId')
       if (locked !== null) return { ok: false, error: locked }
+      const transitionLock = lockedTransitionFailure(content, clipId, '$.clipId')
+      if (transitionLock !== null) return { ok: false, error: transitionLock }
       const edge = op.edge
       if (edge !== 'start' && edge !== 'end') {
         return fail('INVALID_COMMAND', '$.edge', 'invalid-edge')
@@ -1413,9 +1450,11 @@ function applyOperation(
       normalizeInvolvingTransitions(content, clipId)
       const specs = applyTransitionSpecs(content, clipId, op.transitions)
       if (!specs.ok) return specs
-      const afterIdentities = new Set(content.transitions.map(transitionIdentity))
+      const afterIdentities = new Set(
+        content.transitions.map(transitionUnorderedIdentity),
+      )
       const removed = beforeTransitions.filter(
-        (transition) => !afterIdentities.has(transitionIdentity(transition)),
+        (transition) => !afterIdentities.has(transitionUnorderedIdentity(transition)),
       )
       const inverse: EditOperation = {
         type: 'TrimClip',
@@ -1454,6 +1493,8 @@ function applyOperation(
       }
       const locked = lockedFailure(content, clip, '$.clipId')
       if (locked !== null) return { ok: false, error: locked }
+      const transitionLock = lockedTransitionFailure(content, clipId, '$.clipId')
+      if (transitionLock !== null) return { ok: false, error: transitionLock }
       const atTick = op.atTick
       if (!isNonNegativeSafeInt(atTick)) {
         return fail('INVALID_SCHEMA', '$.atTick', 'not-safe-integer')
@@ -1578,6 +1619,8 @@ function applyOperation(
       }
       const locked = lockedFailure(content, clip, '$.clipId')
       if (locked !== null) return { ok: false, error: locked }
+      const transitionLock = lockedTransitionFailure(content, clipId, '$.clipId')
+      if (transitionLock !== null) return { ok: false, error: transitionLock }
       const removedTransitions = collectTransitionsForClip(content, clipId)
       content.clips.splice(clipIndex, 1)
       content.transitions = content.transitions.filter(
