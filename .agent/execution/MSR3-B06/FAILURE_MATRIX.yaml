@@ -1,0 +1,17 @@
+# Failure Matrix — MSR3-B06 @ aca834394a06714a00f13522a580e69a5570d62f
+
+```yaml
+failure_cases:
+  - case: "真实小片提取字幕或随片字幕、修订再合成，缺目标不执行，源文件摘要不变"
+    input: "Task acceptance negative path and adversarial fixture"
+    expected_rejection: "FAIL_CLOSED; no business success, partial commit or fabricated evidence"
+defect_routing:
+  product_defect: "Repair only under Builder dispatch, commit a new SHA and rerun affected gates."
+  environment_inability: "Publish BLOCKED with the exact unavailable capability; continue independent ready work."
+  authority_contradiction: "Stop as TASK_PACK_DEFECT / ARCHITECTURE_CONTRADICTION / EXECUTION_PACK_INVALID; do not redesign locally."
+negative_oracle:
+  - case: "Fixture, static sample, disconnected SDK/provider, wrong digest or unknown capability attempts to masquerade as real success"
+    why: "The contract requires real consumption and explicit failure states."
+  - case: "HEAD drift, stale Execution Pack or write-set escape"
+    why: "Execution authority is exact-base and bounded; admission must fail closed."
+```
