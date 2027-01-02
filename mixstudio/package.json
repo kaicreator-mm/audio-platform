@@ -1,0 +1,47 @@
+{
+  "name": "mixstudio",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24",
+    "npm": ">=11"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/host",
+    "apps/web"
+  ],
+  "scripts": {
+    "deps:prepare": "node scripts/deps/prepare-deps.mjs",
+    "deps:verify": "node scripts/deps/verify-deps.mjs",
+    "lint": "node scripts/deps/check-policy.mjs && biome lint --error-on-warnings scripts tests",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test:task": "node scripts/deps/test-task.mjs",
+    "build": "node scripts/deps/build.mjs",
+    "dev": "node scripts/deps/dev.mjs"
+  },
+  "dependencies": {
+    "@kaicreator/de-agent": "file:scripts/deps/artifacts/kaicreator-de-agent-0.1.0-alpha.12.tgz",
+    "@kaicreator/de-artifact": "file:scripts/deps/artifacts/kaicreator-de-artifact-0.1.0-alpha.12.tgz",
+    "@kaicreator/de-core": "file:scripts/deps/artifacts/kaicreator-de-core-0.1.0-alpha.12.tgz",
+    "@kaicreator/de-data": "file:scripts/deps/artifacts/kaicreator-de-data-0.1.0-alpha.12.tgz",
+    "@kaicreator/de-engineering": "file:scripts/deps/artifacts/kaicreator-de-engineering-0.1.0-alpha.12.tgz",
+    "@kaicreator/de-exchange": "file:scripts/deps/artifacts/kaicreator-de-exchange-0.1.0-alpha.12.tgz",
+    "@kaicreator/de-executor": "file:scripts/deps/artifacts/kaicreator-de-executor-0.1.0-alpha.12.tgz",
+    "@kaicreator/de-file": "file:scripts/deps/artifacts/kaicreator-de-file-0.1.0-alpha.12.tgz",
+    "@kaicreator/de-git": "file:scripts/deps/artifacts/kaicreator-de-git-0.1.0-alpha.12.tgz",
+    "@kaicreator/de-job": "file:scripts/deps/artifacts/kaicreator-de-job-0.1.0-alpha.12.tgz",
+    "@kaicreator/de-net": "file:scripts/deps/artifacts/kaicreator-de-net-0.1.0-alpha.12.tgz",
+    "@kaicreator/de-ui": "file:scripts/deps/artifacts/kaicreator-de-ui-0.1.0-alpha.12.tgz",
+    "@kaicreator/domain-elements-cli": "file:scripts/deps/artifacts/kaicreator-domain-elements-cli-0.1.0-alpha.12.tgz",
+    "@kaicreator/domain-harness": "file:scripts/deps/artifacts/kaicreator-domain-harness-0.11.11.tgz"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@types/jsdom": "30.0.0",
+    "@types/node": "24.19.5",
+    "jsdom": "31.3.0",
+    "typescript": "5.8.3"
+  }
+}

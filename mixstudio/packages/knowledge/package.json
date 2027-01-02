@@ -1,0 +1,12 @@
+{
+  "name": "@mixstudio/knowledge",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@mixstudio/ports": "0.0.0"
+  }
+}

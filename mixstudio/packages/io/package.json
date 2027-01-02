@@ -1,0 +1,15 @@
+{
+  "name": "@mixstudio/io",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@kaicreator/de-core": "0.1.0-alpha.12",
+    "@kaicreator/de-executor": "0.1.0-alpha.12",
+    "@kaicreator/de-file": "0.1.0-alpha.12",
+    "@mixstudio/ports": "0.0.0"
+  }
+}

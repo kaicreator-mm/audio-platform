@@ -1,0 +1,27 @@
+{
+  "name": "@mixstudio/host",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@kaicreator/de-core": "0.1.0-alpha.12",
+    "@kaicreator/de-data": "0.1.0-alpha.12",
+    "@kaicreator/de-executor": "0.1.0-alpha.12",
+    "@kaicreator/de-exchange": "0.1.0-alpha.12",
+    "@kaicreator/de-file": "0.1.0-alpha.12",
+    "@kaicreator/de-ui": "0.1.0-alpha.12",
+    "@kaicreator/domain-harness": "0.11.11",
+    "@mixstudio/composition": "0.0.0",
+    "@mixstudio/domain": "0.0.0",
+    "@mixstudio/elements": "0.0.0",
+    "@mixstudio/impact": "0.0.0",
+    "@mixstudio/io": "0.0.0",
+    "@mixstudio/knowledge": "0.0.0",
+    "@mixstudio/ports": "0.0.0",
+    "@mixstudio/providers": "0.0.0",
+    "@mixstudio/quality": "0.0.0"
+  }
+}
