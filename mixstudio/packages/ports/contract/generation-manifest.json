@@ -1,0 +1,12 @@
+{
+  "schema": "mixstudio-r3/ports-generation-manifest/v1",
+  "contractVersion": "1",
+  "definition": "mixstudio/packages/ports/contract/schema-v1.definition.json",
+  "definitionSha256": "c067f71655a6a445040b1ac928edfd761bfb75b032250b7a9e312b2f1e4dbe50",
+  "generator": "mixstudio/packages/ports/scripts/generate-contracts.mjs",
+  "outputs": {
+    "src/index.ts": "cd215d4aedffac873e0a30b4729798945fc6b3536844ad606b42dd9cb219e823",
+    "python/src/mixstudio_ports/schema_v1.py": "871a1d103bce2db30e00d1db2a96cd2801e857fc6833db8c9e5636f961311791",
+    "python/src/mixstudio_ports/__init__.py": "9c2fc4017c0dba8e2d5e1df8571dbcac6786d6520210091a7d4888fff1b653f5"
+  }
+}

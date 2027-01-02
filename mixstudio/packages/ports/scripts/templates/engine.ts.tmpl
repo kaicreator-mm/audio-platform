@@ -1,0 +1,742 @@
+type Shape = Record<string, any>
+type ErrorList = VerdictError[]
+
+export const ERROR_STATUS: Record<string, number> = ERRORS
+
+export function isCommandType(value: string): boolean {
+  return COMMAND_TYPES.includes(value)
+}
+
+export function isIpcOperation(value: string): boolean {
+  return IPC_OPS.includes(value)
+}
+
+function err(code: string, path: string, detail: string): VerdictError {
+  return { code, path, detail }
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false
+  const proto = Object.getPrototypeOf(value)
+  return proto === Object.prototype || proto === null
+}
+
+function hasOwn(value: Record<string, unknown>, key: string): boolean {
+  return Object.prototype.hasOwnProperty.call(value, key)
+}
+
+function compareUtf16(left: string, right: string): number {
+  return left < right ? -1 : left > right ? 1 : 0
+}
+
+const patternCache = new Map<string, RegExp>()
+
+function patternFor(pattern: string): RegExp {
+  let compiled = patternCache.get(pattern)
+  if (!compiled) {
+    compiled = new RegExp(pattern, 'u')
+    patternCache.set(pattern, compiled)
+  }
+  return compiled
+}
+
+function childPath(path: string, key: string): string {
+  return /^[A-Za-z_][A-Za-z0-9_]*$/u.test(key) ? `${path}.${key}` : `${path}[${JSON.stringify(key)}]`
+}
+
+function gcd(left: number, right: number): number {
+  let a = left
+  let b = right
+  while (b !== 0) {
+    const next = a % b
+    a = b
+    b = next
+  }
+  return a
+}
+
+function timebaseMath(
+  numerator: number,
+  denominator: number,
+  sampleRate: number,
+): { ok: true; timebase: number; ticksPerFrame: number } | { ok: false; detail: string } {
+  const divisor = gcd(numerator, sampleRate)
+  const reduced = numerator / divisor
+  if (reduced > Math.floor(MAX_SAFE_INTEGER / sampleRate)) {
+    return { ok: false, detail: 'timebase-overflow' }
+  }
+  const timebase = reduced * sampleRate
+  if (!Number.isSafeInteger(timebase)) return { ok: false, detail: 'timebase-overflow' }
+  if (denominator > Math.floor(MAX_SAFE_INTEGER / timebase)) {
+    return { ok: false, detail: 'timebase-overflow' }
+  }
+  const product = timebase * denominator
+  if (product % numerator !== 0) return { ok: false, detail: 'tpf-not-integer' }
+  const ticksPerFrame = product / numerator
+  if (!Number.isSafeInteger(ticksPerFrame) || ticksPerFrame < 1) {
+    return { ok: false, detail: 'timebase-overflow' }
+  }
+  return { ok: true, timebase, ticksPerFrame }
+}
+
+function validateJsonValue(value: unknown, path: string, errors: ErrorList, stack: unknown[]): void {
+  if (value === null) return
+  const kind = typeof value
+  if (kind === 'boolean' || kind === 'string') return
+  if (kind === 'number') {
+    if (!Number.isFinite(value)) errors.push(err('INVALID_SCHEMA', path, 'invalid-json-value'))
+    return
+  }
+  if (kind !== 'object') {
+    errors.push(err('INVALID_SCHEMA', path, 'invalid-json-value'))
+    return
+  }
+  if (stack.includes(value)) {
+    errors.push(err('INVALID_SCHEMA', path, 'invalid-json-value'))
+    return
+  }
+  stack.push(value)
+  if (Array.isArray(value)) {
+    for (let index = 0; index < value.length; index += 1) {
+      validateJsonValue(value[index], `${path}[${index}]`, errors, stack)
+    }
+  } else if (isPlainObject(value)) {
+    for (const key of Object.keys(value).sort(compareUtf16)) {
+      validateJsonValue(value[key], childPath(path, key), errors, stack)
+    }
+  } else {
+    errors.push(err('INVALID_SCHEMA', path, 'invalid-json-value'))
+  }
+  stack.pop()
+}
+
+function validateStringShape(shape: Shape, value: unknown, path: string, errors: ErrorList): void {
+  if (typeof value !== 'string') {
+    errors.push(err('INVALID_SCHEMA', path, 'expected-string'))
+    return
+  }
+  if (shape.nonEmpty === true && value.length === 0) {
+    errors.push(err('INVALID_SCHEMA', path, 'empty-string'))
+    return
+  }
+  if (Array.isArray(shape.enum) && !shape.enum.includes(value)) {
+    errors.push(err('INVALID_SCHEMA', path, 'not-enum'))
+    return
+  }
+  if (typeof shape.enumRef === 'string') {
+    const values = ENUMS[shape.enumRef]
+    if (!Array.isArray(values) || !values.includes(value)) {
+      errors.push(err('INVALID_SCHEMA', path, 'not-enum'))
+      return
+    }
+  }
+  let pattern: unknown = shape.pattern
+  if (typeof pattern !== 'string' && typeof shape.patternRef === 'string') {
+    pattern = PATTERNS[shape.patternRef]
+  }
+  if (typeof pattern === 'string' && !patternFor(pattern).test(value)) {
+    errors.push(err('INVALID_SCHEMA', path, 'pattern-mismatch'))
+  }
+}
+
+function validateSafeIntShape(shape: Shape, value: unknown, path: string, errors: ErrorList): void {
+  if (typeof value !== 'number' || !Number.isInteger(value) || !Number.isSafeInteger(value)) {
+    errors.push(err('INVALID_SCHEMA', path, 'not-safe-integer'))
+    return
+  }
+  if (typeof shape.min === 'number' && value < shape.min) {
+    errors.push(err('INVALID_SCHEMA', path, 'below-min'))
+    return
+  }
+  if (typeof shape.max === 'number' && value > shape.max) {
+    errors.push(err('INVALID_SCHEMA', path, 'above-max'))
+    return
+  }
+  if (Array.isArray(shape.enum) && !shape.enum.includes(value)) {
+    errors.push(err('INVALID_SCHEMA', path, 'not-enum'))
+  }
+}
+
+function constMatches(expected: unknown, actual: unknown): boolean {
+  if (typeof expected === 'number') return typeof actual === 'number' && actual === expected
+  if (typeof expected === 'boolean') return typeof actual === 'boolean' && actual === expected
+  return typeof actual === typeof expected && actual === expected
+}
+
+function runCheck(check: string, value: Record<string, any>, path: string): VerdictError | null {
+  switch (check) {
+    case 'span-order':
+      if (value.end <= value.start) return err('INVALID_SCHEMA', `${path}.end`, 'span-order')
+      return null
+    case 'link-endpoints-differ':
+      if (value.from === value.to) return err('INVALID_SCHEMA', `${path}.to`, 'self-link')
+      return null
+    case 'task-depends-on-self': {
+      if (!Array.isArray(value.dependsOn)) return null
+      const index = value.dependsOn.indexOf(value.id)
+      return index >= 0 ? err('INVALID_SCHEMA', `${path}.dependsOn[${index}]`, 'self-dependency') : null
+    }
+    case 'patch-non-empty':
+      return isPlainObject(value) && Object.keys(value).length === 0
+        ? err('INVALID_SCHEMA', path, 'empty-patch')
+        : null
+    case 'audio-visual-duration': {
+      const math = timebaseMath(value.fps.numerator, value.fps.denominator, value.sampleRate)
+      if (!math.ok) return err('INVALID_SCHEMA', `${path}.durationTicks`, math.detail)
+      if (value.durationTicks % math.ticksPerFrame !== 0) {
+        return err('INVALID_SCHEMA', `${path}.durationTicks`, 'frame-alignment')
+      }
+      return null
+    }
+    case 'plan-graph':
+      return planGraphError(value, path)
+    case 'project-projection-mode':
+      if (value.spec?.mode !== value.mode) return err('INVALID_SCHEMA', `${path}.spec.mode`, 'mode-mismatch')
+      return null
+    case 'error-status': {
+      const expected = ERRORS[value.code]
+      if (expected !== value.status) return err('INVALID_SCHEMA', `${path}.status`, 'status-mismatch')
+      return null
+    }
+    case 'sse-frame-id':
+      if (String(value.data?.seq) !== value.id) return err('INVALID_SCHEMA', `${path}.id`, 'seq-mismatch')
+      return null
+    case 'create-project-spec-mode':
+      if (value.spec?.mode !== value.mode) return err('INVALID_SCHEMA', `${path}.spec.mode`, 'mode-mismatch')
+      return null
+    case 'submit-command-project':
+      if (value.command?.projectId !== value.projectId) {
+        return err('INVALID_SCHEMA', `${path}.command.projectId`, 'project-mismatch')
+      }
+      return null
+    default:
+      return err('INVALID_SCHEMA', path, `unknown-check:${check}`)
+  }
+}
+
+function planGraphError(value: Record<string, any>, path: string): VerdictError | null {
+  const tasks = value.tasks as Array<Record<string, any>>
+  const clips = value.clips as Array<Record<string, any>>
+  const links = value.links as Array<Record<string, any>>
+  const taskIds = new Set<string>()
+  for (let index = 0; index < tasks.length; index += 1) {
+    const id = String(tasks[index]?.id)
+    if (taskIds.has(id)) return err('INVALID_PLAN', `${path}.tasks[${index}].id`, 'duplicate-id')
+    taskIds.add(id)
+  }
+  const clipIds = new Set<string>()
+  for (let index = 0; index < clips.length; index += 1) {
+    const id = String(clips[index]?.id)
+    if (clipIds.has(id)) return err('INVALID_PLAN', `${path}.clips[${index}].id`, 'duplicate-id')
+    clipIds.add(id)
+  }
+  for (let index = 0; index < clips.length; index += 1) {
+    if (taskIds.has(String(clips[index]?.id))) {
+      return err('INVALID_PLAN', `${path}.clips[${index}].id`, 'duplicate-id')
+    }
+  }
+  for (let index = 0; index < tasks.length; index += 1) {
+    const dependencies = tasks[index]?.dependsOn as string[]
+    for (let depIndex = 0; depIndex < dependencies.length; depIndex += 1) {
+      if (!taskIds.has(dependencies[depIndex] ?? '')) {
+        return err('INVALID_PLAN', `${path}.tasks[${index}].dependsOn[${depIndex}]`, 'dangling-reference')
+      }
+    }
+  }
+  for (let index = 0; index < tasks.length; index += 1) {
+    const targets = tasks[index]?.targets as string[]
+    for (let targetIndex = 0; targetIndex < targets.length; targetIndex += 1) {
+      if (!clipIds.has(targets[targetIndex] ?? '')) {
+        return err('INVALID_PLAN', `${path}.tasks[${index}].targets[${targetIndex}]`, 'dangling-reference')
+      }
+    }
+  }
+  const indegree = new Map<string, number>()
+  const outgoing = new Map<string, string[]>()
+  for (const task of tasks) {
+    indegree.set(String(task.id), 0)
+    outgoing.set(String(task.id), [])
+  }
+  for (const task of tasks) {
+    const id = String(task.id)
+    for (const dependency of task.dependsOn as string[]) {
+      indegree.set(id, (indegree.get(id) ?? 0) + 1)
+      const list = outgoing.get(dependency)
+      if (list) list.push(id)
+    }
+  }
+  const queue: string[] = []
+  for (const task of tasks) {
+    const id = String(task.id)
+    if ((indegree.get(id) ?? 0) === 0) queue.push(id)
+  }
+  let visited = 0
+  while (queue.length > 0) {
+    const id = queue.shift() as string
+    visited += 1
+    for (const next of outgoing.get(id) ?? []) {
+      const count = (indegree.get(next) ?? 0) - 1
+      indegree.set(next, count)
+      if (count === 0) queue.push(next)
+    }
+  }
+  if (visited !== tasks.length) return err('INVALID_PLAN', `${path}.tasks`, 'dependency-cycle')
+
+  const nodes = new Set<string>()
+  for (const task of tasks) nodes.add(String(task.id))
+  for (const clip of clips) {
+    nodes.add(String(clip.id))
+    nodes.add(String(clip.trackId))
+    if (clip.accepted && typeof clip.accepted.resourceId === 'string') nodes.add(clip.accepted.resourceId)
+    for (const reference of clip.references as Array<Record<string, any>>) {
+      nodes.add(String(reference.resourceId))
+    }
+  }
+  for (let index = 0; index < links.length; index += 1) {
+    const link = links[index]
+    if (!nodes.has(String(link?.from))) {
+      return err('INVALID_PLAN', `${path}.links[${index}].from`, 'dangling-reference')
+    }
+    if (!nodes.has(String(link?.to))) {
+      return err('INVALID_PLAN', `${path}.links[${index}].to`, 'dangling-reference')
+    }
+  }
+  const seenLinks = new Set<string>()
+  for (let index = 0; index < links.length; index += 1) {
+    const link = links[index]
+    const key = `${String(link?.from)}\u0000${String(link?.to)}\u0000${String(link?.kind)}`
+    if (seenLinks.has(key)) return err('INVALID_PLAN', `${path}.links[${index}]`, 'duplicate-link')
+    seenLinks.add(key)
+  }
+  return null
+}
+
+function runChecks(checks: unknown, value: unknown, path: string, errors: ErrorList): void {
+  if (!Array.isArray(checks) || !isPlainObject(value)) return
+  for (const check of checks) {
+    if (typeof check !== 'string') continue
+    const problem = runCheck(check, value, path)
+    if (problem) {
+      errors.push(problem)
+      return
+    }
+  }
+}
+
+function validateShape(shape: Shape, value: unknown, path: string, errors: ErrorList): void {
+  if (typeof shape.ref === 'string') {
+    const target = CONTRACT.types[shape.ref]
+    if (!target) {
+      errors.push(err('INVALID_SCHEMA', path, 'unknown-type'))
+      return
+    }
+    validateShape(target, value, path, errors)
+    return
+  }
+  switch (shape.kind) {
+    case 'string':
+      validateStringShape(shape, value, path, errors)
+      return
+    case 'safeInt':
+      validateSafeIntShape(shape, value, path, errors)
+      return
+    case 'boolean':
+      if (typeof value !== 'boolean') errors.push(err('INVALID_SCHEMA', path, 'expected-boolean'))
+      return
+    case 'const':
+      if (!constMatches(shape.value, value)) {
+        errors.push(err('INVALID_SCHEMA', path, 'const-mismatch'))
+      }
+      return
+    case 'anyObject':
+      if (!isPlainObject(value)) {
+        errors.push(err('INVALID_SCHEMA', path, 'expected-object'))
+        return
+      }
+      validateJsonValue(value, path, errors, [])
+      return
+    case 'array': {
+      if (!Array.isArray(value)) {
+        errors.push(err('INVALID_SCHEMA', path, 'expected-array'))
+        return
+      }
+      if (typeof shape.minItems === 'number' && value.length < shape.minItems) {
+        errors.push(err('INVALID_SCHEMA', path, 'too-few-items'))
+      }
+      const seen = new Set<string>()
+      for (let index = 0; index < value.length; index += 1) {
+        const before = errors.length
+        validateShape(shape.items, value[index], `${path}[${index}]`, errors)
+        if (shape.uniqueItems === true && errors.length === before) {
+          const key = canonicalJson(value[index])
+          if (seen.has(key)) errors.push(err('INVALID_SCHEMA', `${path}[${index}]`, 'duplicate-item'))
+          else seen.add(key)
+        }
+      }
+      return
+    }
+    case 'object': {
+      if (!isPlainObject(value)) {
+        errors.push(err('INVALID_SCHEMA', path, 'expected-object'))
+        return
+      }
+      const before = errors.length
+      const fields = (shape.fields ?? {}) as Record<string, Shape>
+      for (const [field, fieldShape] of Object.entries(fields)) {
+        if (!hasOwn(value, field)) {
+          if (fieldShape.optional !== true) {
+            errors.push(err('INVALID_SCHEMA', childPath(path, field), 'missing-field'))
+          }
+        } else {
+          validateShape(fieldShape, value[field], childPath(path, field), errors)
+        }
+      }
+      for (const key of Object.keys(value).sort(compareUtf16)) {
+        if (!hasOwn(fields, key)) {
+          errors.push(err('INVALID_SCHEMA', childPath(path, key), 'unknown-field'))
+        }
+      }
+      if (errors.length === before) runChecks(shape.checks, value, path, errors)
+      return
+    }
+    case 'union': {
+      if (!isPlainObject(value)) {
+        errors.push(err('INVALID_SCHEMA', path, 'expected-object'))
+        return
+      }
+      const discriminator = String(shape.discriminator)
+      const discPath = childPath(path, discriminator)
+      if (!hasOwn(value, discriminator)) {
+        errors.push(err('INVALID_SCHEMA', discPath, 'missing-field'))
+        return
+      }
+      const discValue = value[discriminator]
+      if (typeof discValue !== 'string') {
+        errors.push(err('INVALID_SCHEMA', discPath, 'expected-string'))
+        return
+      }
+      const variants = (shape.variants ?? {}) as Record<string, Shape>
+      if (!hasOwn(variants, discValue)) {
+        errors.push(err('INVALID_SCHEMA', discPath, 'unknown-variant'))
+        return
+      }
+      validateShape(variants[discValue] as Shape, value, path, errors)
+      return
+    }
+    default:
+      errors.push(err('INVALID_SCHEMA', path, 'unknown-shape'))
+  }
+}
+
+function runRoot(typeName: string, value: unknown): Verdict {
+  const errors: ErrorList = []
+  validateShape({ ref: typeName }, value, '$', errors)
+  return errors.length === 0 ? { ok: true } : { ok: false, errors }
+}
+
+export function validateSpan(value: unknown): Verdict {
+  return runRoot('Span', value)
+}
+
+export function validateRef(value: unknown): Verdict {
+  return runRoot('Ref', value)
+}
+
+export function validateClip(value: unknown): Verdict {
+  return runRoot('Clip', value)
+}
+
+export function validateLink(value: unknown): Verdict {
+  return runRoot('Link', value)
+}
+
+export function validateTask(value: unknown): Verdict {
+  return runRoot('Task', value)
+}
+
+export function validatePlan(value: unknown): Verdict {
+  return runRoot('Plan', value)
+}
+
+export function validateProjectSpec(value: unknown): Verdict {
+  return runRoot('ProjectSpec', value)
+}
+
+export function validateProjectProjection(value: unknown): Verdict {
+  return runRoot('ProjectProjection', value)
+}
+
+export function validateCommandResult(value: unknown): Verdict {
+  return runRoot('CommandResult', value)
+}
+
+export function validateCommand(value: unknown): Verdict {
+  return runRoot('Command', value)
+}
+
+export function validateEvent(value: unknown): Verdict {
+  return runRoot('ProjectEvent', value)
+}
+
+export function validateProposal(value: unknown): Verdict {
+  return runRoot('Proposal', value)
+}
+
+export function validateIpcRequest(value: unknown): Verdict {
+  return runRoot('IpcRequest', value)
+}
+
+export function validateIpcResponse(value: unknown): Verdict {
+  return runRoot('IpcResponse', value)
+}
+
+export function validateSseFrame(value: unknown): Verdict {
+  return runRoot('SseFrame', value)
+}
+
+function scopeArray(ctx: Record<string, any>): string[] {
+  return (ctx.authorizedScope as string[]) ?? []
+}
+
+function requiredScopesFor(command: Record<string, any>): string[] {
+  const info = COMMANDS[command.type]
+  const templates = (info.requiredScopes as string[]) ?? []
+  const tokens: string[] = []
+  for (const template of templates) {
+    if (template.includes('[*]}')) {
+      const start = template.indexOf('{payload.') + '{payload.'.length
+      const end = template.indexOf('[*]}')
+      const field = template.slice(start, end)
+      const prefix = template.slice(0, template.indexOf('{'))
+      const ids = (command.payload?.[field] as unknown[]) ?? []
+      for (const id of ids) tokens.push(`${prefix}${String(id)}`)
+    } else {
+      let token = template.replace('{projectId}', String(command.projectId))
+      const match = /\{payload\.([A-Za-z0-9_]+)\}/u.exec(token)
+      if (match && match[1]) token = token.replace(match[0], String(command.payload?.[match[1]]))
+      tokens.push(token)
+    }
+  }
+  return tokens
+}
+
+export function validateCommandSubmission(command: unknown, context: unknown): Verdict {
+  const errors: ErrorList = []
+  validateShape({ ref: 'CommandContext' }, context, '$.context', errors)
+  if (errors.length > 0) return { ok: false, errors }
+  validateShape({ ref: 'Command' }, command, '$', errors)
+  if (errors.length > 0) return { ok: false, errors }
+  const cmd = command as Record<string, any>
+  const ctx = context as Record<string, any>
+  if (cmd.projectId !== ctx.projectId) {
+    return { ok: false, errors: [err('DENIED', '$.projectId', 'project-mismatch')] }
+  }
+  const scope = cmd.scope as string[]
+  const required = requiredScopesFor(cmd)
+  for (let index = 0; index < scope.length; index += 1) {
+    const token = scope[index] ?? ''
+    if (token.startsWith('project:') && token !== `project:${String(cmd.projectId)}`) {
+      return { ok: false, errors: [err('DENIED', `$.scope[${index}]`, 'project-scope-mismatch')] }
+    }
+  }
+  for (const token of required) {
+    if (!scope.includes(token)) {
+      return { ok: false, errors: [err('DENIED', '$.scope', 'missing-required-scope')] }
+    }
+  }
+  const authorized = scopeArray(ctx)
+  for (let index = 0; index < scope.length; index += 1) {
+    if (!authorized.includes(scope[index] ?? '')) {
+      return { ok: false, errors: [err('DENIED', `$.scope[${index}]`, 'scope-not-granted')] }
+    }
+  }
+  if (cmd.expectedRev !== ctx.currentRev) {
+    return { ok: false, errors: [err('STALE_REV', '$.expectedRev', 'stale-rev')] }
+  }
+  const locked = (ctx.lockedScopes as string[] | undefined) ?? []
+  for (let index = 0; index < scope.length; index += 1) {
+    if (locked.includes(scope[index] ?? '')) {
+      return { ok: false, errors: [err('LOCKED', `$.scope[${index}]`, 'locked-scope')] }
+    }
+  }
+  const requiresDigest =
+    PLAN_BOUND_COMMANDS.includes(String(cmd.type)) || COMMANDS[cmd.type]?.requiresPlanDigest === true
+  const hasDigest = hasOwn(cmd, 'planDigest')
+  if (hasDigest) {
+    const current = typeof ctx.currentPlanDigest === 'string' ? ctx.currentPlanDigest : null
+    if (current === null || current !== cmd.planDigest) {
+      return { ok: false, errors: [err('INVALID_PLAN', '$.planDigest', 'plan-digest-mismatch')] }
+    }
+  } else if (requiresDigest) {
+    return { ok: false, errors: [err('INVALID_SCHEMA', '$.planDigest', 'missing-field')] }
+  }
+  return { ok: true }
+}
+
+export function validateChatRequest(request: unknown, context: unknown): Verdict {
+  const errors: ErrorList = []
+  validateShape({ ref: 'IpcRequest' }, request, '$', errors)
+  if (errors.length > 0) return { ok: false, errors }
+  const req = request as Record<string, any>
+  if (req.op !== 'Chat') {
+    return { ok: false, errors: [err('INVALID_SCHEMA', '$.op', 'expected-chat-op')] }
+  }
+  validateShape({ ref: 'ScopeContext' }, context, '$.context', errors)
+  if (errors.length > 0) return { ok: false, errors }
+  const ctx = context as Record<string, any>
+  if (req.projectId !== ctx.projectId) {
+    return { ok: false, errors: [err('DENIED', '$.projectId', 'project-mismatch')] }
+  }
+  const scope = req.scope as string[]
+  const required = [`project:${String(req.projectId)}`]
+  for (let index = 0; index < scope.length; index += 1) {
+    const token = scope[index] ?? ''
+    if (token.startsWith('project:') && token !== `project:${String(req.projectId)}`) {
+      return { ok: false, errors: [err('DENIED', `$.scope[${index}]`, 'project-scope-mismatch')] }
+    }
+  }
+  for (const token of required) {
+    if (!scope.includes(token)) {
+      return { ok: false, errors: [err('DENIED', '$.scope', 'missing-required-scope')] }
+    }
+  }
+  const authorized = scopeArray(ctx)
+  for (let index = 0; index < scope.length; index += 1) {
+    if (!authorized.includes(scope[index] ?? '')) {
+      return { ok: false, errors: [err('DENIED', `$.scope[${index}]`, 'scope-not-granted')] }
+    }
+  }
+  return { ok: true }
+}
+
+export function validateEventForCommand(command: unknown, event: unknown): Verdict {
+  const errors: ErrorList = []
+  validateShape({ ref: 'Command' }, command, '$', errors)
+  if (errors.length > 0) return { ok: false, errors }
+  if (!isPlainObject(event)) {
+    validateShape({ ref: 'ProjectEvent' }, event, '$', errors)
+    return errors.length === 0 ? { ok: true } : { ok: false, errors }
+  }
+  const cmd = command as Record<string, any>
+  const ev = event as Record<string, any>
+  const expectedType = COMMAND_EVENTS[String(cmd.type)] ?? ''
+  if (ev.projectId !== cmd.projectId) {
+    return { ok: false, errors: [err('EVENT_CONTRACT_MISMATCH', '$.projectId', 'project-id-mismatch')] }
+  }
+  if (ev.commandId !== cmd.id) {
+    return { ok: false, errors: [err('EVENT_CONTRACT_MISMATCH', '$.commandId', 'command-id-mismatch')] }
+  }
+  if (ev.type !== expectedType) {
+    return { ok: false, errors: [err('EVENT_CONTRACT_MISMATCH', '$.type', 'event-type-mismatch')] }
+  }
+  const expectedHash = computeInputHash(cmd)
+  if (ev.inputHash !== expectedHash) {
+    return { ok: false, errors: [err('EVENT_CONTRACT_MISMATCH', '$.inputHash', 'input-hash-mismatch')] }
+  }
+  const commandHasDigest = hasOwn(cmd, 'planDigest')
+  const eventHasDigest = hasOwn(ev, 'planDigest')
+  if (commandHasDigest) {
+    if (!eventHasDigest || ev.planDigest !== cmd.planDigest) {
+      return { ok: false, errors: [err('EVENT_CONTRACT_MISMATCH', '$.planDigest', 'plan-digest-mismatch')] }
+    }
+  } else if (eventHasDigest) {
+    return { ok: false, errors: [err('EVENT_CONTRACT_MISMATCH', '$.planDigest', 'plan-digest-mismatch')] }
+  }
+  let bodiesMatch = false
+  try {
+    bodiesMatch = canonicalJson(ev.body) === canonicalJson(cmd.payload)
+  } catch {
+    bodiesMatch = false
+  }
+  if (!bodiesMatch) {
+    return { ok: false, errors: [err('EVENT_CONTRACT_MISMATCH', '$.body', 'body-mismatch')] }
+  }
+  validateShape({ ref: 'ProjectEvent' }, event, '$', errors)
+  return errors.length === 0 ? { ok: true } : { ok: false, errors }
+}
+
+export function canonicalJson(value: unknown): string {
+  if (value === null) return 'null'
+  if (typeof value === 'boolean') return value ? 'true' : 'false'
+  if (typeof value === 'number') {
+    if (!Number.isFinite(value)) throw new Error('CANONICAL_NON_FINITE_NUMBER')
+    return JSON.stringify(value)
+  }
+  if (typeof value === 'string') return JSON.stringify(value)
+  if (Array.isArray(value)) {
+    return `[${value.map((item) => canonicalJson(item)).join(',')}]`
+  }
+  if (isPlainObject(value)) {
+    const keys = Object.keys(value).sort(compareUtf16)
+    return `{${keys.map((key) => `${JSON.stringify(key)}:${canonicalJson(value[key])}`).join(',')}}`
+  }
+  throw new Error('CANONICAL_UNSUPPORTED_VALUE')
+}
+
+function sha256Hex(text: string): string {
+  return createHash('sha256').update(text, 'utf8').digest('hex')
+}
+
+export function computeInputHash(command: unknown): string {
+  if (!isPlainObject(command)) throw new Error('INPUT_HASH_REQUIRES_OBJECT')
+  const input: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(command)) {
+    if (key !== 'id') input[key] = value
+  }
+  return sha256Hex(canonicalJson(input))
+}
+
+export function computePlanDigest(plan: unknown): string {
+  return sha256Hex(canonicalJson(plan))
+}
+
+export function decideIdempotency(
+  existingInputHash: string | null,
+  command: unknown,
+): IdempotencyDecision {
+  const inputHash = computeInputHash(command)
+  if (existingInputHash === null) return { decision: 'NEW', inputHash }
+  if (existingInputHash === inputHash) return { decision: 'REPLAY', inputHash }
+  return { decision: 'CONFLICT', code: 'IDEMPOTENCY_CONFLICT', inputHash }
+}
+
+export function computeTimebase(fps: unknown, sampleRate: unknown): ValueVerdict<TimebaseInfo> {
+  const errors: ErrorList = []
+  validateShape({ ref: 'Rational' }, fps, '$.fps', errors)
+  validateShape({ kind: 'safeInt', min: 1 }, sampleRate, '$.sampleRate', errors)
+  if (errors.length > 0) return { ok: false, errors }
+  const rational = fps as { numerator: number; denominator: number }
+  const math = timebaseMath(rational.numerator, rational.denominator, sampleRate as number)
+  if (!math.ok) return { ok: false, errors: [err('INVALID_SCHEMA', '$', math.detail)] }
+  return { ok: true, value: { timebase: math.timebase, ticksPerFrame: math.ticksPerFrame } }
+}
+
+export function frameRangeToSpan(
+  startFrame: unknown,
+  endFrame: unknown,
+  fps: unknown,
+  sampleRate: unknown,
+): ValueVerdict<Span> {
+  const errors: ErrorList = []
+  validateShape({ kind: 'safeInt', min: 0 }, startFrame, '$.startFrame', errors)
+  validateShape({ kind: 'safeInt', min: 0 }, endFrame, '$.endFrame', errors)
+  validateShape({ ref: 'Rational' }, fps, '$.fps', errors)
+  validateShape({ kind: 'safeInt', min: 1 }, sampleRate, '$.sampleRate', errors)
+  if (errors.length > 0) return { ok: false, errors }
+  const start = startFrame as number
+  const end = endFrame as number
+  if (end <= start) return { ok: false, errors: [err('INVALID_SCHEMA', '$.endFrame', 'span-order')] }
+  const rational = fps as { numerator: number; denominator: number }
+  const math = timebaseMath(rational.numerator, rational.denominator, sampleRate as number)
+  if (!math.ok) return { ok: false, errors: [err('INVALID_SCHEMA', '$', math.detail)] }
+  if (start > Math.floor(MAX_SAFE_INTEGER / math.ticksPerFrame)) {
+    return { ok: false, errors: [err('INVALID_SCHEMA', '$.startFrame', 'tick-overflow')] }
+  }
+  if (end > Math.floor(MAX_SAFE_INTEGER / math.ticksPerFrame)) {
+    return { ok: false, errors: [err('INVALID_SCHEMA', '$.endFrame', 'tick-overflow')] }
+  }
+  return {
+    ok: true,
+    value: { start: start * math.ticksPerFrame, end: end * math.ticksPerFrame },
+  }
+}

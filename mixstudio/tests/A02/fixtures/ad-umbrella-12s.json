@@ -1,0 +1,4103 @@
+{
+  "meta": {
+    "schema": "mixstudio-r3/a02-fixture/v1",
+    "fixture": true,
+    "synthetic": true,
+    "realEvidence": false,
+    "task": "MSR3-A02",
+    "kind": "ad",
+    "label": "广告",
+    "journey": "J1",
+    "note": "Synthetic schema-only contract fixture. Never used as real media, provider, SDK or acceptance evidence."
+  },
+  "project": {
+    "id": "proj-ad-umbrella-j1",
+    "rev": 6,
+    "name": "雨伞广告 12s",
+    "mode": "audio-visual",
+    "spec": {
+      "mode": "audio-visual",
+      "fps": {
+        "numerator": 25,
+        "denominator": 1
+      },
+      "sampleRate": 48000,
+      "durationTicks": 576000,
+      "width": 1920,
+      "height": 1080
+    },
+    "brief": "12 second umbrella advertisement with independent price tag, narration, music and rain.",
+    "sourceRefs": [
+      {
+        "resourceId": "res-umbrella-sku",
+        "versionId": "ver-sku-1",
+        "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+      },
+      {
+        "resourceId": "res-rain-bed",
+        "versionId": "ver-rain-1",
+        "digest": "4ad52038e23c44876f4768effe2ac27e48ae798583c7e5be344c0b367085d66c"
+      }
+    ],
+    "planDigest": "8f79440959c6dade6851ab7ee7431b9ffb9f0ccc9985fa6f246d3095ab7b7a55"
+  },
+  "plan": {
+    "schemaVersion": "1",
+    "planRev": 1,
+    "assumptions": [
+      "synthetic-contract-fixture",
+      "price fact 9900 CNY"
+    ],
+    "alternatives": [
+      "single-shot product hero"
+    ],
+    "tasks": [
+      {
+        "planRev": 1,
+        "version": "1.0.0",
+        "id": "task-shots",
+        "definitionId": "def-shot-gen",
+        "dependsOn": [],
+        "targets": [
+          "clip-shot-1",
+          "clip-shot-2",
+          "clip-shot-3",
+          "clip-shot-4"
+        ],
+        "capabilityId": "video.shot",
+        "inputs": [
+          {
+            "resourceId": "res-umbrella-sku",
+            "versionId": "ver-sku-1",
+            "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+          }
+        ],
+        "checks": [
+          "frame-count",
+          "product-visible"
+        ],
+        "effect": "provider"
+      },
+      {
+        "planRev": 1,
+        "version": "1.0.0",
+        "id": "task-price-tag",
+        "definitionId": "def-price-tag",
+        "dependsOn": [],
+        "targets": [
+          "clip-price-tag"
+        ],
+        "capabilityId": "video.overlay",
+        "inputs": [
+          {
+            "resourceId": "res-umbrella-sku",
+            "versionId": "ver-sku-1",
+            "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+          }
+        ],
+        "checks": [
+          "fact-consistency"
+        ],
+        "effect": "local"
+      },
+      {
+        "planRev": 1,
+        "version": "1.0.0",
+        "id": "task-narration",
+        "definitionId": "def-narration",
+        "dependsOn": [],
+        "targets": [
+          "clip-narration"
+        ],
+        "capabilityId": "audio.tts",
+        "inputs": [
+          {
+            "resourceId": "res-umbrella-sku",
+            "versionId": "ver-sku-1",
+            "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+          }
+        ],
+        "checks": [
+          "loudness"
+        ],
+        "effect": "provider"
+      },
+      {
+        "planRev": 1,
+        "version": "1.0.0",
+        "id": "task-music",
+        "definitionId": "def-music-select",
+        "dependsOn": [],
+        "targets": [
+          "clip-music"
+        ],
+        "capabilityId": "audio.select",
+        "inputs": [
+          {
+            "resourceId": "res-music-bed",
+            "versionId": "ver-music-1",
+            "digest": "8721383398d1c5fca474fa511c4a581c74b1776f211f666db1a3b2247b30500f"
+          }
+        ],
+        "checks": [
+          "bed-level"
+        ],
+        "effect": "local"
+      },
+      {
+        "planRev": 1,
+        "version": "1.0.0",
+        "id": "task-mix",
+        "definitionId": "def-audio-mix",
+        "dependsOn": [
+          "task-narration",
+          "task-music"
+        ],
+        "targets": [
+          "clip-narration",
+          "clip-music",
+          "clip-rain"
+        ],
+        "capabilityId": "audio.mix",
+        "inputs": [
+          {
+            "resourceId": "res-rain-bed",
+            "versionId": "ver-rain-1",
+            "digest": "4ad52038e23c44876f4768effe2ac27e48ae798583c7e5be344c0b367085d66c"
+          },
+          {
+            "resourceId": "res-music-bed",
+            "versionId": "ver-music-1",
+            "digest": "8721383398d1c5fca474fa511c4a581c74b1776f211f666db1a3b2247b30500f"
+          }
+        ],
+        "checks": [
+          "peak-level"
+        ],
+        "effect": "local"
+      },
+      {
+        "planRev": 1,
+        "version": "1.0.0",
+        "id": "task-compose",
+        "definitionId": "def-compose",
+        "dependsOn": [
+          "task-shots",
+          "task-price-tag",
+          "task-mix"
+        ],
+        "targets": [
+          "clip-shot-1",
+          "clip-shot-2",
+          "clip-shot-3",
+          "clip-shot-4",
+          "clip-price-tag"
+        ],
+        "capabilityId": "video.compose",
+        "inputs": [
+          {
+            "resourceId": "res-umbrella-sku",
+            "versionId": "ver-sku-1",
+            "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+          },
+          {
+            "resourceId": "res-rain-bed",
+            "versionId": "ver-rain-1",
+            "digest": "4ad52038e23c44876f4768effe2ac27e48ae798583c7e5be344c0b367085d66c"
+          }
+        ],
+        "checks": [
+          "duration",
+          "price-consistency"
+        ],
+        "effect": "local"
+      }
+    ],
+    "clips": [
+      {
+        "sourceIn": 0,
+        "constraints": [
+          "keep-umbrella-visible"
+        ],
+        "references": [
+          {
+            "resourceId": "res-umbrella-sku",
+            "versionId": "ver-sku-1",
+            "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+          }
+        ],
+        "transforms": {
+          "opacity": 1,
+          "fit": "contain"
+        },
+        "locked": false,
+        "id": "clip-shot-1",
+        "trackId": "track-main",
+        "span": {
+          "start": 0,
+          "end": 144000
+        },
+        "role": "shot",
+        "intent": "opening rain over umbrella",
+        "accepted": {
+          "resourceId": "res-shot-1",
+          "versionId": "ver-shot-1-a",
+          "digest": "e676f50ec2dca8d3b1f124b36a2f5a2733e26041238dc984f4d75e10fb1017ab"
+        }
+      },
+      {
+        "sourceIn": 57600,
+        "constraints": [
+          "keep-umbrella-visible"
+        ],
+        "references": [
+          {
+            "resourceId": "res-umbrella-sku",
+            "versionId": "ver-sku-1",
+            "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+          }
+        ],
+        "transforms": {
+          "opacity": 1,
+          "fit": "contain"
+        },
+        "locked": false,
+        "id": "clip-shot-2",
+        "trackId": "track-main",
+        "span": {
+          "start": 144000,
+          "end": 288000
+        },
+        "role": "shot",
+        "intent": "product detail in rain",
+        "accepted": {
+          "resourceId": "res-shot-2",
+          "versionId": "ver-shot-2-a",
+          "digest": "d57bb122bebfd5e6013c4c7d71ebe4cb4dafc55da3e47ab8eeaca4982e1209c1"
+        }
+      },
+      {
+        "sourceIn": 0,
+        "constraints": [
+          "keep-product-visible",
+          "price-in-frame"
+        ],
+        "references": [
+          {
+            "resourceId": "res-umbrella-sku",
+            "versionId": "ver-sku-1",
+            "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+          }
+        ],
+        "transforms": {
+          "opacity": 1,
+          "fit": "contain"
+        },
+        "locked": false,
+        "id": "clip-shot-3",
+        "trackId": "track-main",
+        "span": {
+          "start": 288000,
+          "end": 432000
+        },
+        "role": "shot",
+        "intent": "third shot holds umbrella and price tag",
+        "accepted": {
+          "resourceId": "res-shot-3",
+          "versionId": "ver-shot-3-a",
+          "digest": "b4d5f85de0691d2e5c053197e115e1bff411cc61483e045e126554743fb5b3b8"
+        }
+      },
+      {
+        "sourceIn": 115200,
+        "constraints": [
+          "keep-product-visible"
+        ],
+        "references": [
+          {
+            "resourceId": "res-umbrella-sku",
+            "versionId": "ver-sku-1",
+            "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+          }
+        ],
+        "transforms": {
+          "opacity": 1,
+          "fit": "contain"
+        },
+        "locked": false,
+        "id": "clip-shot-4",
+        "trackId": "track-main",
+        "span": {
+          "start": 432000,
+          "end": 576000
+        },
+        "role": "shot",
+        "intent": "closing call to action",
+        "accepted": {
+          "resourceId": "res-shot-4",
+          "versionId": "ver-shot-4-a",
+          "digest": "59d8c66834c3d2187a7d4bf0845ce53303631383c03bb6bb0105ee6db2af63cd"
+        }
+      },
+      {
+        "sourceIn": 0,
+        "constraints": [
+          "price-consistent-with-fact"
+        ],
+        "references": [
+          {
+            "resourceId": "res-umbrella-sku",
+            "versionId": "ver-sku-1",
+            "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+          }
+        ],
+        "transforms": {
+          "fontPx": 64,
+          "x": 1340,
+          "y": 860
+        },
+        "locked": false,
+        "id": "clip-price-tag",
+        "trackId": "track-overlay",
+        "span": {
+          "start": 288000,
+          "end": 432000
+        },
+        "role": "overlay",
+        "intent": "independent price tag overlay"
+      },
+      {
+        "sourceIn": 0,
+        "constraints": [
+          "price-spoken-matches-fact"
+        ],
+        "references": [
+          {
+            "resourceId": "res-umbrella-sku",
+            "versionId": "ver-sku-1",
+            "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+          }
+        ],
+        "transforms": {
+          "gainDb": 0,
+          "fadeMs": 0
+        },
+        "locked": false,
+        "id": "clip-narration",
+        "trackId": "track-narration",
+        "span": {
+          "start": 0,
+          "end": 576000
+        },
+        "role": "audio",
+        "intent": "voiceover with price mention"
+      },
+      {
+        "sourceIn": 48000,
+        "constraints": [],
+        "references": [
+          {
+            "resourceId": "res-music-bed",
+            "versionId": "ver-music-1",
+            "digest": "8721383398d1c5fca474fa511c4a581c74b1776f211f666db1a3b2247b30500f"
+          }
+        ],
+        "transforms": {
+          "gainDb": -12,
+          "fadeMs": 1000
+        },
+        "locked": false,
+        "id": "clip-music",
+        "trackId": "track-music",
+        "span": {
+          "start": 0,
+          "end": 576000
+        },
+        "role": "audio",
+        "intent": "music bed under the whole spot"
+      },
+      {
+        "sourceIn": 0,
+        "constraints": [],
+        "references": [
+          {
+            "resourceId": "res-rain-bed",
+            "versionId": "ver-rain-1",
+            "digest": "4ad52038e23c44876f4768effe2ac27e48ae798583c7e5be344c0b367085d66c"
+          }
+        ],
+        "transforms": {
+          "gainDb": -6,
+          "fadeMs": 1000
+        },
+        "locked": false,
+        "id": "clip-rain",
+        "trackId": "track-rain",
+        "span": {
+          "start": 0,
+          "end": 576000
+        },
+        "role": "audio",
+        "intent": "rain ambience under the whole spot"
+      }
+    ],
+    "links": [
+      {
+        "from": "task-shots",
+        "to": "clip-shot-1",
+        "kind": "produces",
+        "hard": true
+      },
+      {
+        "from": "task-shots",
+        "to": "clip-shot-2",
+        "kind": "produces",
+        "hard": true
+      },
+      {
+        "from": "task-shots",
+        "to": "clip-shot-3",
+        "kind": "produces",
+        "hard": true
+      },
+      {
+        "from": "task-shots",
+        "to": "clip-shot-4",
+        "kind": "produces",
+        "hard": true
+      },
+      {
+        "from": "task-price-tag",
+        "to": "clip-price-tag",
+        "kind": "produces",
+        "hard": true
+      },
+      {
+        "from": "task-narration",
+        "to": "clip-narration",
+        "kind": "produces",
+        "hard": true
+      },
+      {
+        "from": "task-music",
+        "to": "clip-music",
+        "kind": "produces",
+        "hard": true
+      },
+      {
+        "from": "task-mix",
+        "to": "clip-rain",
+        "kind": "produces",
+        "hard": true
+      },
+      {
+        "from": "clip-price-tag",
+        "to": "res-umbrella-sku",
+        "kind": "references",
+        "field": "product.price",
+        "span": {
+          "start": 288000,
+          "end": 432000
+        },
+        "hard": true
+      },
+      {
+        "from": "clip-price-tag",
+        "to": "track-overlay",
+        "kind": "places",
+        "hard": true
+      },
+      {
+        "from": "task-compose",
+        "to": "clip-shot-3",
+        "kind": "checks",
+        "span": {
+          "start": 288000,
+          "end": 432000
+        },
+        "hard": false
+      }
+    ]
+  },
+  "commands": [
+    {
+      "name": "cmd-ad-plan:Plan",
+      "command": {
+        "id": "cmd-ad-plan",
+        "projectId": "proj-ad-umbrella-j1",
+        "expectedRev": 6,
+        "type": "Plan",
+        "payload": {
+          "plan": {
+            "schemaVersion": "1",
+            "planRev": 1,
+            "assumptions": [
+              "synthetic-contract-fixture",
+              "price fact 9900 CNY"
+            ],
+            "alternatives": [
+              "single-shot product hero"
+            ],
+            "tasks": [
+              {
+                "planRev": 1,
+                "version": "1.0.0",
+                "id": "task-shots",
+                "definitionId": "def-shot-gen",
+                "dependsOn": [],
+                "targets": [
+                  "clip-shot-1",
+                  "clip-shot-2",
+                  "clip-shot-3",
+                  "clip-shot-4"
+                ],
+                "capabilityId": "video.shot",
+                "inputs": [
+                  {
+                    "resourceId": "res-umbrella-sku",
+                    "versionId": "ver-sku-1",
+                    "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                  }
+                ],
+                "checks": [
+                  "frame-count",
+                  "product-visible"
+                ],
+                "effect": "provider"
+              },
+              {
+                "planRev": 1,
+                "version": "1.0.0",
+                "id": "task-price-tag",
+                "definitionId": "def-price-tag",
+                "dependsOn": [],
+                "targets": [
+                  "clip-price-tag"
+                ],
+                "capabilityId": "video.overlay",
+                "inputs": [
+                  {
+                    "resourceId": "res-umbrella-sku",
+                    "versionId": "ver-sku-1",
+                    "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                  }
+                ],
+                "checks": [
+                  "fact-consistency"
+                ],
+                "effect": "local"
+              },
+              {
+                "planRev": 1,
+                "version": "1.0.0",
+                "id": "task-narration",
+                "definitionId": "def-narration",
+                "dependsOn": [],
+                "targets": [
+                  "clip-narration"
+                ],
+                "capabilityId": "audio.tts",
+                "inputs": [
+                  {
+                    "resourceId": "res-umbrella-sku",
+                    "versionId": "ver-sku-1",
+                    "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                  }
+                ],
+                "checks": [
+                  "loudness"
+                ],
+                "effect": "provider"
+              },
+              {
+                "planRev": 1,
+                "version": "1.0.0",
+                "id": "task-music",
+                "definitionId": "def-music-select",
+                "dependsOn": [],
+                "targets": [
+                  "clip-music"
+                ],
+                "capabilityId": "audio.select",
+                "inputs": [
+                  {
+                    "resourceId": "res-music-bed",
+                    "versionId": "ver-music-1",
+                    "digest": "8721383398d1c5fca474fa511c4a581c74b1776f211f666db1a3b2247b30500f"
+                  }
+                ],
+                "checks": [
+                  "bed-level"
+                ],
+                "effect": "local"
+              },
+              {
+                "planRev": 1,
+                "version": "1.0.0",
+                "id": "task-mix",
+                "definitionId": "def-audio-mix",
+                "dependsOn": [
+                  "task-narration",
+                  "task-music"
+                ],
+                "targets": [
+                  "clip-narration",
+                  "clip-music",
+                  "clip-rain"
+                ],
+                "capabilityId": "audio.mix",
+                "inputs": [
+                  {
+                    "resourceId": "res-rain-bed",
+                    "versionId": "ver-rain-1",
+                    "digest": "4ad52038e23c44876f4768effe2ac27e48ae798583c7e5be344c0b367085d66c"
+                  },
+                  {
+                    "resourceId": "res-music-bed",
+                    "versionId": "ver-music-1",
+                    "digest": "8721383398d1c5fca474fa511c4a581c74b1776f211f666db1a3b2247b30500f"
+                  }
+                ],
+                "checks": [
+                  "peak-level"
+                ],
+                "effect": "local"
+              },
+              {
+                "planRev": 1,
+                "version": "1.0.0",
+                "id": "task-compose",
+                "definitionId": "def-compose",
+                "dependsOn": [
+                  "task-shots",
+                  "task-price-tag",
+                  "task-mix"
+                ],
+                "targets": [
+                  "clip-shot-1",
+                  "clip-shot-2",
+                  "clip-shot-3",
+                  "clip-shot-4",
+                  "clip-price-tag"
+                ],
+                "capabilityId": "video.compose",
+                "inputs": [
+                  {
+                    "resourceId": "res-umbrella-sku",
+                    "versionId": "ver-sku-1",
+                    "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                  },
+                  {
+                    "resourceId": "res-rain-bed",
+                    "versionId": "ver-rain-1",
+                    "digest": "4ad52038e23c44876f4768effe2ac27e48ae798583c7e5be344c0b367085d66c"
+                  }
+                ],
+                "checks": [
+                  "duration",
+                  "price-consistency"
+                ],
+                "effect": "local"
+              }
+            ],
+            "clips": [
+              {
+                "sourceIn": 0,
+                "constraints": [
+                  "keep-umbrella-visible"
+                ],
+                "references": [
+                  {
+                    "resourceId": "res-umbrella-sku",
+                    "versionId": "ver-sku-1",
+                    "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                  }
+                ],
+                "transforms": {
+                  "opacity": 1,
+                  "fit": "contain"
+                },
+                "locked": false,
+                "id": "clip-shot-1",
+                "trackId": "track-main",
+                "span": {
+                  "start": 0,
+                  "end": 144000
+                },
+                "role": "shot",
+                "intent": "opening rain over umbrella",
+                "accepted": {
+                  "resourceId": "res-shot-1",
+                  "versionId": "ver-shot-1-a",
+                  "digest": "e676f50ec2dca8d3b1f124b36a2f5a2733e26041238dc984f4d75e10fb1017ab"
+                }
+              },
+              {
+                "sourceIn": 57600,
+                "constraints": [
+                  "keep-umbrella-visible"
+                ],
+                "references": [
+                  {
+                    "resourceId": "res-umbrella-sku",
+                    "versionId": "ver-sku-1",
+                    "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                  }
+                ],
+                "transforms": {
+                  "opacity": 1,
+                  "fit": "contain"
+                },
+                "locked": false,
+                "id": "clip-shot-2",
+                "trackId": "track-main",
+                "span": {
+                  "start": 144000,
+                  "end": 288000
+                },
+                "role": "shot",
+                "intent": "product detail in rain",
+                "accepted": {
+                  "resourceId": "res-shot-2",
+                  "versionId": "ver-shot-2-a",
+                  "digest": "d57bb122bebfd5e6013c4c7d71ebe4cb4dafc55da3e47ab8eeaca4982e1209c1"
+                }
+              },
+              {
+                "sourceIn": 0,
+                "constraints": [
+                  "keep-product-visible",
+                  "price-in-frame"
+                ],
+                "references": [
+                  {
+                    "resourceId": "res-umbrella-sku",
+                    "versionId": "ver-sku-1",
+                    "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                  }
+                ],
+                "transforms": {
+                  "opacity": 1,
+                  "fit": "contain"
+                },
+                "locked": false,
+                "id": "clip-shot-3",
+                "trackId": "track-main",
+                "span": {
+                  "start": 288000,
+                  "end": 432000
+                },
+                "role": "shot",
+                "intent": "third shot holds umbrella and price tag",
+                "accepted": {
+                  "resourceId": "res-shot-3",
+                  "versionId": "ver-shot-3-a",
+                  "digest": "b4d5f85de0691d2e5c053197e115e1bff411cc61483e045e126554743fb5b3b8"
+                }
+              },
+              {
+                "sourceIn": 115200,
+                "constraints": [
+                  "keep-product-visible"
+                ],
+                "references": [
+                  {
+                    "resourceId": "res-umbrella-sku",
+                    "versionId": "ver-sku-1",
+                    "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                  }
+                ],
+                "transforms": {
+                  "opacity": 1,
+                  "fit": "contain"
+                },
+                "locked": false,
+                "id": "clip-shot-4",
+                "trackId": "track-main",
+                "span": {
+                  "start": 432000,
+                  "end": 576000
+                },
+                "role": "shot",
+                "intent": "closing call to action",
+                "accepted": {
+                  "resourceId": "res-shot-4",
+                  "versionId": "ver-shot-4-a",
+                  "digest": "59d8c66834c3d2187a7d4bf0845ce53303631383c03bb6bb0105ee6db2af63cd"
+                }
+              },
+              {
+                "sourceIn": 0,
+                "constraints": [
+                  "price-consistent-with-fact"
+                ],
+                "references": [
+                  {
+                    "resourceId": "res-umbrella-sku",
+                    "versionId": "ver-sku-1",
+                    "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                  }
+                ],
+                "transforms": {
+                  "fontPx": 64,
+                  "x": 1340,
+                  "y": 860
+                },
+                "locked": false,
+                "id": "clip-price-tag",
+                "trackId": "track-overlay",
+                "span": {
+                  "start": 288000,
+                  "end": 432000
+                },
+                "role": "overlay",
+                "intent": "independent price tag overlay"
+              },
+              {
+                "sourceIn": 0,
+                "constraints": [
+                  "price-spoken-matches-fact"
+                ],
+                "references": [
+                  {
+                    "resourceId": "res-umbrella-sku",
+                    "versionId": "ver-sku-1",
+                    "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                  }
+                ],
+                "transforms": {
+                  "gainDb": 0,
+                  "fadeMs": 0
+                },
+                "locked": false,
+                "id": "clip-narration",
+                "trackId": "track-narration",
+                "span": {
+                  "start": 0,
+                  "end": 576000
+                },
+                "role": "audio",
+                "intent": "voiceover with price mention"
+              },
+              {
+                "sourceIn": 48000,
+                "constraints": [],
+                "references": [
+                  {
+                    "resourceId": "res-music-bed",
+                    "versionId": "ver-music-1",
+                    "digest": "8721383398d1c5fca474fa511c4a581c74b1776f211f666db1a3b2247b30500f"
+                  }
+                ],
+                "transforms": {
+                  "gainDb": -12,
+                  "fadeMs": 1000
+                },
+                "locked": false,
+                "id": "clip-music",
+                "trackId": "track-music",
+                "span": {
+                  "start": 0,
+                  "end": 576000
+                },
+                "role": "audio",
+                "intent": "music bed under the whole spot"
+              },
+              {
+                "sourceIn": 0,
+                "constraints": [],
+                "references": [
+                  {
+                    "resourceId": "res-rain-bed",
+                    "versionId": "ver-rain-1",
+                    "digest": "4ad52038e23c44876f4768effe2ac27e48ae798583c7e5be344c0b367085d66c"
+                  }
+                ],
+                "transforms": {
+                  "gainDb": -6,
+                  "fadeMs": 1000
+                },
+                "locked": false,
+                "id": "clip-rain",
+                "trackId": "track-rain",
+                "span": {
+                  "start": 0,
+                  "end": 576000
+                },
+                "role": "audio",
+                "intent": "rain ambience under the whole spot"
+              }
+            ],
+            "links": [
+              {
+                "from": "task-shots",
+                "to": "clip-shot-1",
+                "kind": "produces",
+                "hard": true
+              },
+              {
+                "from": "task-shots",
+                "to": "clip-shot-2",
+                "kind": "produces",
+                "hard": true
+              },
+              {
+                "from": "task-shots",
+                "to": "clip-shot-3",
+                "kind": "produces",
+                "hard": true
+              },
+              {
+                "from": "task-shots",
+                "to": "clip-shot-4",
+                "kind": "produces",
+                "hard": true
+              },
+              {
+                "from": "task-price-tag",
+                "to": "clip-price-tag",
+                "kind": "produces",
+                "hard": true
+              },
+              {
+                "from": "task-narration",
+                "to": "clip-narration",
+                "kind": "produces",
+                "hard": true
+              },
+              {
+                "from": "task-music",
+                "to": "clip-music",
+                "kind": "produces",
+                "hard": true
+              },
+              {
+                "from": "task-mix",
+                "to": "clip-rain",
+                "kind": "produces",
+                "hard": true
+              },
+              {
+                "from": "clip-price-tag",
+                "to": "res-umbrella-sku",
+                "kind": "references",
+                "field": "product.price",
+                "span": {
+                  "start": 288000,
+                  "end": 432000
+                },
+                "hard": true
+              },
+              {
+                "from": "clip-price-tag",
+                "to": "track-overlay",
+                "kind": "places",
+                "hard": true
+              },
+              {
+                "from": "task-compose",
+                "to": "clip-shot-3",
+                "kind": "checks",
+                "span": {
+                  "start": 288000,
+                  "end": 432000
+                },
+                "hard": false
+              }
+            ]
+          }
+        },
+        "scope": [
+          "project:proj-ad-umbrella-j1"
+        ]
+      },
+      "context": {
+        "projectId": "proj-ad-umbrella-j1",
+        "currentRev": 6,
+        "authorizedScope": [
+          "project:proj-ad-umbrella-j1"
+        ],
+        "currentPlanDigest": "8f79440959c6dade6851ab7ee7431b9ffb9f0ccc9985fa6f246d3095ab7b7a55",
+        "lockedScopes": []
+      }
+    },
+    {
+      "name": "cmd-ad-revise:RevisePlan",
+      "command": {
+        "id": "cmd-ad-revise",
+        "projectId": "proj-ad-umbrella-j1",
+        "expectedRev": 6,
+        "type": "RevisePlan",
+        "payload": {
+          "plan": {
+            "schemaVersion": "1",
+            "planRev": 2,
+            "assumptions": [
+              "synthetic-contract-fixture",
+              "price fact 9900 CNY",
+              "keep third shot price tag for 5 seconds"
+            ],
+            "alternatives": [
+              "single-shot product hero"
+            ],
+            "tasks": [
+              {
+                "planRev": 1,
+                "version": "1.0.0",
+                "id": "task-shots",
+                "definitionId": "def-shot-gen",
+                "dependsOn": [],
+                "targets": [
+                  "clip-shot-1",
+                  "clip-shot-2",
+                  "clip-shot-3",
+                  "clip-shot-4"
+                ],
+                "capabilityId": "video.shot",
+                "inputs": [
+                  {
+                    "resourceId": "res-umbrella-sku",
+                    "versionId": "ver-sku-1",
+                    "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                  }
+                ],
+                "checks": [
+                  "frame-count",
+                  "product-visible"
+                ],
+                "effect": "provider"
+              },
+              {
+                "planRev": 1,
+                "version": "1.0.0",
+                "id": "task-price-tag",
+                "definitionId": "def-price-tag",
+                "dependsOn": [],
+                "targets": [
+                  "clip-price-tag"
+                ],
+                "capabilityId": "video.overlay",
+                "inputs": [
+                  {
+                    "resourceId": "res-umbrella-sku",
+                    "versionId": "ver-sku-1",
+                    "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                  }
+                ],
+                "checks": [
+                  "fact-consistency"
+                ],
+                "effect": "local"
+              },
+              {
+                "planRev": 1,
+                "version": "1.0.0",
+                "id": "task-narration",
+                "definitionId": "def-narration",
+                "dependsOn": [],
+                "targets": [
+                  "clip-narration"
+                ],
+                "capabilityId": "audio.tts",
+                "inputs": [
+                  {
+                    "resourceId": "res-umbrella-sku",
+                    "versionId": "ver-sku-1",
+                    "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                  }
+                ],
+                "checks": [
+                  "loudness"
+                ],
+                "effect": "provider"
+              },
+              {
+                "planRev": 1,
+                "version": "1.0.0",
+                "id": "task-music",
+                "definitionId": "def-music-select",
+                "dependsOn": [],
+                "targets": [
+                  "clip-music"
+                ],
+                "capabilityId": "audio.select",
+                "inputs": [
+                  {
+                    "resourceId": "res-music-bed",
+                    "versionId": "ver-music-1",
+                    "digest": "8721383398d1c5fca474fa511c4a581c74b1776f211f666db1a3b2247b30500f"
+                  }
+                ],
+                "checks": [
+                  "bed-level"
+                ],
+                "effect": "local"
+              },
+              {
+                "planRev": 1,
+                "version": "1.0.0",
+                "id": "task-mix",
+                "definitionId": "def-audio-mix",
+                "dependsOn": [
+                  "task-narration",
+                  "task-music"
+                ],
+                "targets": [
+                  "clip-narration",
+                  "clip-music",
+                  "clip-rain"
+                ],
+                "capabilityId": "audio.mix",
+                "inputs": [
+                  {
+                    "resourceId": "res-rain-bed",
+                    "versionId": "ver-rain-1",
+                    "digest": "4ad52038e23c44876f4768effe2ac27e48ae798583c7e5be344c0b367085d66c"
+                  },
+                  {
+                    "resourceId": "res-music-bed",
+                    "versionId": "ver-music-1",
+                    "digest": "8721383398d1c5fca474fa511c4a581c74b1776f211f666db1a3b2247b30500f"
+                  }
+                ],
+                "checks": [
+                  "peak-level"
+                ],
+                "effect": "local"
+              },
+              {
+                "planRev": 1,
+                "version": "1.0.0",
+                "id": "task-compose",
+                "definitionId": "def-compose",
+                "dependsOn": [
+                  "task-shots",
+                  "task-price-tag",
+                  "task-mix"
+                ],
+                "targets": [
+                  "clip-shot-1",
+                  "clip-shot-2",
+                  "clip-shot-3",
+                  "clip-shot-4",
+                  "clip-price-tag"
+                ],
+                "capabilityId": "video.compose",
+                "inputs": [
+                  {
+                    "resourceId": "res-umbrella-sku",
+                    "versionId": "ver-sku-1",
+                    "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                  },
+                  {
+                    "resourceId": "res-rain-bed",
+                    "versionId": "ver-rain-1",
+                    "digest": "4ad52038e23c44876f4768effe2ac27e48ae798583c7e5be344c0b367085d66c"
+                  }
+                ],
+                "checks": [
+                  "duration",
+                  "price-consistency"
+                ],
+                "effect": "local"
+              }
+            ],
+            "clips": [
+              {
+                "sourceIn": 0,
+                "constraints": [
+                  "keep-umbrella-visible"
+                ],
+                "references": [
+                  {
+                    "resourceId": "res-umbrella-sku",
+                    "versionId": "ver-sku-1",
+                    "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                  }
+                ],
+                "transforms": {
+                  "opacity": 1,
+                  "fit": "contain"
+                },
+                "locked": false,
+                "id": "clip-shot-1",
+                "trackId": "track-main",
+                "span": {
+                  "start": 0,
+                  "end": 144000
+                },
+                "role": "shot",
+                "intent": "opening rain over umbrella",
+                "accepted": {
+                  "resourceId": "res-shot-1",
+                  "versionId": "ver-shot-1-a",
+                  "digest": "e676f50ec2dca8d3b1f124b36a2f5a2733e26041238dc984f4d75e10fb1017ab"
+                }
+              },
+              {
+                "sourceIn": 57600,
+                "constraints": [
+                  "keep-umbrella-visible"
+                ],
+                "references": [
+                  {
+                    "resourceId": "res-umbrella-sku",
+                    "versionId": "ver-sku-1",
+                    "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                  }
+                ],
+                "transforms": {
+                  "opacity": 1,
+                  "fit": "contain"
+                },
+                "locked": false,
+                "id": "clip-shot-2",
+                "trackId": "track-main",
+                "span": {
+                  "start": 144000,
+                  "end": 288000
+                },
+                "role": "shot",
+                "intent": "product detail in rain",
+                "accepted": {
+                  "resourceId": "res-shot-2",
+                  "versionId": "ver-shot-2-a",
+                  "digest": "d57bb122bebfd5e6013c4c7d71ebe4cb4dafc55da3e47ab8eeaca4982e1209c1"
+                }
+              },
+              {
+                "sourceIn": 0,
+                "constraints": [
+                  "keep-product-visible",
+                  "price-in-frame"
+                ],
+                "references": [
+                  {
+                    "resourceId": "res-umbrella-sku",
+                    "versionId": "ver-sku-1",
+                    "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                  }
+                ],
+                "transforms": {
+                  "opacity": 1,
+                  "fit": "contain"
+                },
+                "locked": false,
+                "id": "clip-shot-3",
+                "trackId": "track-main",
+                "span": {
+                  "start": 288000,
+                  "end": 432000
+                },
+                "role": "shot",
+                "intent": "third shot holds umbrella and price tag",
+                "accepted": {
+                  "resourceId": "res-shot-3",
+                  "versionId": "ver-shot-3-a",
+                  "digest": "b4d5f85de0691d2e5c053197e115e1bff411cc61483e045e126554743fb5b3b8"
+                }
+              },
+              {
+                "sourceIn": 115200,
+                "constraints": [
+                  "keep-product-visible"
+                ],
+                "references": [
+                  {
+                    "resourceId": "res-umbrella-sku",
+                    "versionId": "ver-sku-1",
+                    "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                  }
+                ],
+                "transforms": {
+                  "opacity": 1,
+                  "fit": "contain"
+                },
+                "locked": false,
+                "id": "clip-shot-4",
+                "trackId": "track-main",
+                "span": {
+                  "start": 432000,
+                  "end": 576000
+                },
+                "role": "shot",
+                "intent": "closing call to action",
+                "accepted": {
+                  "resourceId": "res-shot-4",
+                  "versionId": "ver-shot-4-a",
+                  "digest": "59d8c66834c3d2187a7d4bf0845ce53303631383c03bb6bb0105ee6db2af63cd"
+                }
+              },
+              {
+                "sourceIn": 0,
+                "constraints": [
+                  "price-consistent-with-fact"
+                ],
+                "references": [
+                  {
+                    "resourceId": "res-umbrella-sku",
+                    "versionId": "ver-sku-1",
+                    "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                  }
+                ],
+                "transforms": {
+                  "fontPx": 64,
+                  "x": 1340,
+                  "y": 860
+                },
+                "locked": false,
+                "id": "clip-price-tag",
+                "trackId": "track-overlay",
+                "span": {
+                  "start": 288000,
+                  "end": 432000
+                },
+                "role": "overlay",
+                "intent": "independent price tag overlay"
+              },
+              {
+                "sourceIn": 0,
+                "constraints": [
+                  "price-spoken-matches-fact"
+                ],
+                "references": [
+                  {
+                    "resourceId": "res-umbrella-sku",
+                    "versionId": "ver-sku-1",
+                    "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                  }
+                ],
+                "transforms": {
+                  "gainDb": 0,
+                  "fadeMs": 0
+                },
+                "locked": false,
+                "id": "clip-narration",
+                "trackId": "track-narration",
+                "span": {
+                  "start": 0,
+                  "end": 576000
+                },
+                "role": "audio",
+                "intent": "voiceover with price mention"
+              },
+              {
+                "sourceIn": 48000,
+                "constraints": [],
+                "references": [
+                  {
+                    "resourceId": "res-music-bed",
+                    "versionId": "ver-music-1",
+                    "digest": "8721383398d1c5fca474fa511c4a581c74b1776f211f666db1a3b2247b30500f"
+                  }
+                ],
+                "transforms": {
+                  "gainDb": -12,
+                  "fadeMs": 1000
+                },
+                "locked": false,
+                "id": "clip-music",
+                "trackId": "track-music",
+                "span": {
+                  "start": 0,
+                  "end": 576000
+                },
+                "role": "audio",
+                "intent": "music bed under the whole spot"
+              },
+              {
+                "sourceIn": 0,
+                "constraints": [],
+                "references": [
+                  {
+                    "resourceId": "res-rain-bed",
+                    "versionId": "ver-rain-1",
+                    "digest": "4ad52038e23c44876f4768effe2ac27e48ae798583c7e5be344c0b367085d66c"
+                  }
+                ],
+                "transforms": {
+                  "gainDb": -6,
+                  "fadeMs": 1000
+                },
+                "locked": false,
+                "id": "clip-rain",
+                "trackId": "track-rain",
+                "span": {
+                  "start": 0,
+                  "end": 576000
+                },
+                "role": "audio",
+                "intent": "rain ambience under the whole spot"
+              }
+            ],
+            "links": [
+              {
+                "from": "task-shots",
+                "to": "clip-shot-1",
+                "kind": "produces",
+                "hard": true
+              },
+              {
+                "from": "task-shots",
+                "to": "clip-shot-2",
+                "kind": "produces",
+                "hard": true
+              },
+              {
+                "from": "task-shots",
+                "to": "clip-shot-3",
+                "kind": "produces",
+                "hard": true
+              },
+              {
+                "from": "task-shots",
+                "to": "clip-shot-4",
+                "kind": "produces",
+                "hard": true
+              },
+              {
+                "from": "task-price-tag",
+                "to": "clip-price-tag",
+                "kind": "produces",
+                "hard": true
+              },
+              {
+                "from": "task-narration",
+                "to": "clip-narration",
+                "kind": "produces",
+                "hard": true
+              },
+              {
+                "from": "task-music",
+                "to": "clip-music",
+                "kind": "produces",
+                "hard": true
+              },
+              {
+                "from": "task-mix",
+                "to": "clip-rain",
+                "kind": "produces",
+                "hard": true
+              },
+              {
+                "from": "clip-price-tag",
+                "to": "res-umbrella-sku",
+                "kind": "references",
+                "field": "product.price",
+                "span": {
+                  "start": 288000,
+                  "end": 432000
+                },
+                "hard": true
+              },
+              {
+                "from": "clip-price-tag",
+                "to": "track-overlay",
+                "kind": "places",
+                "hard": true
+              },
+              {
+                "from": "task-compose",
+                "to": "clip-shot-3",
+                "kind": "checks",
+                "span": {
+                  "start": 288000,
+                  "end": 432000
+                },
+                "hard": false
+              }
+            ]
+          },
+          "reason": "extend price tag hold"
+        },
+        "scope": [
+          "project:proj-ad-umbrella-j1"
+        ],
+        "planDigest": "8f79440959c6dade6851ab7ee7431b9ffb9f0ccc9985fa6f246d3095ab7b7a55"
+      },
+      "context": {
+        "projectId": "proj-ad-umbrella-j1",
+        "currentRev": 6,
+        "authorizedScope": [
+          "project:proj-ad-umbrella-j1"
+        ],
+        "currentPlanDigest": "8f79440959c6dade6851ab7ee7431b9ffb9f0ccc9985fa6f246d3095ab7b7a55",
+        "lockedScopes": []
+      }
+    },
+    {
+      "name": "cmd-ad-confirm:Confirm",
+      "command": {
+        "id": "cmd-ad-confirm",
+        "projectId": "proj-ad-umbrella-j1",
+        "expectedRev": 6,
+        "type": "Confirm",
+        "payload": {
+          "planRev": 1
+        },
+        "scope": [
+          "project:proj-ad-umbrella-j1"
+        ],
+        "planDigest": "8f79440959c6dade6851ab7ee7431b9ffb9f0ccc9985fa6f246d3095ab7b7a55"
+      },
+      "context": {
+        "projectId": "proj-ad-umbrella-j1",
+        "currentRev": 6,
+        "authorizedScope": [
+          "project:proj-ad-umbrella-j1"
+        ],
+        "currentPlanDigest": "8f79440959c6dade6851ab7ee7431b9ffb9f0ccc9985fa6f246d3095ab7b7a55",
+        "lockedScopes": []
+      }
+    },
+    {
+      "name": "cmd-ad-editclip:EditClip",
+      "command": {
+        "id": "cmd-ad-editclip",
+        "projectId": "proj-ad-umbrella-j1",
+        "expectedRev": 6,
+        "type": "EditClip",
+        "payload": {
+          "clipId": "clip-price-tag",
+          "patch": {
+            "span": {
+              "start": 288000,
+              "end": 432000
+            },
+            "intent": "price tag stays in shot three"
+          }
+        },
+        "scope": [
+          "project:proj-ad-umbrella-j1",
+          "clip:clip-price-tag"
+        ]
+      },
+      "context": {
+        "projectId": "proj-ad-umbrella-j1",
+        "currentRev": 6,
+        "authorizedScope": [
+          "project:proj-ad-umbrella-j1",
+          "clip:clip-price-tag"
+        ],
+        "currentPlanDigest": "8f79440959c6dade6851ab7ee7431b9ffb9f0ccc9985fa6f246d3095ab7b7a55",
+        "lockedScopes": []
+      }
+    },
+    {
+      "name": "cmd-ad-setfact:SetFact",
+      "command": {
+        "id": "cmd-ad-setfact",
+        "projectId": "proj-ad-umbrella-j1",
+        "expectedRev": 6,
+        "type": "SetFact",
+        "payload": {
+          "field": "product.price",
+          "value": {
+            "kind": "price",
+            "currency": "CNY",
+            "minorUnits": 9900
+          }
+        },
+        "scope": [
+          "project:proj-ad-umbrella-j1",
+          "fact:product.price"
+        ]
+      },
+      "context": {
+        "projectId": "proj-ad-umbrella-j1",
+        "currentRev": 6,
+        "authorizedScope": [
+          "project:proj-ad-umbrella-j1",
+          "fact:product.price"
+        ],
+        "currentPlanDigest": "8f79440959c6dade6851ab7ee7431b9ffb9f0ccc9985fa6f246d3095ab7b7a55",
+        "lockedScopes": []
+      }
+    },
+    {
+      "name": "cmd-ad-accept:Accept",
+      "command": {
+        "id": "cmd-ad-accept",
+        "projectId": "proj-ad-umbrella-j1",
+        "expectedRev": 6,
+        "type": "Accept",
+        "payload": {
+          "candidateId": "cand-shot-3-a",
+          "taskId": "task-shots"
+        },
+        "scope": [
+          "project:proj-ad-umbrella-j1",
+          "task:task-shots"
+        ],
+        "planDigest": "8f79440959c6dade6851ab7ee7431b9ffb9f0ccc9985fa6f246d3095ab7b7a55"
+      },
+      "context": {
+        "projectId": "proj-ad-umbrella-j1",
+        "currentRev": 6,
+        "authorizedScope": [
+          "project:proj-ad-umbrella-j1",
+          "task:task-shots"
+        ],
+        "currentPlanDigest": "8f79440959c6dade6851ab7ee7431b9ffb9f0ccc9985fa6f246d3095ab7b7a55",
+        "lockedScopes": []
+      }
+    },
+    {
+      "name": "cmd-ad-reject:Reject",
+      "command": {
+        "id": "cmd-ad-reject",
+        "projectId": "proj-ad-umbrella-j1",
+        "expectedRev": 6,
+        "type": "Reject",
+        "payload": {
+          "candidateId": "cand-shot-3-b",
+          "taskId": "task-shots",
+          "reason": "logo blurred"
+        },
+        "scope": [
+          "project:proj-ad-umbrella-j1",
+          "task:task-shots"
+        ]
+      },
+      "context": {
+        "projectId": "proj-ad-umbrella-j1",
+        "currentRev": 6,
+        "authorizedScope": [
+          "project:proj-ad-umbrella-j1",
+          "task:task-shots"
+        ],
+        "currentPlanDigest": "8f79440959c6dade6851ab7ee7431b9ffb9f0ccc9985fa6f246d3095ab7b7a55",
+        "lockedScopes": []
+      }
+    },
+    {
+      "name": "cmd-ad-export:Export",
+      "command": {
+        "id": "cmd-ad-export",
+        "projectId": "proj-ad-umbrella-j1",
+        "expectedRev": 6,
+        "type": "Export",
+        "payload": {
+          "format": "mp4",
+          "width": 1920,
+          "height": 1080,
+          "fps": {
+            "numerator": 25,
+            "denominator": 1
+          },
+          "sampleRate": 48000
+        },
+        "scope": [
+          "project:proj-ad-umbrella-j1",
+          "export:proj-ad-umbrella-j1"
+        ],
+        "planDigest": "8f79440959c6dade6851ab7ee7431b9ffb9f0ccc9985fa6f246d3095ab7b7a55"
+      },
+      "context": {
+        "projectId": "proj-ad-umbrella-j1",
+        "currentRev": 6,
+        "authorizedScope": [
+          "project:proj-ad-umbrella-j1",
+          "export:proj-ad-umbrella-j1"
+        ],
+        "currentPlanDigest": "8f79440959c6dade6851ab7ee7431b9ffb9f0ccc9985fa6f246d3095ab7b7a55",
+        "lockedScopes": []
+      }
+    },
+    {
+      "name": "cmd-ad-undo:Undo",
+      "command": {
+        "id": "cmd-ad-undo",
+        "projectId": "proj-ad-umbrella-j1",
+        "expectedRev": 6,
+        "type": "Undo",
+        "payload": {
+          "targetCommandId": "cmd-ad-editclip"
+        },
+        "scope": [
+          "project:proj-ad-umbrella-j1"
+        ]
+      },
+      "context": {
+        "projectId": "proj-ad-umbrella-j1",
+        "currentRev": 6,
+        "authorizedScope": [
+          "project:proj-ad-umbrella-j1"
+        ],
+        "currentPlanDigest": "8f79440959c6dade6851ab7ee7431b9ffb9f0ccc9985fa6f246d3095ab7b7a55",
+        "lockedScopes": []
+      }
+    },
+    {
+      "name": "cmd-ad-redo:Redo",
+      "command": {
+        "id": "cmd-ad-redo",
+        "projectId": "proj-ad-umbrella-j1",
+        "expectedRev": 6,
+        "type": "Redo",
+        "payload": {
+          "targetCommandId": "cmd-ad-editclip"
+        },
+        "scope": [
+          "project:proj-ad-umbrella-j1"
+        ]
+      },
+      "context": {
+        "projectId": "proj-ad-umbrella-j1",
+        "currentRev": 6,
+        "authorizedScope": [
+          "project:proj-ad-umbrella-j1"
+        ],
+        "currentPlanDigest": "8f79440959c6dade6851ab7ee7431b9ffb9f0ccc9985fa6f246d3095ab7b7a55",
+        "lockedScopes": []
+      }
+    }
+  ],
+  "events": [
+    {
+      "schemaVersion": "1",
+      "projectId": "proj-ad-umbrella-j1",
+      "seq": 1,
+      "commandId": "cmd-ad-plan",
+      "type": "PlanProposed",
+      "inputHash": "13598d09bd0749586a56b9955eed214ce0e5d0c99f67a0dc92574b70e4266c75",
+      "body": {
+        "plan": {
+          "schemaVersion": "1",
+          "planRev": 1,
+          "assumptions": [
+            "synthetic-contract-fixture",
+            "price fact 9900 CNY"
+          ],
+          "alternatives": [
+            "single-shot product hero"
+          ],
+          "tasks": [
+            {
+              "planRev": 1,
+              "version": "1.0.0",
+              "id": "task-shots",
+              "definitionId": "def-shot-gen",
+              "dependsOn": [],
+              "targets": [
+                "clip-shot-1",
+                "clip-shot-2",
+                "clip-shot-3",
+                "clip-shot-4"
+              ],
+              "capabilityId": "video.shot",
+              "inputs": [
+                {
+                  "resourceId": "res-umbrella-sku",
+                  "versionId": "ver-sku-1",
+                  "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                }
+              ],
+              "checks": [
+                "frame-count",
+                "product-visible"
+              ],
+              "effect": "provider"
+            },
+            {
+              "planRev": 1,
+              "version": "1.0.0",
+              "id": "task-price-tag",
+              "definitionId": "def-price-tag",
+              "dependsOn": [],
+              "targets": [
+                "clip-price-tag"
+              ],
+              "capabilityId": "video.overlay",
+              "inputs": [
+                {
+                  "resourceId": "res-umbrella-sku",
+                  "versionId": "ver-sku-1",
+                  "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                }
+              ],
+              "checks": [
+                "fact-consistency"
+              ],
+              "effect": "local"
+            },
+            {
+              "planRev": 1,
+              "version": "1.0.0",
+              "id": "task-narration",
+              "definitionId": "def-narration",
+              "dependsOn": [],
+              "targets": [
+                "clip-narration"
+              ],
+              "capabilityId": "audio.tts",
+              "inputs": [
+                {
+                  "resourceId": "res-umbrella-sku",
+                  "versionId": "ver-sku-1",
+                  "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                }
+              ],
+              "checks": [
+                "loudness"
+              ],
+              "effect": "provider"
+            },
+            {
+              "planRev": 1,
+              "version": "1.0.0",
+              "id": "task-music",
+              "definitionId": "def-music-select",
+              "dependsOn": [],
+              "targets": [
+                "clip-music"
+              ],
+              "capabilityId": "audio.select",
+              "inputs": [
+                {
+                  "resourceId": "res-music-bed",
+                  "versionId": "ver-music-1",
+                  "digest": "8721383398d1c5fca474fa511c4a581c74b1776f211f666db1a3b2247b30500f"
+                }
+              ],
+              "checks": [
+                "bed-level"
+              ],
+              "effect": "local"
+            },
+            {
+              "planRev": 1,
+              "version": "1.0.0",
+              "id": "task-mix",
+              "definitionId": "def-audio-mix",
+              "dependsOn": [
+                "task-narration",
+                "task-music"
+              ],
+              "targets": [
+                "clip-narration",
+                "clip-music",
+                "clip-rain"
+              ],
+              "capabilityId": "audio.mix",
+              "inputs": [
+                {
+                  "resourceId": "res-rain-bed",
+                  "versionId": "ver-rain-1",
+                  "digest": "4ad52038e23c44876f4768effe2ac27e48ae798583c7e5be344c0b367085d66c"
+                },
+                {
+                  "resourceId": "res-music-bed",
+                  "versionId": "ver-music-1",
+                  "digest": "8721383398d1c5fca474fa511c4a581c74b1776f211f666db1a3b2247b30500f"
+                }
+              ],
+              "checks": [
+                "peak-level"
+              ],
+              "effect": "local"
+            },
+            {
+              "planRev": 1,
+              "version": "1.0.0",
+              "id": "task-compose",
+              "definitionId": "def-compose",
+              "dependsOn": [
+                "task-shots",
+                "task-price-tag",
+                "task-mix"
+              ],
+              "targets": [
+                "clip-shot-1",
+                "clip-shot-2",
+                "clip-shot-3",
+                "clip-shot-4",
+                "clip-price-tag"
+              ],
+              "capabilityId": "video.compose",
+              "inputs": [
+                {
+                  "resourceId": "res-umbrella-sku",
+                  "versionId": "ver-sku-1",
+                  "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                },
+                {
+                  "resourceId": "res-rain-bed",
+                  "versionId": "ver-rain-1",
+                  "digest": "4ad52038e23c44876f4768effe2ac27e48ae798583c7e5be344c0b367085d66c"
+                }
+              ],
+              "checks": [
+                "duration",
+                "price-consistency"
+              ],
+              "effect": "local"
+            }
+          ],
+          "clips": [
+            {
+              "sourceIn": 0,
+              "constraints": [
+                "keep-umbrella-visible"
+              ],
+              "references": [
+                {
+                  "resourceId": "res-umbrella-sku",
+                  "versionId": "ver-sku-1",
+                  "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                }
+              ],
+              "transforms": {
+                "opacity": 1,
+                "fit": "contain"
+              },
+              "locked": false,
+              "id": "clip-shot-1",
+              "trackId": "track-main",
+              "span": {
+                "start": 0,
+                "end": 144000
+              },
+              "role": "shot",
+              "intent": "opening rain over umbrella",
+              "accepted": {
+                "resourceId": "res-shot-1",
+                "versionId": "ver-shot-1-a",
+                "digest": "e676f50ec2dca8d3b1f124b36a2f5a2733e26041238dc984f4d75e10fb1017ab"
+              }
+            },
+            {
+              "sourceIn": 57600,
+              "constraints": [
+                "keep-umbrella-visible"
+              ],
+              "references": [
+                {
+                  "resourceId": "res-umbrella-sku",
+                  "versionId": "ver-sku-1",
+                  "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                }
+              ],
+              "transforms": {
+                "opacity": 1,
+                "fit": "contain"
+              },
+              "locked": false,
+              "id": "clip-shot-2",
+              "trackId": "track-main",
+              "span": {
+                "start": 144000,
+                "end": 288000
+              },
+              "role": "shot",
+              "intent": "product detail in rain",
+              "accepted": {
+                "resourceId": "res-shot-2",
+                "versionId": "ver-shot-2-a",
+                "digest": "d57bb122bebfd5e6013c4c7d71ebe4cb4dafc55da3e47ab8eeaca4982e1209c1"
+              }
+            },
+            {
+              "sourceIn": 0,
+              "constraints": [
+                "keep-product-visible",
+                "price-in-frame"
+              ],
+              "references": [
+                {
+                  "resourceId": "res-umbrella-sku",
+                  "versionId": "ver-sku-1",
+                  "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                }
+              ],
+              "transforms": {
+                "opacity": 1,
+                "fit": "contain"
+              },
+              "locked": false,
+              "id": "clip-shot-3",
+              "trackId": "track-main",
+              "span": {
+                "start": 288000,
+                "end": 432000
+              },
+              "role": "shot",
+              "intent": "third shot holds umbrella and price tag",
+              "accepted": {
+                "resourceId": "res-shot-3",
+                "versionId": "ver-shot-3-a",
+                "digest": "b4d5f85de0691d2e5c053197e115e1bff411cc61483e045e126554743fb5b3b8"
+              }
+            },
+            {
+              "sourceIn": 115200,
+              "constraints": [
+                "keep-product-visible"
+              ],
+              "references": [
+                {
+                  "resourceId": "res-umbrella-sku",
+                  "versionId": "ver-sku-1",
+                  "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                }
+              ],
+              "transforms": {
+                "opacity": 1,
+                "fit": "contain"
+              },
+              "locked": false,
+              "id": "clip-shot-4",
+              "trackId": "track-main",
+              "span": {
+                "start": 432000,
+                "end": 576000
+              },
+              "role": "shot",
+              "intent": "closing call to action",
+              "accepted": {
+                "resourceId": "res-shot-4",
+                "versionId": "ver-shot-4-a",
+                "digest": "59d8c66834c3d2187a7d4bf0845ce53303631383c03bb6bb0105ee6db2af63cd"
+              }
+            },
+            {
+              "sourceIn": 0,
+              "constraints": [
+                "price-consistent-with-fact"
+              ],
+              "references": [
+                {
+                  "resourceId": "res-umbrella-sku",
+                  "versionId": "ver-sku-1",
+                  "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                }
+              ],
+              "transforms": {
+                "fontPx": 64,
+                "x": 1340,
+                "y": 860
+              },
+              "locked": false,
+              "id": "clip-price-tag",
+              "trackId": "track-overlay",
+              "span": {
+                "start": 288000,
+                "end": 432000
+              },
+              "role": "overlay",
+              "intent": "independent price tag overlay"
+            },
+            {
+              "sourceIn": 0,
+              "constraints": [
+                "price-spoken-matches-fact"
+              ],
+              "references": [
+                {
+                  "resourceId": "res-umbrella-sku",
+                  "versionId": "ver-sku-1",
+                  "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                }
+              ],
+              "transforms": {
+                "gainDb": 0,
+                "fadeMs": 0
+              },
+              "locked": false,
+              "id": "clip-narration",
+              "trackId": "track-narration",
+              "span": {
+                "start": 0,
+                "end": 576000
+              },
+              "role": "audio",
+              "intent": "voiceover with price mention"
+            },
+            {
+              "sourceIn": 48000,
+              "constraints": [],
+              "references": [
+                {
+                  "resourceId": "res-music-bed",
+                  "versionId": "ver-music-1",
+                  "digest": "8721383398d1c5fca474fa511c4a581c74b1776f211f666db1a3b2247b30500f"
+                }
+              ],
+              "transforms": {
+                "gainDb": -12,
+                "fadeMs": 1000
+              },
+              "locked": false,
+              "id": "clip-music",
+              "trackId": "track-music",
+              "span": {
+                "start": 0,
+                "end": 576000
+              },
+              "role": "audio",
+              "intent": "music bed under the whole spot"
+            },
+            {
+              "sourceIn": 0,
+              "constraints": [],
+              "references": [
+                {
+                  "resourceId": "res-rain-bed",
+                  "versionId": "ver-rain-1",
+                  "digest": "4ad52038e23c44876f4768effe2ac27e48ae798583c7e5be344c0b367085d66c"
+                }
+              ],
+              "transforms": {
+                "gainDb": -6,
+                "fadeMs": 1000
+              },
+              "locked": false,
+              "id": "clip-rain",
+              "trackId": "track-rain",
+              "span": {
+                "start": 0,
+                "end": 576000
+              },
+              "role": "audio",
+              "intent": "rain ambience under the whole spot"
+            }
+          ],
+          "links": [
+            {
+              "from": "task-shots",
+              "to": "clip-shot-1",
+              "kind": "produces",
+              "hard": true
+            },
+            {
+              "from": "task-shots",
+              "to": "clip-shot-2",
+              "kind": "produces",
+              "hard": true
+            },
+            {
+              "from": "task-shots",
+              "to": "clip-shot-3",
+              "kind": "produces",
+              "hard": true
+            },
+            {
+              "from": "task-shots",
+              "to": "clip-shot-4",
+              "kind": "produces",
+              "hard": true
+            },
+            {
+              "from": "task-price-tag",
+              "to": "clip-price-tag",
+              "kind": "produces",
+              "hard": true
+            },
+            {
+              "from": "task-narration",
+              "to": "clip-narration",
+              "kind": "produces",
+              "hard": true
+            },
+            {
+              "from": "task-music",
+              "to": "clip-music",
+              "kind": "produces",
+              "hard": true
+            },
+            {
+              "from": "task-mix",
+              "to": "clip-rain",
+              "kind": "produces",
+              "hard": true
+            },
+            {
+              "from": "clip-price-tag",
+              "to": "res-umbrella-sku",
+              "kind": "references",
+              "field": "product.price",
+              "span": {
+                "start": 288000,
+                "end": 432000
+              },
+              "hard": true
+            },
+            {
+              "from": "clip-price-tag",
+              "to": "track-overlay",
+              "kind": "places",
+              "hard": true
+            },
+            {
+              "from": "task-compose",
+              "to": "clip-shot-3",
+              "kind": "checks",
+              "span": {
+                "start": 288000,
+                "end": 432000
+              },
+              "hard": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "schemaVersion": "1",
+      "projectId": "proj-ad-umbrella-j1",
+      "seq": 2,
+      "commandId": "cmd-ad-revise",
+      "type": "PlanRevised",
+      "inputHash": "9c7a4a67985c02366d5d54c0cd82d35a3f2636a3dcbe97d27d66d184c6818ed4",
+      "body": {
+        "plan": {
+          "schemaVersion": "1",
+          "planRev": 2,
+          "assumptions": [
+            "synthetic-contract-fixture",
+            "price fact 9900 CNY",
+            "keep third shot price tag for 5 seconds"
+          ],
+          "alternatives": [
+            "single-shot product hero"
+          ],
+          "tasks": [
+            {
+              "planRev": 1,
+              "version": "1.0.0",
+              "id": "task-shots",
+              "definitionId": "def-shot-gen",
+              "dependsOn": [],
+              "targets": [
+                "clip-shot-1",
+                "clip-shot-2",
+                "clip-shot-3",
+                "clip-shot-4"
+              ],
+              "capabilityId": "video.shot",
+              "inputs": [
+                {
+                  "resourceId": "res-umbrella-sku",
+                  "versionId": "ver-sku-1",
+                  "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                }
+              ],
+              "checks": [
+                "frame-count",
+                "product-visible"
+              ],
+              "effect": "provider"
+            },
+            {
+              "planRev": 1,
+              "version": "1.0.0",
+              "id": "task-price-tag",
+              "definitionId": "def-price-tag",
+              "dependsOn": [],
+              "targets": [
+                "clip-price-tag"
+              ],
+              "capabilityId": "video.overlay",
+              "inputs": [
+                {
+                  "resourceId": "res-umbrella-sku",
+                  "versionId": "ver-sku-1",
+                  "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                }
+              ],
+              "checks": [
+                "fact-consistency"
+              ],
+              "effect": "local"
+            },
+            {
+              "planRev": 1,
+              "version": "1.0.0",
+              "id": "task-narration",
+              "definitionId": "def-narration",
+              "dependsOn": [],
+              "targets": [
+                "clip-narration"
+              ],
+              "capabilityId": "audio.tts",
+              "inputs": [
+                {
+                  "resourceId": "res-umbrella-sku",
+                  "versionId": "ver-sku-1",
+                  "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                }
+              ],
+              "checks": [
+                "loudness"
+              ],
+              "effect": "provider"
+            },
+            {
+              "planRev": 1,
+              "version": "1.0.0",
+              "id": "task-music",
+              "definitionId": "def-music-select",
+              "dependsOn": [],
+              "targets": [
+                "clip-music"
+              ],
+              "capabilityId": "audio.select",
+              "inputs": [
+                {
+                  "resourceId": "res-music-bed",
+                  "versionId": "ver-music-1",
+                  "digest": "8721383398d1c5fca474fa511c4a581c74b1776f211f666db1a3b2247b30500f"
+                }
+              ],
+              "checks": [
+                "bed-level"
+              ],
+              "effect": "local"
+            },
+            {
+              "planRev": 1,
+              "version": "1.0.0",
+              "id": "task-mix",
+              "definitionId": "def-audio-mix",
+              "dependsOn": [
+                "task-narration",
+                "task-music"
+              ],
+              "targets": [
+                "clip-narration",
+                "clip-music",
+                "clip-rain"
+              ],
+              "capabilityId": "audio.mix",
+              "inputs": [
+                {
+                  "resourceId": "res-rain-bed",
+                  "versionId": "ver-rain-1",
+                  "digest": "4ad52038e23c44876f4768effe2ac27e48ae798583c7e5be344c0b367085d66c"
+                },
+                {
+                  "resourceId": "res-music-bed",
+                  "versionId": "ver-music-1",
+                  "digest": "8721383398d1c5fca474fa511c4a581c74b1776f211f666db1a3b2247b30500f"
+                }
+              ],
+              "checks": [
+                "peak-level"
+              ],
+              "effect": "local"
+            },
+            {
+              "planRev": 1,
+              "version": "1.0.0",
+              "id": "task-compose",
+              "definitionId": "def-compose",
+              "dependsOn": [
+                "task-shots",
+                "task-price-tag",
+                "task-mix"
+              ],
+              "targets": [
+                "clip-shot-1",
+                "clip-shot-2",
+                "clip-shot-3",
+                "clip-shot-4",
+                "clip-price-tag"
+              ],
+              "capabilityId": "video.compose",
+              "inputs": [
+                {
+                  "resourceId": "res-umbrella-sku",
+                  "versionId": "ver-sku-1",
+                  "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                },
+                {
+                  "resourceId": "res-rain-bed",
+                  "versionId": "ver-rain-1",
+                  "digest": "4ad52038e23c44876f4768effe2ac27e48ae798583c7e5be344c0b367085d66c"
+                }
+              ],
+              "checks": [
+                "duration",
+                "price-consistency"
+              ],
+              "effect": "local"
+            }
+          ],
+          "clips": [
+            {
+              "sourceIn": 0,
+              "constraints": [
+                "keep-umbrella-visible"
+              ],
+              "references": [
+                {
+                  "resourceId": "res-umbrella-sku",
+                  "versionId": "ver-sku-1",
+                  "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                }
+              ],
+              "transforms": {
+                "opacity": 1,
+                "fit": "contain"
+              },
+              "locked": false,
+              "id": "clip-shot-1",
+              "trackId": "track-main",
+              "span": {
+                "start": 0,
+                "end": 144000
+              },
+              "role": "shot",
+              "intent": "opening rain over umbrella",
+              "accepted": {
+                "resourceId": "res-shot-1",
+                "versionId": "ver-shot-1-a",
+                "digest": "e676f50ec2dca8d3b1f124b36a2f5a2733e26041238dc984f4d75e10fb1017ab"
+              }
+            },
+            {
+              "sourceIn": 57600,
+              "constraints": [
+                "keep-umbrella-visible"
+              ],
+              "references": [
+                {
+                  "resourceId": "res-umbrella-sku",
+                  "versionId": "ver-sku-1",
+                  "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                }
+              ],
+              "transforms": {
+                "opacity": 1,
+                "fit": "contain"
+              },
+              "locked": false,
+              "id": "clip-shot-2",
+              "trackId": "track-main",
+              "span": {
+                "start": 144000,
+                "end": 288000
+              },
+              "role": "shot",
+              "intent": "product detail in rain",
+              "accepted": {
+                "resourceId": "res-shot-2",
+                "versionId": "ver-shot-2-a",
+                "digest": "d57bb122bebfd5e6013c4c7d71ebe4cb4dafc55da3e47ab8eeaca4982e1209c1"
+              }
+            },
+            {
+              "sourceIn": 0,
+              "constraints": [
+                "keep-product-visible",
+                "price-in-frame"
+              ],
+              "references": [
+                {
+                  "resourceId": "res-umbrella-sku",
+                  "versionId": "ver-sku-1",
+                  "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                }
+              ],
+              "transforms": {
+                "opacity": 1,
+                "fit": "contain"
+              },
+              "locked": false,
+              "id": "clip-shot-3",
+              "trackId": "track-main",
+              "span": {
+                "start": 288000,
+                "end": 432000
+              },
+              "role": "shot",
+              "intent": "third shot holds umbrella and price tag",
+              "accepted": {
+                "resourceId": "res-shot-3",
+                "versionId": "ver-shot-3-a",
+                "digest": "b4d5f85de0691d2e5c053197e115e1bff411cc61483e045e126554743fb5b3b8"
+              }
+            },
+            {
+              "sourceIn": 115200,
+              "constraints": [
+                "keep-product-visible"
+              ],
+              "references": [
+                {
+                  "resourceId": "res-umbrella-sku",
+                  "versionId": "ver-sku-1",
+                  "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                }
+              ],
+              "transforms": {
+                "opacity": 1,
+                "fit": "contain"
+              },
+              "locked": false,
+              "id": "clip-shot-4",
+              "trackId": "track-main",
+              "span": {
+                "start": 432000,
+                "end": 576000
+              },
+              "role": "shot",
+              "intent": "closing call to action",
+              "accepted": {
+                "resourceId": "res-shot-4",
+                "versionId": "ver-shot-4-a",
+                "digest": "59d8c66834c3d2187a7d4bf0845ce53303631383c03bb6bb0105ee6db2af63cd"
+              }
+            },
+            {
+              "sourceIn": 0,
+              "constraints": [
+                "price-consistent-with-fact"
+              ],
+              "references": [
+                {
+                  "resourceId": "res-umbrella-sku",
+                  "versionId": "ver-sku-1",
+                  "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                }
+              ],
+              "transforms": {
+                "fontPx": 64,
+                "x": 1340,
+                "y": 860
+              },
+              "locked": false,
+              "id": "clip-price-tag",
+              "trackId": "track-overlay",
+              "span": {
+                "start": 288000,
+                "end": 432000
+              },
+              "role": "overlay",
+              "intent": "independent price tag overlay"
+            },
+            {
+              "sourceIn": 0,
+              "constraints": [
+                "price-spoken-matches-fact"
+              ],
+              "references": [
+                {
+                  "resourceId": "res-umbrella-sku",
+                  "versionId": "ver-sku-1",
+                  "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                }
+              ],
+              "transforms": {
+                "gainDb": 0,
+                "fadeMs": 0
+              },
+              "locked": false,
+              "id": "clip-narration",
+              "trackId": "track-narration",
+              "span": {
+                "start": 0,
+                "end": 576000
+              },
+              "role": "audio",
+              "intent": "voiceover with price mention"
+            },
+            {
+              "sourceIn": 48000,
+              "constraints": [],
+              "references": [
+                {
+                  "resourceId": "res-music-bed",
+                  "versionId": "ver-music-1",
+                  "digest": "8721383398d1c5fca474fa511c4a581c74b1776f211f666db1a3b2247b30500f"
+                }
+              ],
+              "transforms": {
+                "gainDb": -12,
+                "fadeMs": 1000
+              },
+              "locked": false,
+              "id": "clip-music",
+              "trackId": "track-music",
+              "span": {
+                "start": 0,
+                "end": 576000
+              },
+              "role": "audio",
+              "intent": "music bed under the whole spot"
+            },
+            {
+              "sourceIn": 0,
+              "constraints": [],
+              "references": [
+                {
+                  "resourceId": "res-rain-bed",
+                  "versionId": "ver-rain-1",
+                  "digest": "4ad52038e23c44876f4768effe2ac27e48ae798583c7e5be344c0b367085d66c"
+                }
+              ],
+              "transforms": {
+                "gainDb": -6,
+                "fadeMs": 1000
+              },
+              "locked": false,
+              "id": "clip-rain",
+              "trackId": "track-rain",
+              "span": {
+                "start": 0,
+                "end": 576000
+              },
+              "role": "audio",
+              "intent": "rain ambience under the whole spot"
+            }
+          ],
+          "links": [
+            {
+              "from": "task-shots",
+              "to": "clip-shot-1",
+              "kind": "produces",
+              "hard": true
+            },
+            {
+              "from": "task-shots",
+              "to": "clip-shot-2",
+              "kind": "produces",
+              "hard": true
+            },
+            {
+              "from": "task-shots",
+              "to": "clip-shot-3",
+              "kind": "produces",
+              "hard": true
+            },
+            {
+              "from": "task-shots",
+              "to": "clip-shot-4",
+              "kind": "produces",
+              "hard": true
+            },
+            {
+              "from": "task-price-tag",
+              "to": "clip-price-tag",
+              "kind": "produces",
+              "hard": true
+            },
+            {
+              "from": "task-narration",
+              "to": "clip-narration",
+              "kind": "produces",
+              "hard": true
+            },
+            {
+              "from": "task-music",
+              "to": "clip-music",
+              "kind": "produces",
+              "hard": true
+            },
+            {
+              "from": "task-mix",
+              "to": "clip-rain",
+              "kind": "produces",
+              "hard": true
+            },
+            {
+              "from": "clip-price-tag",
+              "to": "res-umbrella-sku",
+              "kind": "references",
+              "field": "product.price",
+              "span": {
+                "start": 288000,
+                "end": 432000
+              },
+              "hard": true
+            },
+            {
+              "from": "clip-price-tag",
+              "to": "track-overlay",
+              "kind": "places",
+              "hard": true
+            },
+            {
+              "from": "task-compose",
+              "to": "clip-shot-3",
+              "kind": "checks",
+              "span": {
+                "start": 288000,
+                "end": 432000
+              },
+              "hard": false
+            }
+          ]
+        },
+        "reason": "extend price tag hold"
+      },
+      "planDigest": "8f79440959c6dade6851ab7ee7431b9ffb9f0ccc9985fa6f246d3095ab7b7a55"
+    },
+    {
+      "schemaVersion": "1",
+      "projectId": "proj-ad-umbrella-j1",
+      "seq": 3,
+      "commandId": "cmd-ad-confirm",
+      "type": "PlanConfirmed",
+      "inputHash": "14aa24b8a7c99ec068d1733de6309243d485ac4cfd9725c89501b9e156a5702f",
+      "body": {
+        "planRev": 1
+      },
+      "planDigest": "8f79440959c6dade6851ab7ee7431b9ffb9f0ccc9985fa6f246d3095ab7b7a55"
+    },
+    {
+      "schemaVersion": "1",
+      "projectId": "proj-ad-umbrella-j1",
+      "seq": 4,
+      "commandId": "cmd-ad-editclip",
+      "type": "ClipEdited",
+      "inputHash": "3ff05bc5637c138727a5289cf851b76b0e2d9f1d3f56b914b148361201cd9eca",
+      "body": {
+        "clipId": "clip-price-tag",
+        "patch": {
+          "span": {
+            "start": 288000,
+            "end": 432000
+          },
+          "intent": "price tag stays in shot three"
+        }
+      }
+    },
+    {
+      "schemaVersion": "1",
+      "projectId": "proj-ad-umbrella-j1",
+      "seq": 5,
+      "commandId": "cmd-ad-setfact",
+      "type": "FactSet",
+      "inputHash": "f00cd9ab14116faa1ee022aa0ecfb22fbb32f435a30e335006dbca376cd0b3b5",
+      "body": {
+        "field": "product.price",
+        "value": {
+          "kind": "price",
+          "currency": "CNY",
+          "minorUnits": 9900
+        }
+      }
+    },
+    {
+      "schemaVersion": "1",
+      "projectId": "proj-ad-umbrella-j1",
+      "seq": 6,
+      "commandId": "cmd-ad-accept",
+      "type": "CandidateAccepted",
+      "inputHash": "f9ee9c294539c514a8c65ce666dedfd279ec0f5245f5a202d94f8261f7bf0082",
+      "body": {
+        "candidateId": "cand-shot-3-a",
+        "taskId": "task-shots"
+      },
+      "planDigest": "8f79440959c6dade6851ab7ee7431b9ffb9f0ccc9985fa6f246d3095ab7b7a55"
+    },
+    {
+      "schemaVersion": "1",
+      "projectId": "proj-ad-umbrella-j1",
+      "seq": 7,
+      "commandId": "cmd-ad-reject",
+      "type": "CandidateRejected",
+      "inputHash": "538e8af2c414c649b614f7140a0bc433413ab1dbc4d7535bf4f1208df70ce299",
+      "body": {
+        "candidateId": "cand-shot-3-b",
+        "taskId": "task-shots",
+        "reason": "logo blurred"
+      }
+    },
+    {
+      "schemaVersion": "1",
+      "projectId": "proj-ad-umbrella-j1",
+      "seq": 8,
+      "commandId": "cmd-ad-export",
+      "type": "ExportRequested",
+      "inputHash": "285959f83bf46e8835e8506aff737bf48d73ba77d7f1f580ce48346682327b76",
+      "body": {
+        "format": "mp4",
+        "width": 1920,
+        "height": 1080,
+        "fps": {
+          "numerator": 25,
+          "denominator": 1
+        },
+        "sampleRate": 48000
+      },
+      "planDigest": "8f79440959c6dade6851ab7ee7431b9ffb9f0ccc9985fa6f246d3095ab7b7a55"
+    },
+    {
+      "schemaVersion": "1",
+      "projectId": "proj-ad-umbrella-j1",
+      "seq": 9,
+      "commandId": "cmd-ad-undo",
+      "type": "UndoApplied",
+      "inputHash": "ca2e0f8d36cbd9e900fa2283ed7a55c4f57b87c8141c5737acb895fc94e2a059",
+      "body": {
+        "targetCommandId": "cmd-ad-editclip"
+      }
+    },
+    {
+      "schemaVersion": "1",
+      "projectId": "proj-ad-umbrella-j1",
+      "seq": 10,
+      "commandId": "cmd-ad-redo",
+      "type": "RedoApplied",
+      "inputHash": "552dc4f1ebd3dc0bc0135acfeb3a410c84610a0d592f2d6ba29447f3cd3f96be",
+      "body": {
+        "targetCommandId": "cmd-ad-editclip"
+      }
+    }
+  ],
+  "tick": {
+    "fps": {
+      "numerator": 25,
+      "denominator": 1
+    },
+    "sampleRate": 48000,
+    "startFrame": 150,
+    "endFrame": 225,
+    "expectedSpan": {
+      "start": 288000,
+      "end": 432000
+    },
+    "expectedTicksPerFrame": 1920,
+    "totalFrames": 300,
+    "totalSpan": {
+      "start": 0,
+      "end": 576000
+    }
+  },
+  "ipc": {
+    "requests": [
+      {
+        "schemaVersion": "1",
+        "op": "CreateProject",
+        "name": "雨伞广告 12s",
+        "mode": "audio-visual",
+        "spec": {
+          "mode": "audio-visual",
+          "fps": {
+            "numerator": 25,
+            "denominator": 1
+          },
+          "sampleRate": 48000,
+          "durationTicks": 576000,
+          "width": 1920,
+          "height": 1080
+        },
+        "brief": "12 second umbrella advertisement with independent price tag, narration, music and rain.",
+        "sourceRefs": [
+          {
+            "resourceId": "res-umbrella-sku",
+            "versionId": "ver-sku-1",
+            "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+          },
+          {
+            "resourceId": "res-rain-bed",
+            "versionId": "ver-rain-1",
+            "digest": "4ad52038e23c44876f4768effe2ac27e48ae798583c7e5be344c0b367085d66c"
+          }
+        ]
+      },
+      {
+        "schemaVersion": "1",
+        "op": "GetProject",
+        "projectId": "proj-ad-umbrella-j1"
+      },
+      {
+        "schemaVersion": "1",
+        "op": "ImportMedia",
+        "projectId": "proj-ad-umbrella-j1",
+        "ticket": "ticket-synthetic-ad-source"
+      },
+      {
+        "schemaVersion": "1",
+        "op": "GetMedia",
+        "projectId": "proj-ad-umbrella-j1",
+        "versionId": "ver-sku-1",
+        "range": {
+          "start": 0,
+          "end": 1024
+        }
+      },
+      {
+        "schemaVersion": "1",
+        "op": "SubmitCommand",
+        "projectId": "proj-ad-umbrella-j1",
+        "command": {
+          "id": "cmd-ad-confirm",
+          "projectId": "proj-ad-umbrella-j1",
+          "expectedRev": 6,
+          "type": "Confirm",
+          "payload": {
+            "planRev": 1
+          },
+          "scope": [
+            "project:proj-ad-umbrella-j1"
+          ],
+          "planDigest": "8f79440959c6dade6851ab7ee7431b9ffb9f0ccc9985fa6f246d3095ab7b7a55"
+        }
+      },
+      {
+        "schemaVersion": "1",
+        "op": "StreamEvents",
+        "projectId": "proj-ad-umbrella-j1",
+        "afterSeq": 0
+      },
+      {
+        "schemaVersion": "1",
+        "op": "Chat",
+        "projectId": "proj-ad-umbrella-j1",
+        "conversationId": "conv-ad-1",
+        "scope": [
+          "project:proj-ad-umbrella-j1",
+          "clip:clip-price-tag"
+        ],
+        "text": "把价签保持在第三镜并核对价格",
+        "clientId": "client-web-1"
+      }
+    ],
+    "responses": [
+      {
+        "schemaVersion": "1",
+        "status": "ok",
+        "op": "CreateProject",
+        "result": {
+          "id": "proj-ad-umbrella-j1",
+          "rev": 0
+        }
+      },
+      {
+        "schemaVersion": "1",
+        "status": "ok",
+        "op": "GetProject",
+        "result": {
+          "project": {
+            "id": "proj-ad-umbrella-j1",
+            "rev": 6,
+            "name": "雨伞广告 12s",
+            "mode": "audio-visual",
+            "spec": {
+              "mode": "audio-visual",
+              "fps": {
+                "numerator": 25,
+                "denominator": 1
+              },
+              "sampleRate": 48000,
+              "durationTicks": 576000,
+              "width": 1920,
+              "height": 1080
+            },
+            "brief": "12 second umbrella advertisement with independent price tag, narration, music and rain.",
+            "sourceRefs": [
+              {
+                "resourceId": "res-umbrella-sku",
+                "versionId": "ver-sku-1",
+                "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+              },
+              {
+                "resourceId": "res-rain-bed",
+                "versionId": "ver-rain-1",
+                "digest": "4ad52038e23c44876f4768effe2ac27e48ae798583c7e5be344c0b367085d66c"
+              }
+            ],
+            "planDigest": "8f79440959c6dade6851ab7ee7431b9ffb9f0ccc9985fa6f246d3095ab7b7a55"
+          }
+        }
+      },
+      {
+        "schemaVersion": "1",
+        "status": "ok",
+        "op": "ImportMedia",
+        "result": {
+          "ref": {
+            "resourceId": "res-umbrella-sku",
+            "versionId": "ver-sku-1",
+            "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+          }
+        }
+      },
+      {
+        "schemaVersion": "1",
+        "status": "ok",
+        "op": "GetMedia",
+        "result": {
+          "contentType": "video/mp4",
+          "contentLength": 1048576,
+          "range": {
+            "start": 0,
+            "end": 1024
+          }
+        }
+      },
+      {
+        "schemaVersion": "1",
+        "status": "ok",
+        "op": "SubmitCommand",
+        "result": {
+          "rev": 7,
+          "eventIds": [
+            "evt-ad-confirm-1"
+          ],
+          "affected": [
+            "clip-price-tag",
+            "clip-shot-3"
+          ],
+          "kept": [
+            "clip-shot-1",
+            "clip-shot-2",
+            "clip-shot-4"
+          ],
+          "conflicts": [],
+          "runIds": [
+            "run-ad-compose-1"
+          ]
+        }
+      },
+      {
+        "schemaVersion": "1",
+        "status": "ok",
+        "op": "StreamEvents",
+        "result": {
+          "frames": [
+            {
+              "id": "1",
+              "event": "project-event",
+              "data": {
+                "schemaVersion": "1",
+                "projectId": "proj-ad-umbrella-j1",
+                "seq": 1,
+                "commandId": "cmd-ad-plan",
+                "type": "PlanProposed",
+                "inputHash": "13598d09bd0749586a56b9955eed214ce0e5d0c99f67a0dc92574b70e4266c75",
+                "body": {
+                  "plan": {
+                    "schemaVersion": "1",
+                    "planRev": 1,
+                    "assumptions": [
+                      "synthetic-contract-fixture",
+                      "price fact 9900 CNY"
+                    ],
+                    "alternatives": [
+                      "single-shot product hero"
+                    ],
+                    "tasks": [
+                      {
+                        "planRev": 1,
+                        "version": "1.0.0",
+                        "id": "task-shots",
+                        "definitionId": "def-shot-gen",
+                        "dependsOn": [],
+                        "targets": [
+                          "clip-shot-1",
+                          "clip-shot-2",
+                          "clip-shot-3",
+                          "clip-shot-4"
+                        ],
+                        "capabilityId": "video.shot",
+                        "inputs": [
+                          {
+                            "resourceId": "res-umbrella-sku",
+                            "versionId": "ver-sku-1",
+                            "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                          }
+                        ],
+                        "checks": [
+                          "frame-count",
+                          "product-visible"
+                        ],
+                        "effect": "provider"
+                      },
+                      {
+                        "planRev": 1,
+                        "version": "1.0.0",
+                        "id": "task-price-tag",
+                        "definitionId": "def-price-tag",
+                        "dependsOn": [],
+                        "targets": [
+                          "clip-price-tag"
+                        ],
+                        "capabilityId": "video.overlay",
+                        "inputs": [
+                          {
+                            "resourceId": "res-umbrella-sku",
+                            "versionId": "ver-sku-1",
+                            "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                          }
+                        ],
+                        "checks": [
+                          "fact-consistency"
+                        ],
+                        "effect": "local"
+                      },
+                      {
+                        "planRev": 1,
+                        "version": "1.0.0",
+                        "id": "task-narration",
+                        "definitionId": "def-narration",
+                        "dependsOn": [],
+                        "targets": [
+                          "clip-narration"
+                        ],
+                        "capabilityId": "audio.tts",
+                        "inputs": [
+                          {
+                            "resourceId": "res-umbrella-sku",
+                            "versionId": "ver-sku-1",
+                            "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                          }
+                        ],
+                        "checks": [
+                          "loudness"
+                        ],
+                        "effect": "provider"
+                      },
+                      {
+                        "planRev": 1,
+                        "version": "1.0.0",
+                        "id": "task-music",
+                        "definitionId": "def-music-select",
+                        "dependsOn": [],
+                        "targets": [
+                          "clip-music"
+                        ],
+                        "capabilityId": "audio.select",
+                        "inputs": [
+                          {
+                            "resourceId": "res-music-bed",
+                            "versionId": "ver-music-1",
+                            "digest": "8721383398d1c5fca474fa511c4a581c74b1776f211f666db1a3b2247b30500f"
+                          }
+                        ],
+                        "checks": [
+                          "bed-level"
+                        ],
+                        "effect": "local"
+                      },
+                      {
+                        "planRev": 1,
+                        "version": "1.0.0",
+                        "id": "task-mix",
+                        "definitionId": "def-audio-mix",
+                        "dependsOn": [
+                          "task-narration",
+                          "task-music"
+                        ],
+                        "targets": [
+                          "clip-narration",
+                          "clip-music",
+                          "clip-rain"
+                        ],
+                        "capabilityId": "audio.mix",
+                        "inputs": [
+                          {
+                            "resourceId": "res-rain-bed",
+                            "versionId": "ver-rain-1",
+                            "digest": "4ad52038e23c44876f4768effe2ac27e48ae798583c7e5be344c0b367085d66c"
+                          },
+                          {
+                            "resourceId": "res-music-bed",
+                            "versionId": "ver-music-1",
+                            "digest": "8721383398d1c5fca474fa511c4a581c74b1776f211f666db1a3b2247b30500f"
+                          }
+                        ],
+                        "checks": [
+                          "peak-level"
+                        ],
+                        "effect": "local"
+                      },
+                      {
+                        "planRev": 1,
+                        "version": "1.0.0",
+                        "id": "task-compose",
+                        "definitionId": "def-compose",
+                        "dependsOn": [
+                          "task-shots",
+                          "task-price-tag",
+                          "task-mix"
+                        ],
+                        "targets": [
+                          "clip-shot-1",
+                          "clip-shot-2",
+                          "clip-shot-3",
+                          "clip-shot-4",
+                          "clip-price-tag"
+                        ],
+                        "capabilityId": "video.compose",
+                        "inputs": [
+                          {
+                            "resourceId": "res-umbrella-sku",
+                            "versionId": "ver-sku-1",
+                            "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                          },
+                          {
+                            "resourceId": "res-rain-bed",
+                            "versionId": "ver-rain-1",
+                            "digest": "4ad52038e23c44876f4768effe2ac27e48ae798583c7e5be344c0b367085d66c"
+                          }
+                        ],
+                        "checks": [
+                          "duration",
+                          "price-consistency"
+                        ],
+                        "effect": "local"
+                      }
+                    ],
+                    "clips": [
+                      {
+                        "sourceIn": 0,
+                        "constraints": [
+                          "keep-umbrella-visible"
+                        ],
+                        "references": [
+                          {
+                            "resourceId": "res-umbrella-sku",
+                            "versionId": "ver-sku-1",
+                            "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                          }
+                        ],
+                        "transforms": {
+                          "opacity": 1,
+                          "fit": "contain"
+                        },
+                        "locked": false,
+                        "id": "clip-shot-1",
+                        "trackId": "track-main",
+                        "span": {
+                          "start": 0,
+                          "end": 144000
+                        },
+                        "role": "shot",
+                        "intent": "opening rain over umbrella",
+                        "accepted": {
+                          "resourceId": "res-shot-1",
+                          "versionId": "ver-shot-1-a",
+                          "digest": "e676f50ec2dca8d3b1f124b36a2f5a2733e26041238dc984f4d75e10fb1017ab"
+                        }
+                      },
+                      {
+                        "sourceIn": 57600,
+                        "constraints": [
+                          "keep-umbrella-visible"
+                        ],
+                        "references": [
+                          {
+                            "resourceId": "res-umbrella-sku",
+                            "versionId": "ver-sku-1",
+                            "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                          }
+                        ],
+                        "transforms": {
+                          "opacity": 1,
+                          "fit": "contain"
+                        },
+                        "locked": false,
+                        "id": "clip-shot-2",
+                        "trackId": "track-main",
+                        "span": {
+                          "start": 144000,
+                          "end": 288000
+                        },
+                        "role": "shot",
+                        "intent": "product detail in rain",
+                        "accepted": {
+                          "resourceId": "res-shot-2",
+                          "versionId": "ver-shot-2-a",
+                          "digest": "d57bb122bebfd5e6013c4c7d71ebe4cb4dafc55da3e47ab8eeaca4982e1209c1"
+                        }
+                      },
+                      {
+                        "sourceIn": 0,
+                        "constraints": [
+                          "keep-product-visible",
+                          "price-in-frame"
+                        ],
+                        "references": [
+                          {
+                            "resourceId": "res-umbrella-sku",
+                            "versionId": "ver-sku-1",
+                            "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                          }
+                        ],
+                        "transforms": {
+                          "opacity": 1,
+                          "fit": "contain"
+                        },
+                        "locked": false,
+                        "id": "clip-shot-3",
+                        "trackId": "track-main",
+                        "span": {
+                          "start": 288000,
+                          "end": 432000
+                        },
+                        "role": "shot",
+                        "intent": "third shot holds umbrella and price tag",
+                        "accepted": {
+                          "resourceId": "res-shot-3",
+                          "versionId": "ver-shot-3-a",
+                          "digest": "b4d5f85de0691d2e5c053197e115e1bff411cc61483e045e126554743fb5b3b8"
+                        }
+                      },
+                      {
+                        "sourceIn": 115200,
+                        "constraints": [
+                          "keep-product-visible"
+                        ],
+                        "references": [
+                          {
+                            "resourceId": "res-umbrella-sku",
+                            "versionId": "ver-sku-1",
+                            "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                          }
+                        ],
+                        "transforms": {
+                          "opacity": 1,
+                          "fit": "contain"
+                        },
+                        "locked": false,
+                        "id": "clip-shot-4",
+                        "trackId": "track-main",
+                        "span": {
+                          "start": 432000,
+                          "end": 576000
+                        },
+                        "role": "shot",
+                        "intent": "closing call to action",
+                        "accepted": {
+                          "resourceId": "res-shot-4",
+                          "versionId": "ver-shot-4-a",
+                          "digest": "59d8c66834c3d2187a7d4bf0845ce53303631383c03bb6bb0105ee6db2af63cd"
+                        }
+                      },
+                      {
+                        "sourceIn": 0,
+                        "constraints": [
+                          "price-consistent-with-fact"
+                        ],
+                        "references": [
+                          {
+                            "resourceId": "res-umbrella-sku",
+                            "versionId": "ver-sku-1",
+                            "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                          }
+                        ],
+                        "transforms": {
+                          "fontPx": 64,
+                          "x": 1340,
+                          "y": 860
+                        },
+                        "locked": false,
+                        "id": "clip-price-tag",
+                        "trackId": "track-overlay",
+                        "span": {
+                          "start": 288000,
+                          "end": 432000
+                        },
+                        "role": "overlay",
+                        "intent": "independent price tag overlay"
+                      },
+                      {
+                        "sourceIn": 0,
+                        "constraints": [
+                          "price-spoken-matches-fact"
+                        ],
+                        "references": [
+                          {
+                            "resourceId": "res-umbrella-sku",
+                            "versionId": "ver-sku-1",
+                            "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                          }
+                        ],
+                        "transforms": {
+                          "gainDb": 0,
+                          "fadeMs": 0
+                        },
+                        "locked": false,
+                        "id": "clip-narration",
+                        "trackId": "track-narration",
+                        "span": {
+                          "start": 0,
+                          "end": 576000
+                        },
+                        "role": "audio",
+                        "intent": "voiceover with price mention"
+                      },
+                      {
+                        "sourceIn": 48000,
+                        "constraints": [],
+                        "references": [
+                          {
+                            "resourceId": "res-music-bed",
+                            "versionId": "ver-music-1",
+                            "digest": "8721383398d1c5fca474fa511c4a581c74b1776f211f666db1a3b2247b30500f"
+                          }
+                        ],
+                        "transforms": {
+                          "gainDb": -12,
+                          "fadeMs": 1000
+                        },
+                        "locked": false,
+                        "id": "clip-music",
+                        "trackId": "track-music",
+                        "span": {
+                          "start": 0,
+                          "end": 576000
+                        },
+                        "role": "audio",
+                        "intent": "music bed under the whole spot"
+                      },
+                      {
+                        "sourceIn": 0,
+                        "constraints": [],
+                        "references": [
+                          {
+                            "resourceId": "res-rain-bed",
+                            "versionId": "ver-rain-1",
+                            "digest": "4ad52038e23c44876f4768effe2ac27e48ae798583c7e5be344c0b367085d66c"
+                          }
+                        ],
+                        "transforms": {
+                          "gainDb": -6,
+                          "fadeMs": 1000
+                        },
+                        "locked": false,
+                        "id": "clip-rain",
+                        "trackId": "track-rain",
+                        "span": {
+                          "start": 0,
+                          "end": 576000
+                        },
+                        "role": "audio",
+                        "intent": "rain ambience under the whole spot"
+                      }
+                    ],
+                    "links": [
+                      {
+                        "from": "task-shots",
+                        "to": "clip-shot-1",
+                        "kind": "produces",
+                        "hard": true
+                      },
+                      {
+                        "from": "task-shots",
+                        "to": "clip-shot-2",
+                        "kind": "produces",
+                        "hard": true
+                      },
+                      {
+                        "from": "task-shots",
+                        "to": "clip-shot-3",
+                        "kind": "produces",
+                        "hard": true
+                      },
+                      {
+                        "from": "task-shots",
+                        "to": "clip-shot-4",
+                        "kind": "produces",
+                        "hard": true
+                      },
+                      {
+                        "from": "task-price-tag",
+                        "to": "clip-price-tag",
+                        "kind": "produces",
+                        "hard": true
+                      },
+                      {
+                        "from": "task-narration",
+                        "to": "clip-narration",
+                        "kind": "produces",
+                        "hard": true
+                      },
+                      {
+                        "from": "task-music",
+                        "to": "clip-music",
+                        "kind": "produces",
+                        "hard": true
+                      },
+                      {
+                        "from": "task-mix",
+                        "to": "clip-rain",
+                        "kind": "produces",
+                        "hard": true
+                      },
+                      {
+                        "from": "clip-price-tag",
+                        "to": "res-umbrella-sku",
+                        "kind": "references",
+                        "field": "product.price",
+                        "span": {
+                          "start": 288000,
+                          "end": 432000
+                        },
+                        "hard": true
+                      },
+                      {
+                        "from": "clip-price-tag",
+                        "to": "track-overlay",
+                        "kind": "places",
+                        "hard": true
+                      },
+                      {
+                        "from": "task-compose",
+                        "to": "clip-shot-3",
+                        "kind": "checks",
+                        "span": {
+                          "start": 288000,
+                          "end": 432000
+                        },
+                        "hard": false
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "id": "2",
+              "event": "project-event",
+              "data": {
+                "schemaVersion": "1",
+                "projectId": "proj-ad-umbrella-j1",
+                "seq": 2,
+                "commandId": "cmd-ad-revise",
+                "type": "PlanRevised",
+                "inputHash": "9c7a4a67985c02366d5d54c0cd82d35a3f2636a3dcbe97d27d66d184c6818ed4",
+                "body": {
+                  "plan": {
+                    "schemaVersion": "1",
+                    "planRev": 2,
+                    "assumptions": [
+                      "synthetic-contract-fixture",
+                      "price fact 9900 CNY",
+                      "keep third shot price tag for 5 seconds"
+                    ],
+                    "alternatives": [
+                      "single-shot product hero"
+                    ],
+                    "tasks": [
+                      {
+                        "planRev": 1,
+                        "version": "1.0.0",
+                        "id": "task-shots",
+                        "definitionId": "def-shot-gen",
+                        "dependsOn": [],
+                        "targets": [
+                          "clip-shot-1",
+                          "clip-shot-2",
+                          "clip-shot-3",
+                          "clip-shot-4"
+                        ],
+                        "capabilityId": "video.shot",
+                        "inputs": [
+                          {
+                            "resourceId": "res-umbrella-sku",
+                            "versionId": "ver-sku-1",
+                            "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                          }
+                        ],
+                        "checks": [
+                          "frame-count",
+                          "product-visible"
+                        ],
+                        "effect": "provider"
+                      },
+                      {
+                        "planRev": 1,
+                        "version": "1.0.0",
+                        "id": "task-price-tag",
+                        "definitionId": "def-price-tag",
+                        "dependsOn": [],
+                        "targets": [
+                          "clip-price-tag"
+                        ],
+                        "capabilityId": "video.overlay",
+                        "inputs": [
+                          {
+                            "resourceId": "res-umbrella-sku",
+                            "versionId": "ver-sku-1",
+                            "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                          }
+                        ],
+                        "checks": [
+                          "fact-consistency"
+                        ],
+                        "effect": "local"
+                      },
+                      {
+                        "planRev": 1,
+                        "version": "1.0.0",
+                        "id": "task-narration",
+                        "definitionId": "def-narration",
+                        "dependsOn": [],
+                        "targets": [
+                          "clip-narration"
+                        ],
+                        "capabilityId": "audio.tts",
+                        "inputs": [
+                          {
+                            "resourceId": "res-umbrella-sku",
+                            "versionId": "ver-sku-1",
+                            "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                          }
+                        ],
+                        "checks": [
+                          "loudness"
+                        ],
+                        "effect": "provider"
+                      },
+                      {
+                        "planRev": 1,
+                        "version": "1.0.0",
+                        "id": "task-music",
+                        "definitionId": "def-music-select",
+                        "dependsOn": [],
+                        "targets": [
+                          "clip-music"
+                        ],
+                        "capabilityId": "audio.select",
+                        "inputs": [
+                          {
+                            "resourceId": "res-music-bed",
+                            "versionId": "ver-music-1",
+                            "digest": "8721383398d1c5fca474fa511c4a581c74b1776f211f666db1a3b2247b30500f"
+                          }
+                        ],
+                        "checks": [
+                          "bed-level"
+                        ],
+                        "effect": "local"
+                      },
+                      {
+                        "planRev": 1,
+                        "version": "1.0.0",
+                        "id": "task-mix",
+                        "definitionId": "def-audio-mix",
+                        "dependsOn": [
+                          "task-narration",
+                          "task-music"
+                        ],
+                        "targets": [
+                          "clip-narration",
+                          "clip-music",
+                          "clip-rain"
+                        ],
+                        "capabilityId": "audio.mix",
+                        "inputs": [
+                          {
+                            "resourceId": "res-rain-bed",
+                            "versionId": "ver-rain-1",
+                            "digest": "4ad52038e23c44876f4768effe2ac27e48ae798583c7e5be344c0b367085d66c"
+                          },
+                          {
+                            "resourceId": "res-music-bed",
+                            "versionId": "ver-music-1",
+                            "digest": "8721383398d1c5fca474fa511c4a581c74b1776f211f666db1a3b2247b30500f"
+                          }
+                        ],
+                        "checks": [
+                          "peak-level"
+                        ],
+                        "effect": "local"
+                      },
+                      {
+                        "planRev": 1,
+                        "version": "1.0.0",
+                        "id": "task-compose",
+                        "definitionId": "def-compose",
+                        "dependsOn": [
+                          "task-shots",
+                          "task-price-tag",
+                          "task-mix"
+                        ],
+                        "targets": [
+                          "clip-shot-1",
+                          "clip-shot-2",
+                          "clip-shot-3",
+                          "clip-shot-4",
+                          "clip-price-tag"
+                        ],
+                        "capabilityId": "video.compose",
+                        "inputs": [
+                          {
+                            "resourceId": "res-umbrella-sku",
+                            "versionId": "ver-sku-1",
+                            "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                          },
+                          {
+                            "resourceId": "res-rain-bed",
+                            "versionId": "ver-rain-1",
+                            "digest": "4ad52038e23c44876f4768effe2ac27e48ae798583c7e5be344c0b367085d66c"
+                          }
+                        ],
+                        "checks": [
+                          "duration",
+                          "price-consistency"
+                        ],
+                        "effect": "local"
+                      }
+                    ],
+                    "clips": [
+                      {
+                        "sourceIn": 0,
+                        "constraints": [
+                          "keep-umbrella-visible"
+                        ],
+                        "references": [
+                          {
+                            "resourceId": "res-umbrella-sku",
+                            "versionId": "ver-sku-1",
+                            "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                          }
+                        ],
+                        "transforms": {
+                          "opacity": 1,
+                          "fit": "contain"
+                        },
+                        "locked": false,
+                        "id": "clip-shot-1",
+                        "trackId": "track-main",
+                        "span": {
+                          "start": 0,
+                          "end": 144000
+                        },
+                        "role": "shot",
+                        "intent": "opening rain over umbrella",
+                        "accepted": {
+                          "resourceId": "res-shot-1",
+                          "versionId": "ver-shot-1-a",
+                          "digest": "e676f50ec2dca8d3b1f124b36a2f5a2733e26041238dc984f4d75e10fb1017ab"
+                        }
+                      },
+                      {
+                        "sourceIn": 57600,
+                        "constraints": [
+                          "keep-umbrella-visible"
+                        ],
+                        "references": [
+                          {
+                            "resourceId": "res-umbrella-sku",
+                            "versionId": "ver-sku-1",
+                            "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                          }
+                        ],
+                        "transforms": {
+                          "opacity": 1,
+                          "fit": "contain"
+                        },
+                        "locked": false,
+                        "id": "clip-shot-2",
+                        "trackId": "track-main",
+                        "span": {
+                          "start": 144000,
+                          "end": 288000
+                        },
+                        "role": "shot",
+                        "intent": "product detail in rain",
+                        "accepted": {
+                          "resourceId": "res-shot-2",
+                          "versionId": "ver-shot-2-a",
+                          "digest": "d57bb122bebfd5e6013c4c7d71ebe4cb4dafc55da3e47ab8eeaca4982e1209c1"
+                        }
+                      },
+                      {
+                        "sourceIn": 0,
+                        "constraints": [
+                          "keep-product-visible",
+                          "price-in-frame"
+                        ],
+                        "references": [
+                          {
+                            "resourceId": "res-umbrella-sku",
+                            "versionId": "ver-sku-1",
+                            "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                          }
+                        ],
+                        "transforms": {
+                          "opacity": 1,
+                          "fit": "contain"
+                        },
+                        "locked": false,
+                        "id": "clip-shot-3",
+                        "trackId": "track-main",
+                        "span": {
+                          "start": 288000,
+                          "end": 432000
+                        },
+                        "role": "shot",
+                        "intent": "third shot holds umbrella and price tag",
+                        "accepted": {
+                          "resourceId": "res-shot-3",
+                          "versionId": "ver-shot-3-a",
+                          "digest": "b4d5f85de0691d2e5c053197e115e1bff411cc61483e045e126554743fb5b3b8"
+                        }
+                      },
+                      {
+                        "sourceIn": 115200,
+                        "constraints": [
+                          "keep-product-visible"
+                        ],
+                        "references": [
+                          {
+                            "resourceId": "res-umbrella-sku",
+                            "versionId": "ver-sku-1",
+                            "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                          }
+                        ],
+                        "transforms": {
+                          "opacity": 1,
+                          "fit": "contain"
+                        },
+                        "locked": false,
+                        "id": "clip-shot-4",
+                        "trackId": "track-main",
+                        "span": {
+                          "start": 432000,
+                          "end": 576000
+                        },
+                        "role": "shot",
+                        "intent": "closing call to action",
+                        "accepted": {
+                          "resourceId": "res-shot-4",
+                          "versionId": "ver-shot-4-a",
+                          "digest": "59d8c66834c3d2187a7d4bf0845ce53303631383c03bb6bb0105ee6db2af63cd"
+                        }
+                      },
+                      {
+                        "sourceIn": 0,
+                        "constraints": [
+                          "price-consistent-with-fact"
+                        ],
+                        "references": [
+                          {
+                            "resourceId": "res-umbrella-sku",
+                            "versionId": "ver-sku-1",
+                            "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                          }
+                        ],
+                        "transforms": {
+                          "fontPx": 64,
+                          "x": 1340,
+                          "y": 860
+                        },
+                        "locked": false,
+                        "id": "clip-price-tag",
+                        "trackId": "track-overlay",
+                        "span": {
+                          "start": 288000,
+                          "end": 432000
+                        },
+                        "role": "overlay",
+                        "intent": "independent price tag overlay"
+                      },
+                      {
+                        "sourceIn": 0,
+                        "constraints": [
+                          "price-spoken-matches-fact"
+                        ],
+                        "references": [
+                          {
+                            "resourceId": "res-umbrella-sku",
+                            "versionId": "ver-sku-1",
+                            "digest": "23082b74e31ba6e7d90a3d9a56a6e635d102e93d9a4b55bbb2bb0ecdba5badc7"
+                          }
+                        ],
+                        "transforms": {
+                          "gainDb": 0,
+                          "fadeMs": 0
+                        },
+                        "locked": false,
+                        "id": "clip-narration",
+                        "trackId": "track-narration",
+                        "span": {
+                          "start": 0,
+                          "end": 576000
+                        },
+                        "role": "audio",
+                        "intent": "voiceover with price mention"
+                      },
+                      {
+                        "sourceIn": 48000,
+                        "constraints": [],
+                        "references": [
+                          {
+                            "resourceId": "res-music-bed",
+                            "versionId": "ver-music-1",
+                            "digest": "8721383398d1c5fca474fa511c4a581c74b1776f211f666db1a3b2247b30500f"
+                          }
+                        ],
+                        "transforms": {
+                          "gainDb": -12,
+                          "fadeMs": 1000
+                        },
+                        "locked": false,
+                        "id": "clip-music",
+                        "trackId": "track-music",
+                        "span": {
+                          "start": 0,
+                          "end": 576000
+                        },
+                        "role": "audio",
+                        "intent": "music bed under the whole spot"
+                      },
+                      {
+                        "sourceIn": 0,
+                        "constraints": [],
+                        "references": [
+                          {
+                            "resourceId": "res-rain-bed",
+                            "versionId": "ver-rain-1",
+                            "digest": "4ad52038e23c44876f4768effe2ac27e48ae798583c7e5be344c0b367085d66c"
+                          }
+                        ],
+                        "transforms": {
+                          "gainDb": -6,
+                          "fadeMs": 1000
+                        },
+                        "locked": false,
+                        "id": "clip-rain",
+                        "trackId": "track-rain",
+                        "span": {
+                          "start": 0,
+                          "end": 576000
+                        },
+                        "role": "audio",
+                        "intent": "rain ambience under the whole spot"
+                      }
+                    ],
+                    "links": [
+                      {
+                        "from": "task-shots",
+                        "to": "clip-shot-1",
+                        "kind": "produces",
+                        "hard": true
+                      },
+                      {
+                        "from": "task-shots",
+                        "to": "clip-shot-2",
+                        "kind": "produces",
+                        "hard": true
+                      },
+                      {
+                        "from": "task-shots",
+                        "to": "clip-shot-3",
+                        "kind": "produces",
+                        "hard": true
+                      },
+                      {
+                        "from": "task-shots",
+                        "to": "clip-shot-4",
+                        "kind": "produces",
+                        "hard": true
+                      },
+                      {
+                        "from": "task-price-tag",
+                        "to": "clip-price-tag",
+                        "kind": "produces",
+                        "hard": true
+                      },
+                      {
+                        "from": "task-narration",
+                        "to": "clip-narration",
+                        "kind": "produces",
+                        "hard": true
+                      },
+                      {
+                        "from": "task-music",
+                        "to": "clip-music",
+                        "kind": "produces",
+                        "hard": true
+                      },
+                      {
+                        "from": "task-mix",
+                        "to": "clip-rain",
+                        "kind": "produces",
+                        "hard": true
+                      },
+                      {
+                        "from": "clip-price-tag",
+                        "to": "res-umbrella-sku",
+                        "kind": "references",
+                        "field": "product.price",
+                        "span": {
+                          "start": 288000,
+                          "end": 432000
+                        },
+                        "hard": true
+                      },
+                      {
+                        "from": "clip-price-tag",
+                        "to": "track-overlay",
+                        "kind": "places",
+                        "hard": true
+                      },
+                      {
+                        "from": "task-compose",
+                        "to": "clip-shot-3",
+                        "kind": "checks",
+                        "span": {
+                          "start": 288000,
+                          "end": 432000
+                        },
+                        "hard": false
+                      }
+                    ]
+                  },
+                  "reason": "extend price tag hold"
+                },
+                "planDigest": "8f79440959c6dade6851ab7ee7431b9ffb9f0ccc9985fa6f246d3095ab7b7a55"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "schemaVersion": "1",
+        "status": "ok",
+        "op": "Chat",
+        "result": {
+          "messages": [
+            {
+              "id": "msg-ad-1",
+              "conversationId": "conv-ad-1",
+              "role": "assistant",
+              "text": "建议保持第三镜与独立价签一致，确认后经命令提交。"
+            }
+          ],
+          "proposals": [
+            {
+              "id": "prop-ad-1",
+              "summary": "核对价签事实 9900 CNY",
+              "type": "SetFact",
+              "payload": {
+                "field": "product.price",
+                "value": {
+                  "kind": "price",
+                  "currency": "CNY",
+                  "minorUnits": 9900
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "schemaVersion": "1",
+        "status": "error",
+        "op": "SubmitCommand",
+        "error": {
+          "code": "STALE_REV",
+          "status": 409,
+          "message": "expectedRev 5 does not match current rev 6",
+          "object": "proj-ad-umbrella-j1",
+          "recovery": "reload project projection and retry the command"
+        }
+      }
+    ],
+    "chatContext": {
+      "projectId": "proj-ad-umbrella-j1",
+      "authorizedScope": [
+        "project:proj-ad-umbrella-j1",
+        "clip:clip-price-tag"
+      ]
+    }
+  }
+}
