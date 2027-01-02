@@ -326,3 +326,34 @@ test('experiences: 缓存键覆盖输入版本/参数/规则/模型/种子并按
   assert.equal(badInput.ok, false)
   if (!badInput.ok) assert.equal(badInput.error.code, 'INVALID_CACHE_KEY')
 })
+
+test('experiences: review/retrieve 重算 digest，篡改记录或审核字段被拒绝/排除', () => {
+  const draft = record(baseInput())
+  const tamperedDraft = { ...draft, summary: '篡改摘要' }
+  const reviewedTampered = reviewExperience(tamperedDraft, REVIEWER)
+  assert.equal(reviewedTampered.ok, false)
+  if (!reviewedTampered.ok) assert.equal(reviewedTampered.error.code, 'EXPERIENCE_TAMPERED')
+
+  const approvedRecord = approved(baseInput())
+  const tamperedSummary = { ...approvedRecord, summary: '被篡改摘要' }
+  const tamperedOutcome = { ...approvedRecord, outcome: 'failed' as const }
+  const tamperedReview = {
+    ...approvedRecord,
+    review: approvedRecord.review ? { ...approvedRecord.review, decision: 'rejected' as const } : null,
+  }
+  const retrieval = retrieveExperiences(
+    [tamperedSummary, tamperedOutcome, tamperedReview],
+    { scene: 'price-change', projectId: 'proj-ad-umbrella-j1' },
+  )
+  assert.equal(retrieval.ok, true)
+  assert.equal(retrieval.items.length, 0)
+  for (const tampered of [tamperedSummary, tamperedOutcome, tamperedReview]) {
+    assert.ok(retrieval.excluded.some((entry) => entry.id === tampered.id && entry.reason === 'tampered'))
+  }
+  const good = retrieveExperiences([approvedRecord], {
+    scene: 'price-change',
+    projectId: 'proj-ad-umbrella-j1',
+  })
+  assert.equal(good.ok, true)
+  assert.equal(good.items.length, 1)
+})

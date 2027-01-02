@@ -11,6 +11,7 @@ import {
   computeRuleDigest,
   defineRecipe,
   getRecipe,
+  getTemplate,
   resolveRecipeActions,
   verifyRecipe,
 } from '../../packages/knowledge/src/index.ts'
@@ -61,6 +62,20 @@ test('recipes: 三套内置配方为未核实草稿，仅引用版本化动作�
       assert.equal(resolution.ok, true, JSON.stringify(resolution))
     }
   }
+  const audioRecipe = must(
+    RECIPES.find((item) => item.recipeId === 'recipe.audio-only-standard'),
+    'audio recipe',
+  )
+  assert.equal(
+    audioRecipe.steps.some((step) => step.action.kind === 'capability' && step.action.id === 'audio.tts'),
+    false,
+  )
+  const audioTemplate = getTemplate('mixstudio.template.audio-only', '1.0.0')
+  assert.equal(audioTemplate.ok, true)
+  if (audioTemplate.ok) {
+    assert.equal(audioTemplate.value.allowedCapabilities.includes('audio.tts'), false)
+  }
+
   const recipe = adRecipe()
   assert.equal(
     recipe.steps.some((step) => step.action.kind === 'rule' && step.action.id === 'price-tag'),
@@ -262,4 +277,65 @@ test('recipes: 未知动作在解析阶段失败关闭，不产生激活结果',
   const activate = activateRecipe({ ...recipe, verification: { ...VERIFY_INPUT, recipeDigest: recipe.digest }, status: 'verified' })
   assert.equal(activate.ok, false)
   if (!activate.ok) assert.equal(activate.error.code, 'UNKNOWN_ACTION')
+})
+
+test('recipes: retired 或未知 definitionId 配方不能核实/激活，模板不允许能力被拒绝', () => {
+  const verified = verifyRecipe(adRecipe(), VERIFY_INPUT)
+  assert.equal(verified.ok, true)
+  if (!verified.ok) return
+
+  const retired: RecipeDefinition = { ...verified.value, status: 'retired' }
+  const retiredVerify = verifyRecipe(retired, VERIFY_INPUT)
+  assert.equal(retiredVerify.ok, false)
+  if (!retiredVerify.ok) assert.equal(retiredVerify.error.code, 'RECIPE_RETIRED')
+  const retiredActivate = activateRecipe(retired)
+  assert.equal(retiredActivate.ok, false)
+  if (!retiredActivate.ok) assert.equal(retiredActivate.error.code, 'RECIPE_RETIRED')
+
+  const unknownTemplate = withDigest(
+    { ...adRecipe(), definitionId: 'mixstudio.template.unknown' },
+    computeRecipeDigest,
+  )
+  const verifyUnknown = verifyRecipe(unknownTemplate, VERIFY_INPUT)
+  assert.equal(verifyUnknown.ok, false)
+  if (!verifyUnknown.ok) assert.equal(verifyUnknown.error.code, 'UNKNOWN_TEMPLATE')
+  const craftedUnknown: RecipeDefinition = {
+    ...unknownTemplate,
+    status: 'verified',
+    verification: {
+      verifier: VERIFY_INPUT.verifier,
+      verifiedAt: VERIFY_INPUT.verifiedAt,
+      evidenceRefs: VERIFY_INPUT.evidenceRefs,
+      recipeDigest: unknownTemplate.digest,
+    },
+  }
+  const activateUnknown = activateRecipe(craftedUnknown)
+  assert.equal(activateUnknown.ok, false)
+  if (!activateUnknown.ok) assert.equal(activateUnknown.error.code, 'UNKNOWN_TEMPLATE')
+
+  const audioBase = must(
+    RECIPES.find((item) => item.recipeId === 'recipe.audio-only-standard'),
+    'audio recipe',
+  )
+  const ttsCapability = must(
+    CAPABILITIES.find((capability) => capability.capabilityId === 'audio.tts'),
+    'audio.tts capability',
+  )
+  const illegalTtsStep: RecipeStep = {
+    id: 'step-cap-audio-tts-illegal',
+    phase: 'produce',
+    action: {
+      kind: 'capability',
+      id: 'audio.tts',
+      version: ttsCapability.version,
+      digest: ttsCapability.digest,
+    },
+  }
+  const illegalRecipe = withDigest(
+    { ...audioBase, steps: [...audioBase.steps, illegalTtsStep] },
+    computeRecipeDigest,
+  )
+  const verifyIllegal = verifyRecipe(illegalRecipe, VERIFY_INPUT)
+  assert.equal(verifyIllegal.ok, false)
+  if (!verifyIllegal.ok) assert.equal(verifyIllegal.error.code, 'CAPABILITY_NOT_ALLOWED')
 })

@@ -3,6 +3,7 @@ import test from 'node:test'
 import {
   AUTHORITY_DOCS,
   AUTHORITY_REVISION,
+  LOCAL_CANDIDATE_THRESHOLDS,
   RULES,
   aggregateValidations,
   computeRuleDigest,
@@ -76,9 +77,30 @@ test('rules: 五条规则具备 id/version/来源定位/适用条件/读写字�
     assert.equal(rule.validator.blocking, true)
     assert.ok(rule.validator.checks.length > 0)
     assert.equal(rule.verified, true)
+    assert.ok(Array.isArray(rule.thresholds))
+    assert.ok(
+      rule.thresholds.every(
+        (threshold) => threshold.provenance === 'local-candidate' && threshold.verified === false,
+      ),
+    )
     assert.equal(computeRuleDigest(rule), rule.digest)
   }
   const byId = new Map(RULES.map((rule) => [rule.id, rule]))
+  const loudnessThresholds = must(byId.get('loudness'), 'loudness').thresholds.map(
+    (threshold) => threshold.id,
+  )
+  assert.ok(loudnessThresholds.includes('loudness.integratedLufsTarget'))
+  assert.ok(loudnessThresholds.includes('loudness.truePeakCeiling'))
+  assert.ok(loudnessThresholds.includes('loudness.musicDuckGain'))
+  assert.equal(must(byId.get('price-tag'), 'price-tag').thresholds.length, 0)
+  assert.equal(must(byId.get('subtitle'), 'subtitle').thresholds.length, 0)
+  assert.equal(must(byId.get('layer'), 'layer').thresholds.length, 0)
+  assert.ok(LOCAL_CANDIDATE_THRESHOLDS.length > 0)
+  for (const candidate of LOCAL_CANDIDATE_THRESHOLDS) {
+    assert.equal(candidate.provenance, 'local-candidate')
+    assert.equal(candidate.verified, false)
+    assert.ok(candidate.note.length > 0)
+  }
   assert.ok(must(byId.get('price-tag'), 'price-tag').reads.includes('product.price'))
   assert.ok(must(byId.get('price-tag'), 'price-tag').writes.some((field) => field.includes('priceText')))
   assert.ok(must(byId.get('price-narration'), 'price-narration').alternatives.some((alt) => alt.id === 'compress-script'))
@@ -256,9 +278,9 @@ test('rules: 字幕规则确定性排版、越界替代与烘焙文字提示', (
   assert.deepEqual(layout, {
     lines: ['限时价 ¥129.00'],
     fontPx: 42,
-    maxCharsPerLine: 66,
-    maxLines: 2,
-    x: 96,
+    maxCharsPerLine: 73,
+    maxLines: 19,
+    x: 0,
     y: 965,
     width: 286,
     height: 51,
@@ -279,7 +301,7 @@ test('rules: 字幕规则确定性排版、越界替代与烘焙文字提示', (
     width: 640,
     height: 360,
   }
-  const longText = '这是一段非常非常长的字幕文案用于验证越界与重新断行提示是否显式给出替代方案'
+  const longText = '这是一段非常非常长的字幕文案用于验证越界与重新断行提示是否显式给出替代方案'.repeat(2)
   const overlong = evaluateRule('subtitle', {
     spec: narrowSpec,
     facts: { ...adFacts(12900), 'subtitle.text': { kind: 'text', text: longText } },
@@ -379,18 +401,38 @@ test('rules: 含价旁白走模板+TTS，缺商品名提示，超长只提议不
   }
 })
 
-test('rules: 响度规则按旁白/铺底关系给出压低增益并校验指标', () => {
+test('rules: 响度规则按显式目标与容差决策，未提供策略时为本地候选 unknown', () => {
   const fixture = loadFixture('ad-umbrella-12s')
   const spec = adSpecOf(fixture)
   const graph = cloneGraph(fixture)
-  const compliant = applied('loudness', {
+  const policy = { musicTargetGainDb: -12, ambienceTargetGainDb: -6, toleranceDb: 1 }
+
+  const candidateOnly = evaluateRule('loudness', {
     spec,
     facts: adFacts(),
     clips: graph.clips,
     links: graph.links,
   })
+  assert.equal(candidateOnly.ok, false)
+  if (!candidateOnly.ok && candidateOnly.status === 'requires-review') {
+    assert.equal(candidateOnly.writes.length, 0)
+    assert.ok(candidateOnly.alternatives.some((alt) => alt.id === 'manual-mix-adjust'))
+    assert.equal(candidateOnly.evidence.thresholdProvenance, 'local-candidate')
+    assert.equal(candidateOnly.evidence.verified, false)
+  } else {
+    assert.fail(`expected requires-review for unverified candidates, got ${JSON.stringify(candidateOnly)}`)
+  }
+
+  const compliant = applied('loudness', {
+    spec,
+    facts: adFacts(),
+    clips: graph.clips,
+    links: graph.links,
+    loudnessPolicy: policy,
+  })
   assert.equal(compliant.writes.length, 0)
   assert.equal(compliant.evidence.narrationClipId, 'clip-narration')
+  assert.equal(compliant.evidence.thresholdProvenance, 'explicit-policy')
 
   const loudMusic = graph.clips.map((clip) =>
     clip.id === 'clip-music' ? { ...clip, transforms: { ...clip.transforms, gainDb: -3 } } : clip,
@@ -400,9 +442,34 @@ test('rules: 响度规则按旁白/铺底关系给出压低增益并校验指标
     facts: adFacts(),
     clips: loudMusic,
     links: graph.links,
+    loudnessPolicy: policy,
   })
   assert.equal(findWrite(ducked, 'clip:clip-music', 'transforms.gainDb').value, -12)
   assert.equal(ducked.writes.some((write) => write.target === 'clip:clip-rain'), false)
+
+  const withinTolerance = graph.clips.map((clip) =>
+    clip.id === 'clip-music' ? { ...clip, transforms: { ...clip.transforms, gainDb: -11 } } : clip,
+  )
+  const tolerated = applied('loudness', {
+    spec,
+    facts: adFacts(),
+    clips: withinTolerance,
+    links: graph.links,
+    loudnessPolicy: policy,
+  })
+  assert.equal(tolerated.writes.length, 0)
+
+  const outsideTolerance = graph.clips.map((clip) =>
+    clip.id === 'clip-music' ? { ...clip, transforms: { ...clip.transforms, gainDb: -10.5 } } : clip,
+  )
+  const duckOutside = applied('loudness', {
+    spec,
+    facts: adFacts(),
+    clips: outsideTolerance,
+    links: graph.links,
+    loudnessPolicy: policy,
+  })
+  assert.equal(findWrite(duckOutside, 'clip:clip-music', 'transforms.gainDb').value, -12)
 
   const audioFixture = loadFixture('audio-only-17s')
   const audioGraph = cloneGraph(audioFixture)
@@ -416,26 +483,58 @@ test('rules: 响度规则按旁白/铺底关系给出压低增益并校验指标
   assert.equal(audioResult.evidence.narrationClipId, null)
 
   const pass = runRuleValidator('loudness', {
-    metrics: { integratedLufs: -16, truePeakDbfs: -1.5 },
+    metrics: { integratedLufs: -16.5, truePeakDbfs: -1.5 },
+    loudnessTarget: { integratedLufs: -16, toleranceLufs: 1 },
+    peakCeilingDbfs: -1,
     gains: [
       { clipId: 'clip-narration', gainDb: 0 },
-      { clipId: 'clip-music', gainDb: -12 },
+      { clipId: 'clip-music', gainDb: -12, targetGainDb: -12, toleranceDb: 1 },
     ],
     narrationClipId: 'clip-narration',
   })
   assert.equal(pass.status, 'pass')
-  const unknown = runRuleValidator('loudness', { metrics: null })
-  assert.equal(unknown.status, 'unknown')
-  const tooLoud = runRuleValidator('loudness', { metrics: { integratedLufs: -12, truePeakDbfs: -1.5 } })
-  assert.equal(tooLoud.status, 'fail')
-  const clipped = runRuleValidator('loudness', { metrics: { integratedLufs: -16, truePeakDbfs: -0.2 } })
-  assert.equal(clipped.status, 'fail')
-  const badGain = runRuleValidator('loudness', {
+  const withinGainTolerance = runRuleValidator('loudness', {
     metrics: { integratedLufs: -16, truePeakDbfs: -1.5 },
-    gains: [{ clipId: 'clip-music', gainDb: 12 }],
+    loudnessTarget: { integratedLufs: -16, toleranceLufs: 1 },
+    peakCeilingDbfs: -1,
+    gains: [{ clipId: 'clip-music', gainDb: -12.8, targetGainDb: -12, toleranceDb: 1 }],
     narrationClipId: 'clip-narration',
   })
-  assert.equal(badGain.status, 'fail')
+  assert.equal(withinGainTolerance.status, 'pass')
+  const simpleSix = runRuleValidator('loudness', {
+    metrics: { integratedLufs: -16, truePeakDbfs: -1.5 },
+    loudnessTarget: { integratedLufs: -16, toleranceLufs: 1 },
+    peakCeilingDbfs: -1,
+    gains: [{ clipId: 'clip-music', gainDb: -6, targetGainDb: -12, toleranceDb: 1 }],
+    narrationClipId: 'clip-narration',
+  })
+  assert.equal(simpleSix.status, 'fail')
+  const unknown = runRuleValidator('loudness', { metrics: null })
+  assert.equal(unknown.status, 'unknown')
+  const noExplicitTargets = runRuleValidator('loudness', {
+    metrics: { integratedLufs: -16, truePeakDbfs: -1.5 },
+  })
+  assert.equal(noExplicitTargets.status, 'unknown')
+  const missingBedTarget = runRuleValidator('loudness', {
+    metrics: { integratedLufs: -16, truePeakDbfs: -1.5 },
+    loudnessTarget: { integratedLufs: -16, toleranceLufs: 1 },
+    peakCeilingDbfs: -1,
+    gains: [{ clipId: 'clip-music', gainDb: -12 }],
+    narrationClipId: 'clip-narration',
+  })
+  assert.equal(missingBedTarget.status, 'unknown')
+  const tooLoud = runRuleValidator('loudness', {
+    metrics: { integratedLufs: -12, truePeakDbfs: -1.5 },
+    loudnessTarget: { integratedLufs: -16, toleranceLufs: 1 },
+    peakCeilingDbfs: -1,
+  })
+  assert.equal(tooLoud.status, 'fail')
+  const clipped = runRuleValidator('loudness', {
+    metrics: { integratedLufs: -16, truePeakDbfs: -0.2 },
+    loudnessTarget: { integratedLufs: -16, toleranceLufs: 1 },
+    peakCeilingDbfs: -1,
+  })
+  assert.equal(clipped.status, 'fail')
 })
 
 test('rules: 图层规则确定性布局、越界/重叠显式替代，纯音频拒绝视觉图层', () => {
@@ -457,6 +556,19 @@ test('rules: 图层规则确定性布局、越界/重叠显式替代，纯音频
     height: 77,
   })
   assert.equal(placed.evidence.layerCount, 1)
+
+  const nearEdge = applied('layer', {
+    ...baseCtx,
+    clips: graph.clips.map((clip) =>
+      clip.id === 'clip-price-tag' ? { ...clip, transforms: { ...clip.transforms, x: 10, y: 10 } } : clip,
+    ),
+  })
+  assert.deepEqual(findWrite(nearEdge, 'clip:clip-price-tag', 'transforms.layout').value, {
+    x: 10,
+    y: 10,
+    width: 273,
+    height: 77,
+  })
 
   const outOfBounds = evaluateRule('layer', {
     ...baseCtx,
@@ -538,6 +650,12 @@ test('rules: 图层规则确定性布局、越界/重叠显式替代，纯音频
     otherLayers: [],
   })
   assert.equal(layerPass.status, 'pass')
+  const layerNearEdge = runRuleValidator('layer', {
+    spec,
+    layer: { clipId: 'clip-price-tag', role: 'overlay', trackId: 'track-overlay', rect: { x: 10, y: 10, width: 273, height: 77 } },
+    otherLayers: [],
+  })
+  assert.equal(layerNearEdge.status, 'pass')
   const layerUnknown = runRuleValidator('layer', { spec, layer: null })
   assert.equal(layerUnknown.status, 'unknown')
   const layerOut = runRuleValidator('layer', {
@@ -603,15 +721,29 @@ test('rules: 验证器区分 pass/fail/unknown，阻断项 unknown 不能通过'
     subtitle: {
       lines: ['限时价 ¥99.00'],
       fontPx: 42,
-      maxCharsPerLine: 66,
-      maxLines: 2,
-      x: 96,
+      maxCharsPerLine: 73,
+      maxLines: 19,
+      x: 0,
       y: 965,
       width: 286,
       height: 51,
     },
   })
   assert.equal(subtitlePass.status, 'pass')
+  const subtitleThreeLines = runRuleValidator('subtitle', {
+    spec,
+    subtitle: {
+      lines: ['一', '二', '三'],
+      fontPx: 42,
+      maxCharsPerLine: 73,
+      maxLines: 19,
+      x: 0,
+      y: 863,
+      width: 26,
+      height: 153,
+    },
+  })
+  assert.equal(subtitleThreeLines.status, 'pass')
   const subtitleUnknown = runRuleValidator('subtitle', { spec, subtitle: null })
   assert.equal(subtitleUnknown.status, 'unknown')
   const subtitleFail = runRuleValidator('subtitle', {
@@ -619,11 +751,11 @@ test('rules: 验证器区分 pass/fail/unknown，阻断项 unknown 不能通过'
     subtitle: {
       lines: ['一', '二', '三'],
       fontPx: 42,
-      maxCharsPerLine: 66,
-      maxLines: 2,
-      x: 96,
-      y: 900,
-      width: 286,
+      maxCharsPerLine: 73,
+      maxLines: 19,
+      x: 0,
+      y: 1000,
+      width: 26,
       height: 153,
     },
   })
@@ -640,4 +772,7 @@ test('rules: 验证器区分 pass/fail/unknown，阻断项 unknown 不能通过'
   const clean = aggregateValidations([tagPass, subtitlePass, narrationPass])
   assert.equal(clean.status, 'pass')
   assert.equal(clean.blocksDelivery, false)
+  const empty = aggregateValidations([])
+  assert.notEqual(empty.status, 'pass')
+  assert.equal(empty.blocksDelivery, true)
 })

@@ -76,6 +76,7 @@ test('templates: 广告/纯音频/改编三种模板具备 definitionId/version/
   assert.ok(audio.requiredData.some((item) => item.id === 'source-audio' && item.kind === 'source-media'))
   assert.ok(audio.allowedCapabilities.includes('audio.mix'))
   assert.equal(audio.allowedCapabilities.includes('video.shot'), false)
+  assert.equal(audio.allowedCapabilities.includes('audio.tts'), false)
 
   const adaptation = templateOf('mixstudio.template.adaptation')
   assert.equal(adaptation.mode, 'audio-visual')
@@ -172,13 +173,34 @@ test('templates: 纯音频模板需要工程规格与至少一条音频源，不
     kind: 'audio',
     bytes: 2048,
   }
+  const ttsTask = must(
+    fixture.plan.tasks.find((task) => task.capabilityId === 'audio.tts'),
+    'fixture tts task',
+  )
+  const manualPlan = {
+    ...fixture.plan,
+    tasks: fixture.plan.tasks
+      .filter((task) => task.id !== ttsTask.id)
+      .map((task) => ({
+        ...task,
+        dependsOn: task.dependsOn.filter((dependency) => dependency !== ttsTask.id),
+      })),
+  }
   const complete = validateTemplateInput(audio, {
+    spec,
+    resources: [validResource],
+    facts: { 'voice.script': { kind: 'text', text: '雨夜环境声。' } },
+    plan: manualPlan,
+  })
+  assert.equal(complete.ok, true, JSON.stringify(complete))
+  const withTtsPlan = validateTemplateInput(audio, {
     spec,
     resources: [validResource],
     facts: { 'voice.script': { kind: 'text', text: '雨夜环境声。' } },
     plan: fixture.plan,
   })
-  assert.equal(complete.ok, true, JSON.stringify(complete))
+  assert.equal(withTtsPlan.ok, false)
+  assert.ok(withTtsPlan.errors.some((error) => error.code === 'CAPABILITY_NOT_ALLOWED'))
 
   const missingSource = validateTemplateInput(audio, { spec, resources: [] })
   assert.equal(missingSource.ok, false)
@@ -221,6 +243,24 @@ test('templates: 改编模板需要来源媒体、目标规格与字幕资料', 
   })
   assert.equal(complete.ok, true, JSON.stringify(complete))
 
+  const preserveFalse = validateTemplateInput(adaptation, {
+    spec,
+    resources: [sourceResource],
+    facts: { ...facts, 'preserve.originalAudio': { kind: 'boolean', value: false } },
+  })
+  assert.equal(preserveFalse.ok, false)
+  assert.ok(
+    preserveFalse.errors.some(
+      (error) => error.code === 'ORIGINAL_AUDIO_REQUIRED' && error.field === 'preserve.originalAudio',
+    ),
+  )
+  const preserveTrue = validateTemplateInput(adaptation, {
+    spec,
+    resources: [sourceResource],
+    facts: { ...facts, 'preserve.originalAudio': { kind: 'boolean', value: true } },
+  })
+  assert.equal(preserveTrue.ok, true, JSON.stringify(preserveTrue))
+
   const missingResource = validateTemplateInput(adaptation, { spec, facts })
   assert.equal(missingResource.ok, false)
   assert.ok(missingResource.missing.some((item) => item.code === 'MISSING_SOURCE_MEDIA'))
@@ -251,8 +291,25 @@ test('templates: 计划任务能力/效果/检查项按模板与能力登记失�
   const adaptation = templateOf('mixstudio.template.adaptation')
 
   assert.equal(validatePlanForTemplate(ad, adFixture.plan).ok, true)
-  assert.equal(validatePlanForTemplate(audio, audioFixture.plan).ok, true)
   assert.equal(validatePlanForTemplate(adaptation, adaptationFixture.plan).ok, true)
+
+  const ttsTask = must(
+    audioFixture.plan.tasks.find((task) => task.capabilityId === 'audio.tts'),
+    'audio fixture tts task',
+  )
+  const ttsRejected = validatePlanForTemplate(audio, audioFixture.plan)
+  assert.equal(ttsRejected.ok, false)
+  assert.ok(ttsRejected.errors.some((error) => error.code === 'CAPABILITY_NOT_ALLOWED'))
+  const manualAudioPlan = {
+    ...audioFixture.plan,
+    tasks: audioFixture.plan.tasks
+      .filter((task) => task.id !== ttsTask.id)
+      .map((task) => ({
+        ...task,
+        dependsOn: task.dependsOn.filter((dependency) => dependency !== ttsTask.id),
+      })),
+  }
+  assert.equal(validatePlanForTemplate(audio, manualAudioPlan).ok, true)
 
   const crossTemplate = validatePlanForTemplate(adaptation, adFixture.plan)
   assert.equal(crossTemplate.ok, false)

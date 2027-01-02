@@ -62,6 +62,60 @@ export const AUTHORITY_DOCS = {
   },
 } as const
 
+export interface LocalCandidateThreshold {
+  id: string
+  value: number
+  unit: string
+  provenance: 'local-candidate'
+  verified: false
+  note: string
+}
+
+function localCandidate(id: string, value: number, unit: string, note: string): LocalCandidateThreshold {
+  return { id, value, unit, provenance: 'local-candidate', verified: false, note }
+}
+
+/**
+ * Local numeric heuristics that are NOT specified by the frozen L3 authority. They are recorded
+ * explicitly as unverified candidates; validators and rule decisions only apply them when the
+ * caller supplies explicit targets/policies, otherwise they stay unknown.
+ */
+export const LOCAL_CANDIDATE_THRESHOLDS: readonly LocalCandidateThreshold[] = [
+  localCandidate(
+    'loudness.integratedLufsTarget',
+    -16,
+    'LUFS',
+    '未在冻结 L3 给出具体响度目标；仅作本地候选，校验需显式 loudnessTarget',
+  ),
+  localCandidate(
+    'loudness.integratedLufsTolerance',
+    1,
+    'LU',
+    '本地候选容差；不作为 L3 已核实事实，需显式 loudnessTarget.toleranceLufs',
+  ),
+  localCandidate(
+    'loudness.truePeakCeiling',
+    -1,
+    'dBFS',
+    '本地候选峰值上限；需显式 peakCeilingDbfs 才校验',
+  ),
+  localCandidate('loudness.musicDuckGain', -12, 'dB', '本地候选音乐压低目标；需显式 loudnessPolicy 才决策'),
+  localCandidate('loudness.ambienceDuckGain', -6, 'dB', '本地候选环境声压低目标；需显式 loudnessPolicy 才决策'),
+  localCandidate('loudness.duckTolerance', 1, 'dB', '本地候选压低容差；需显式 loudnessPolicy.toleranceDb'),
+  localCandidate(
+    'layer.safeMarginRatio',
+    0.04,
+    'ratio',
+    '已移除：图层与价签边界按画幅 0..width/height 校验，不强制未核实的安全区比例',
+  ),
+  localCandidate(
+    'subtitle.maxLines',
+    2,
+    'lines',
+    '已移除：字幕可容纳行数按画幅高度与行高几何推导，不强制固定 2 行',
+  ),
+]
+
 export type FactKind = 'price' | 'text' | 'integer' | 'boolean'
 export type OutcomeStatus = 'pass' | 'fail' | 'unknown'
 export type TemplateKind = 'ad' | 'audio-only' | 'adaptation'
@@ -393,7 +447,7 @@ const AUDIO_ONLY_TEMPLATE: Omit<TemplateDefinition, 'digest'> = {
   mode: 'audio',
   title: '纯音频（无视觉组，手工或导入即可制作）',
   fields: [
-    { field: 'voice.script', valueKind: 'text', required: false, description: '配音文案；提供时才使用 audio.tts' },
+    { field: 'voice.script', valueKind: 'text', required: false, description: '配音文案资料（纯音频模板不启用模型 TTS）' },
     { field: 'mix.ambience.gainDb', valueKind: 'integer', required: false, description: '环境声增益 dB' },
   ],
   requiredData: [
@@ -411,7 +465,7 @@ const AUDIO_ONLY_TEMPLATE: Omit<TemplateDefinition, 'digest'> = {
       recovery: '导入或关联音频资源（resourceId/versionId/digest）',
     },
   ],
-  allowedCapabilities: ['audio.import', 'audio.gain', 'audio.mix', 'audio.tts', 'audio.preserve'],
+  allowedCapabilities: ['audio.import', 'audio.gain', 'audio.mix', 'audio.preserve'],
   checks: ['loudness', 'peak-level', 'sample-rate', 'silence', 'sample-count', 'audio-duration', 'duration'],
   source: authoritySource(['R01', 'R07', 'R09']),
 }
@@ -533,6 +587,15 @@ export function validateTemplateInput(
   template: TemplateDefinition,
   input: TemplateValidationInput,
 ): TemplateValidationResult {
+  if (typeof input !== 'object' || input === null || Array.isArray(input)) {
+    return {
+      ok: false,
+      template: templateRef(template),
+      errors: [kerr('INVALID_SCHEMA', '模板校验输入必须为对象', { field: 'input' })],
+      missing: [],
+      resolvedFields: {},
+    }
+  }
   const errors: KnowledgeError[] = []
   const pushError = (error: KnowledgeError): void => {
     const duplicate = errors.some(
@@ -659,6 +722,22 @@ export function validateTemplateInput(
       continue
     }
     resolvedFields[field.field] = validated.value as unknown as JsonValue
+  }
+
+  if (template.kind === 'adaptation') {
+    const preserve = facts['preserve.originalAudio']
+    if (
+      preserve !== undefined &&
+      isPlainObject(preserve) &&
+      preserve.kind === 'boolean' &&
+      preserve.value === false
+    ) {
+      pushError(
+        kerr('ORIGINAL_AUDIO_REQUIRED', '改编模板要求保留原声：preserve.originalAudio=false 被拒绝', {
+          field: 'preserve.originalAudio',
+        }),
+      )
+    }
   }
 
   if (input.plan !== undefined) {
@@ -1123,10 +1202,16 @@ export function checkCapabilityReady(
   capabilityId: string,
   boundAdapters: readonly string[] = [],
   registry: CapabilityRegistry = defaultCapabilityRegistry(),
+  version?: string,
 ): KnowledgeResult<CapabilityReadiness> {
-  const capabilityResult = registry.get(capabilityId)
+  const capabilityResult = registry.get(capabilityId, version)
   if (!capabilityResult.ok) return capabilityResult
   const descriptor = capabilityResult.value
+  if (!descriptor.verified) {
+    return fail('CAPABILITY_UNVERIFIED', `能力 ${descriptor.capabilityId}@${descriptor.version} 未核实，不能就绪`, {
+      field: 'verified',
+    })
+  }
   if (descriptor.adapterRequired) {
     if (descriptor.adapterId === null || !boundAdapters.includes(descriptor.adapterId)) {
       return fail('PROVIDER_UNAVAILABLE', `能力 ${descriptor.capabilityId} 需要适配器 ${descriptor.adapterId ?? 'unknown'}，当前未绑定`, {
@@ -1155,7 +1240,28 @@ export function validatePlanForTemplate(
     errors.push(kerr('INVALID_SCHEMA', '计划格式非法：缺少 tasks', { field: 'plan' }))
     return { ok: false, errors, missing, template: templateRef(template) }
   }
-  for (const task of plan.tasks) {
+  for (const rawTask of plan.tasks as unknown[]) {
+    if (!isPlainObject(rawTask) || !isNonEmptyString(rawTask.id) || !isNonEmptyString(rawTask.capabilityId)) {
+      errors.push(kerr('INVALID_SCHEMA', '计划任务格式非法：缺少 id/capabilityId', { field: 'tasks' }))
+      continue
+    }
+    const task = rawTask as unknown as Task
+    if (!Array.isArray(task.checks) || !task.checks.every(isNonEmptyString)) {
+      errors.push(
+        kerr('INVALID_SCHEMA', `任务 ${task.id} 缺少合法的 checks 数组`, {
+          field: `tasks.${task.id}.checks`,
+        }),
+      )
+      continue
+    }
+    if (!Array.isArray(task.dependsOn) || !Array.isArray(task.targets)) {
+      errors.push(
+        kerr('INVALID_SCHEMA', `任务 ${task.id} 缺少合法的 dependsOn/targets 数组`, {
+          field: `tasks.${task.id}`,
+        }),
+      )
+      continue
+    }
     const taskId = task.id
     const capabilityResult = registry.get(task.capabilityId)
     if (!capabilityResult.ok) {
@@ -1250,6 +1356,7 @@ export interface RuleDefinition {
   writes: string[]
   decision: { kind: 'deterministic'; summary: string }
   alternatives: RuleAlternativeDef[]
+  thresholds: LocalCandidateThreshold[]
   validator: { id: string; version: string; blocking: boolean; checks: string[] }
   verified: boolean
   digest: string
@@ -1267,6 +1374,7 @@ export function computeRuleDigest(rule: Omit<RuleDefinition, 'digest'>): string 
     writes: rule.writes,
     decision: rule.decision,
     alternatives: rule.alternatives,
+    thresholds: rule.thresholds,
     validator: rule.validator,
     verified: rule.verified,
   })
@@ -1282,6 +1390,14 @@ function altDef(
   return { id, trigger, action, description, requiresConfirmation }
 }
 
+function thresholdsByIds(ids: string[]): LocalCandidateThreshold[] {
+  return ids.map((id) => {
+    const found = LOCAL_CANDIDATE_THRESHOLDS.find((threshold) => threshold.id === id)
+    if (found === undefined) throw new Error(`UNKNOWN_LOCAL_CANDIDATE_THRESHOLD: ${id}`)
+    return found
+  })
+}
+
 function ruleSkeleton(
   id: RuleId,
   title: string,
@@ -1291,6 +1407,7 @@ function ruleSkeleton(
   writes: string[],
   decisionSummary: string,
   alternatives: RuleAlternativeDef[],
+  thresholds: LocalCandidateThreshold[],
   validator: { id: string; version: string; blocking: boolean; checks: string[] },
 ): RuleDefinition {
   const draft: Omit<RuleDefinition, 'digest'> = {
@@ -1303,6 +1420,7 @@ function ruleSkeleton(
     writes,
     decision: { kind: 'deterministic', summary: decisionSummary },
     alternatives,
+    thresholds,
     validator,
     verified: true,
   }
@@ -1360,7 +1478,7 @@ const ALT_NEW_TRACK: RuleAlternative = {
 const ALT_CLAMP_SAFE_AREA: RuleAlternative = {
   id: 'clamp-safe-area',
   action: 'clamp-safe-area',
-  description: '图层越界时显式移动到画幅安全区内',
+  description: '图层越界时显式移动到画幅边界内',
   requiresConfirmation: true,
 }
 const ALT_RESOLVE_LOCK: RuleAlternative = {
@@ -1392,7 +1510,7 @@ export const RULES: readonly RuleDefinition[] = [
       'clip.transforms.priceMinorUnits',
       'clip.transforms.layout',
     ],
-    '将 product.price 以 currency+minorUnits 确定性排版写入价签图层，并按画幅安全区计算布局',
+    '将 product.price 以 currency+minorUnits 确定性排版写入价签图层，按画幅边界计算布局（不强制未核实安全区）',
     [
       altDef('manual-mask', 'baked-text', 'manual-mask', ALT_MANUAL_MASK.description),
       altDef('partial-regenerate', 'baked-text', 'partial-regenerate', ALT_PARTIAL_REGENERATE.description),
@@ -1400,6 +1518,7 @@ export const RULES: readonly RuleDefinition[] = [
       altDef('reduce-font', 'out-of-bounds', 'reduce-font', ALT_REDUCE_FONT.description),
       altDef('resolve-lock', 'locked', 'resolve-lock', ALT_RESOLVE_LOCK.description),
     ],
+    [],
     { id: 'price-tag-text', version: '1.0.0', blocking: true, checks: ['price-tag-text'] },
   ),
   ruleSkeleton(
@@ -1420,7 +1539,7 @@ export const RULES: readonly RuleDefinition[] = [
       'spec.height',
     ],
     ['clip.transforms.subtitleText', 'clip.transforms.subtitleLayout'],
-    '按确定性断行和 safety margin 排版字幕，{{product.price}} 替换为价签同源文本，越界只给替代方案',
+    '按画幅几何确定性断行并替换 {{product.price}}，越界只给替代方案（不强制固定行数或安全区）',
     [
       altDef('split-lines', 'subtitle-overflow', 'split-lines', ALT_SPLIT_LINES.description),
       altDef('reduce-font', 'subtitle-overflow', 'reduce-font', ALT_REDUCE_FONT.description),
@@ -1428,6 +1547,7 @@ export const RULES: readonly RuleDefinition[] = [
       altDef('partial-regenerate', 'baked-text', 'partial-regenerate', ALT_PARTIAL_REGENERATE.description),
       altDef('resolve-lock', 'locked', 'resolve-lock', ALT_RESOLVE_LOCK.description),
     ],
+    [],
     { id: 'subtitle-in-frame', version: '1.0.0', blocking: true, checks: ['subtitle-in-frame'] },
   ),
   ruleSkeleton(
@@ -1443,6 +1563,7 @@ export const RULES: readonly RuleDefinition[] = [
       altDef('re-voice', 'narration-overlong', 're-voice', ALT_RE_VOICE.description),
       altDef('resolve-lock', 'locked', 'resolve-lock', ALT_RESOLVE_LOCK.description),
     ],
+    [],
     { id: 'price-consistency', version: '1.0.0', blocking: true, checks: ['price-consistency'] },
   ),
   ruleSkeleton(
@@ -1452,16 +1573,24 @@ export const RULES: readonly RuleDefinition[] = [
     [{ kind: 'target-present', target: 'audio-clip' }],
     ['clip.role', 'clip.trackId', 'clip.transforms.gainDb', 'clip.constraints', 'clip.span', 'metrics'],
     ['clip.transforms.gainDb', 'metrics.integratedLufs', 'metrics.truePeakDbfs'],
-    '旁白与铺底相交时压低音乐到 -12 dB、环境到 -6 dB；校验 -16 LUFS 目标与 -1 dBFS 峰值上限',
+    '按显式 loudnessPolicy 的铺底目标与容差决策压低增益；未提供策略时返回本地候选 unknown/review，不把候选阈值标成 L3 事实',
     [
       altDef('manual-mix-adjust', 'metrics-fail', 'manual-mix-adjust', ALT_MANUAL_MIX.description),
       altDef('resolve-lock', 'locked', 'resolve-lock', ALT_RESOLVE_LOCK.description),
     ],
+    thresholdsByIds([
+      'loudness.integratedLufsTarget',
+      'loudness.integratedLufsTolerance',
+      'loudness.truePeakCeiling',
+      'loudness.musicDuckGain',
+      'loudness.ambienceDuckGain',
+      'loudness.duckTolerance',
+    ]),
     { id: 'loudness', version: '1.0.0', blocking: true, checks: ['loudness', 'peak-level'] },
   ),
   ruleSkeleton(
     'layer',
-    '图层安全区、重叠与纯音频隐藏视觉组',
+    '图层边界、重叠与纯音频隐藏视觉组',
     ['R01', 'R05', 'R07'],
     [
       { kind: 'mode', mode: 'audio-visual' },
@@ -1469,7 +1598,7 @@ export const RULES: readonly RuleDefinition[] = [
     ],
     ['clip.role', 'clip.transforms', 'clip.trackId', 'spec.width', 'spec.height'],
     ['clip.transforms.layout'],
-    '按画幅安全区确定性计算图层矩形；重叠时必须显式替换或新增轨；纯音频工程拒绝视觉图层',
+    '按画幅边界确定性计算图层矩形（不强制未核实安全区）；重叠时必须显式替换或新增轨；纯音频工程拒绝视觉图层',
     [
       altDef('replace-overlay', 'layer-overlap', 'replace-overlay', ALT_REPLACE_OVERLAY.description),
       altDef('new-track', 'layer-overlap', 'new-track', ALT_NEW_TRACK.description),
@@ -1477,6 +1606,7 @@ export const RULES: readonly RuleDefinition[] = [
       altDef('reduce-font', 'layer-out-of-bounds', 'reduce-font', ALT_REDUCE_FONT.description),
       altDef('resolve-lock', 'locked', 'resolve-lock', ALT_RESOLVE_LOCK.description),
     ],
+    [],
     { id: 'layer-placement', version: '1.0.0', blocking: true, checks: ['layer-bounds', 'layer-overlap'] },
   ),
 ]
@@ -1507,6 +1637,12 @@ function ruleRefOf(rule: RuleDefinition): RuleRef {
   return { id: rule.id, version: rule.version, digest: rule.digest }
 }
 
+export interface LoudnessPolicy {
+  musicTargetGainDb: number
+  ambienceTargetGainDb: number
+  toleranceDb: number
+}
+
 export interface RuleContext {
   spec: ProjectSpec
   facts: Record<string, FactValue>
@@ -1516,6 +1652,7 @@ export interface RuleContext {
   lockedScopes?: string[]
   layerTexts?: Record<string, string>
   speechEstimates?: Record<string, number>
+  loudnessPolicy?: LoudnessPolicy
 }
 
 export interface FieldWrite {
@@ -1558,7 +1695,14 @@ export type RuleEvaluation =
       hints: string[]
       evidence: JsonObject
     }
-  | { ok: false; status: 'conflict'; rule: RuleRef; conflicts: RuleConflict[]; writes: FieldWrite[] }
+  | {
+      ok: false
+      status: 'conflict'
+      rule: RuleRef
+      conflicts: RuleConflict[]
+      writes: FieldWrite[]
+      missing: MissingDataHint[]
+    }
   | { ok: false; status: 'invalid'; rule: RuleRef; errors: KnowledgeError[] }
 
 export interface PriceDisplay {
@@ -1637,6 +1781,180 @@ export function validatePriceFactRaw(rawText: string): KnowledgeResult<PriceFact
   return ok(parsed.value as PriceFactValue)
 }
 
+interface ParsedPriceToken {
+  raw: string
+  currency: string
+  minorUnits: number
+}
+
+type PriceTokenScan = { ok: true; tokens: ParsedPriceToken[] } | { ok: false; detail: string }
+
+interface RawPriceMatch {
+  index: number
+  end: number
+  raw: string
+  marker?: string
+  numberText?: string
+  suffix?: string
+  fenText?: string
+}
+
+function collectRawPriceMatches(text: string): RawPriceMatch[] {
+  const matches: RawPriceMatch[] = []
+  const prefixPattern = /(CNY|USD|EUR|GBP|JPY|¥|￥|\$|€|£)\s*([0-9]+(?:[.,][0-9]+)*)/gu
+  for (const match of text.matchAll(prefixPattern)) {
+    const marker = match[1]
+    const numberText = match[2]
+    if (marker === undefined || numberText === undefined || match.index === undefined) continue
+    matches.push({
+      index: match.index,
+      end: match.index + match[0].length,
+      raw: match[0],
+      marker,
+      numberText,
+    })
+  }
+  const suffixPattern = /([0-9]+(?:[.,][0-9]+)*)\s*(元(?:\s*([0-9]{1,2})\s*分)?|日元)/gu
+  for (const match of text.matchAll(suffixPattern)) {
+    const numberText = match[1]
+    const suffix = match[2]
+    if (numberText === undefined || suffix === undefined || match.index === undefined) continue
+    const entry: RawPriceMatch = {
+      index: match.index,
+      end: match.index + match[0].length,
+      raw: match[0],
+      numberText,
+      suffix,
+    }
+    if (match[3] !== undefined) entry.fenText = match[3]
+    matches.push(entry)
+  }
+  matches.sort((left, right) => left.index - right.index || right.end - left.end)
+  const chosen: RawPriceMatch[] = []
+  let consumedUntil = -1
+  for (const match of matches) {
+    if (match.index < consumedUntil) continue
+    chosen.push(match)
+    consumedUntil = match.end
+  }
+  return chosen
+}
+
+function parseNumberParts(
+  numberText: string,
+): { ok: true; majorText: string; fractionDigits: number; fractionText: string } | { ok: false; detail: string } {
+  if (!/^[0-9]+(?:[.,][0-9]+)*$/u.test(numberText)) return { ok: false, detail: 'malformed-price-number' }
+  const dotParts = numberText.split('.')
+  if (dotParts.length > 2) return { ok: false, detail: 'malformed-price-number' }
+  let majorText = dotParts[0] ?? ''
+  const fractionText = dotParts[1] ?? ''
+  if (majorText.includes(',')) {
+    if (!/^[0-9]{1,3}(?:,[0-9]{3})*$/u.test(majorText)) return { ok: false, detail: 'invalid-price-grouping' }
+    majorText = majorText.replace(/,/gu, '')
+  }
+  if (majorText.length === 0 || !/^[0-9]+$/u.test(majorText)) return { ok: false, detail: 'malformed-price-number' }
+  if (fractionText.length > 0 && !/^[0-9]+$/u.test(fractionText)) {
+    return { ok: false, detail: 'malformed-price-number' }
+  }
+  return { ok: true, majorText, fractionDigits: fractionText.length, fractionText }
+}
+
+function scaledMinorUnits(majorText: string, fractionText: string, minorDigits: number): number | null {
+  const major = Number(majorText)
+  if (!Number.isSafeInteger(major)) return null
+  if (fractionText.length > minorDigits) return null
+  const padded = minorDigits === 0 ? '' : fractionText.padEnd(minorDigits, '0')
+  const factor = 10 ** minorDigits
+  const minor = major * factor + (padded.length === 0 ? 0 : Number(padded))
+  return Number.isSafeInteger(minor) ? minor : null
+}
+
+function currencyForPrefixMarker(marker: string, factCurrency: string): string | null {
+  if (marker === 'CNY' || marker === 'USD' || marker === 'EUR' || marker === 'GBP' || marker === 'JPY') {
+    return marker
+  }
+  if (marker === '$') return 'USD'
+  if (marker === '€') return 'EUR'
+  if (marker === '£') return 'GBP'
+  if (marker === '¥' || marker === '￥') {
+    return factCurrency === 'JPY' ? 'JPY' : factCurrency === 'CNY' ? 'CNY' : 'CNY'
+  }
+  return null
+}
+
+function parseRawPriceMatch(match: RawPriceMatch, factCurrency: string): ParsedPriceToken | string {
+  const numberText = match.numberText
+  if (numberText === undefined) return 'malformed-price-token'
+  const parts = parseNumberParts(numberText)
+  if (!parts.ok) return parts.detail
+  if (match.marker !== undefined) {
+    const currency = currencyForPrefixMarker(match.marker, factCurrency)
+    if (currency === null) return 'unknown-currency-marker'
+    const digits = currency === 'JPY' ? 0 : 2
+    if (parts.fractionDigits > digits) return 'invalid-price-precision'
+    const minorUnits = scaledMinorUnits(parts.majorText, parts.fractionText, digits)
+    if (minorUnits === null) return 'price-overflow'
+    return { raw: match.raw, currency, minorUnits }
+  }
+  if (match.suffix === '日元') {
+    if (parts.fractionDigits !== 0) return 'invalid-price-precision'
+    const minorUnits = scaledMinorUnits(parts.majorText, '', 0)
+    if (minorUnits === null) return 'price-overflow'
+    return { raw: match.raw, currency: 'JPY', minorUnits }
+  }
+  if (match.suffix !== undefined && match.suffix.startsWith('元')) {
+    if (match.fenText !== undefined) {
+      if (parts.fractionDigits !== 0) return 'invalid-price-precision'
+      const major = Number(parts.majorText)
+      if (!Number.isSafeInteger(major)) return 'price-overflow'
+      const fen = Number(match.fenText)
+      if (!Number.isSafeInteger(fen) || fen < 0 || fen > 99) return 'invalid-price-precision'
+      const minorUnits = major * 100 + fen
+      if (!Number.isSafeInteger(minorUnits)) return 'price-overflow'
+      return { raw: match.raw, currency: 'CNY', minorUnits }
+    }
+    if (parts.fractionDigits > 2) return 'invalid-price-precision'
+    const minorUnits = scaledMinorUnits(parts.majorText, parts.fractionText, 2)
+    if (minorUnits === null) return 'price-overflow'
+    return { raw: match.raw, currency: 'CNY', minorUnits }
+  }
+  return 'malformed-price-token'
+}
+
+function scanPriceTokens(text: string, factCurrency: string): PriceTokenScan {
+  if (typeof text !== 'string') return { ok: false, detail: 'rendered-not-string' }
+  const matches = collectRawPriceMatches(text)
+  const tokens: ParsedPriceToken[] = []
+  for (const match of matches) {
+    const before = match.index > 0 ? text[match.index - 1] : undefined
+    const after = match.end < text.length ? text[match.end] : undefined
+    if (before !== undefined && /[0-9A-Za-z.,]/u.test(before)) {
+      return { ok: false, detail: 'price-token-boundary' }
+    }
+    if (after !== undefined && /[0-9A-Za-z]/u.test(after)) {
+      return { ok: false, detail: 'price-token-boundary' }
+    }
+    const parsed = parseRawPriceMatch(match, factCurrency)
+    if (typeof parsed === 'string') return { ok: false, detail: parsed }
+    tokens.push(parsed)
+  }
+  return { ok: true, tokens }
+}
+
+function validateRenderedPriceTokens(
+  fact: PriceFactValue,
+  renderedText: string,
+): { status: OutcomeStatus; detail: string } {
+  const scan = scanPriceTokens(renderedText, fact.currency)
+  if (!scan.ok) return { status: 'fail', detail: scan.detail }
+  if (scan.tokens.length === 0) return { status: 'fail', detail: 'missing-price-token' }
+  for (const token of scan.tokens) {
+    if (token.currency !== fact.currency) return { status: 'fail', detail: 'price-token-currency-mismatch' }
+    if (token.minorUnits !== fact.minorUnits) return { status: 'fail', detail: 'price-token-value-mismatch' }
+  }
+  return { status: 'pass', detail: 'price-tokens-match-fact' }
+}
+
 function isAudioVisualSpec(spec: ProjectSpec): spec is AudioVisualProjectSpec {
   return spec.mode === 'audio-visual'
 }
@@ -1657,10 +1975,6 @@ function charWidth(fontPx: number): number {
 
 function lineHeight(fontPx: number): number {
   return Math.ceil((fontPx * 6) / 5)
-}
-
-function safeMargin(spec: AudioVisualProjectSpec): number {
-  return Math.max(16, Math.floor((Math.min(spec.width, spec.height) * 4) / 100))
 }
 
 function wrapText(text: string, maxChars: number): string[] {
@@ -1723,12 +2037,24 @@ function isPriceTagTargetClip(clip: Clip, links: Link[]): boolean {
   return linked
 }
 
-function isSubtitleTargetClip(clip: Clip, links: Link[]): boolean {
+function isSubtitleTargetClip(clip: Clip, context: RuleContext): boolean {
+  if (clip.role !== 'overlay') return false
+  if (
+    hasConstraint(clip, 'subtitle-within-frame') ||
+    hasConstraint(clip, 'price-in-subtitle') ||
+    context.links.some((link) => link.from === clip.id && link.field === 'subtitle.source')
+  ) {
+    return true
+  }
+  if (isPriceTagTargetClip(clip, context.links)) return false
+  if (typeof clip.transforms.subtitleText === 'string') return true
+  const fact = context.facts['subtitle.text']
   return (
-    clip.role === 'overlay' &&
-    (hasConstraint(clip, 'subtitle-within-frame') ||
-      hasConstraint(clip, 'price-in-subtitle') ||
-      links.some((link) => link.from === clip.id && link.field === 'subtitle.source'))
+    fact !== undefined &&
+    isPlainObject(fact) &&
+    fact.kind === 'text' &&
+    typeof fact.text === 'string' &&
+    fact.text.includes('{{product.price}}')
   )
 }
 
@@ -1747,7 +2073,7 @@ function rawTargets(
     case 'price-tag':
       return context.clips.filter((clip) => isPriceTagTargetClip(clip, context.links))
     case 'subtitle':
-      return context.clips.filter((clip) => isSubtitleTargetClip(clip, context.links))
+      return context.clips.filter((clip) => isSubtitleTargetClip(clip, context))
     case 'price-narration':
       return context.clips.filter(
         (clip) => clip.role === 'audio' && hasConstraint(clip, 'price-spoken-matches-fact'),
@@ -1832,22 +2158,29 @@ function evaluatePriceTag(rule: RuleDefinition, context: RuleContext): RuleEvalu
     }
   }
   const spec = context.spec
+  const lockedConflicts: RuleConflict[] = []
+  for (const target of targets) {
+    if (target.hard && isLockedClip(target.clip, context)) {
+      lockedConflicts.push({
+        target: `clip:${target.clip.id}`,
+        scopeToken: `clip:${target.clip.id}`,
+        reason: 'locked',
+      })
+    }
+  }
   const priceFact = context.facts['product.price']
   if (!isPriceFact(priceFact)) {
-    return {
-      ok: false,
-      status: 'missing-data',
-      rule: ref,
-      missing: [
-        missingHint(
-          'MISSING_PRODUCT_PRICE',
-          'fact',
-          '缺少商品售价事实，无法更新价签',
-          '设置 product.price：{ kind: "price", currency, minorUnits }',
-          'product.price',
-        ),
-      ],
+    const hint = missingHint(
+      'MISSING_PRODUCT_PRICE',
+      'fact',
+      '缺少商品售价事实，无法更新价签',
+      '设置 product.price：{ kind: "price", currency, minorUnits }',
+      'product.price',
+    )
+    if (lockedConflicts.length > 0) {
+      return { ok: false, status: 'conflict', rule: ref, conflicts: lockedConflicts, writes: [], missing: [hint] }
     }
+    return { ok: false, status: 'missing-data', rule: ref, missing: [hint] }
   }
   const displayResult = formatPriceFact(priceFact)
   if (!displayResult.ok) {
@@ -1855,13 +2188,11 @@ function evaluatePriceTag(rule: RuleDefinition, context: RuleContext): RuleEvalu
   }
   const display = displayResult.value
   const writes: FieldWrite[] = []
-  const conflicts: RuleConflict[] = []
   const alternatives: RuleAlternative[] = []
   const hints: string[] = []
   const reviewHints: ReviewHint[] = []
   let requiresReview = false
   let bakedFlag = false
-  const margin = safeMargin(spec)
 
   for (const target of targets) {
     const clip = target.clip
@@ -1874,9 +2205,6 @@ function evaluatePriceTag(rule: RuleDefinition, context: RuleContext): RuleEvalu
       })
       continue
     }
-    if (isLockedClip(clip, context)) {
-      conflicts.push({ target: `clip:${clip.id}`, scopeToken: `clip:${clip.id}`, reason: 'locked' })
-    }
     if (isBakedClip(clip)) {
       bakedFlag = true
       pushAlternatives(alternatives, [ALT_MANUAL_MASK, ALT_PARTIAL_REGENERATE])
@@ -1887,29 +2215,25 @@ function evaluatePriceTag(rule: RuleDefinition, context: RuleContext): RuleEvalu
     const y = numberField(clip.transforms, 'y')
     const fontPx = numberField(clip.transforms, 'fontPx')
     if (x === undefined || y === undefined || fontPx === undefined || fontPx <= 0) {
-      return {
-        ok: false,
-        status: 'missing-data',
-        rule: ref,
-        missing: [
-          missingHint(
-            'MISSING_LAYER_GEOMETRY',
-            'geometry',
-            `价签片段 ${clip.id} 缺少布局参数 x/y/fontPx`,
-            '为片段补充 transforms.x/y/fontPx',
-            `clip:${clip.id}.transforms`,
-          ),
-        ],
+      const hint = missingHint(
+        'MISSING_LAYER_GEOMETRY',
+        'geometry',
+        `价签片段 ${clip.id} 缺少布局参数 x/y/fontPx`,
+        '为片段补充 transforms.x/y/fontPx',
+        `clip:${clip.id}.transforms`,
+      )
+      if (lockedConflicts.length > 0) {
+        return { ok: false, status: 'conflict', rule: ref, conflicts: lockedConflicts, writes, missing: [hint] }
       }
+      return { ok: false, status: 'missing-data', rule: ref, missing: [hint] }
     }
     const width = unicodeLength(display.text) * charWidth(fontPx)
     const height = lineHeight(fontPx)
-    const inBounds =
-      x >= margin && y >= margin && x + width <= spec.width - margin && y + height <= spec.height - margin
-    if (!inBounds) {
+    const inFrame = x >= 0 && y >= 0 && x + width <= spec.width && y + height <= spec.height
+    if (!inFrame) {
       requiresReview = true
       pushAlternatives(alternatives, [ALT_CLAMP_SAFE_AREA, ALT_REDUCE_FONT])
-      hints.push(`clip:${clip.id} 价签超出画幅安全区`)
+      hints.push(`clip:${clip.id} 价签超出画幅边界`)
       continue
     }
     writes.push(
@@ -1929,8 +2253,8 @@ function evaluatePriceTag(rule: RuleDefinition, context: RuleContext): RuleEvalu
     targets: targets.length,
     hardTargets: targets.filter((target) => target.hard).length,
   }
-  if (conflicts.length > 0) {
-    return { ok: false, status: 'conflict', rule: ref, conflicts, writes }
+  if (lockedConflicts.length > 0) {
+    return { ok: false, status: 'conflict', rule: ref, conflicts: lockedConflicts, writes, missing: [] }
   }
   if (requiresReview || bakedFlag) {
     return {
@@ -1961,25 +2285,29 @@ function evaluateSubtitle(rule: RuleDefinition, context: RuleContext): RuleEvalu
     }
   }
   const spec = context.spec
+  const lockedConflicts: RuleConflict[] = targets
+    .filter((target) => isLockedClip(target.clip, context))
+    .map((target) => ({
+      target: `clip:${target.clip.id}`,
+      scopeToken: `clip:${target.clip.id}`,
+      reason: 'locked',
+    }))
   const priceFact = context.facts['product.price']
   const anyPriceNeed = targets.some((target) => subtitleIsPriceDependent(context, target.clip))
   let display: PriceDisplay | null = null
   if (anyPriceNeed) {
     if (!isPriceFact(priceFact)) {
-      return {
-        ok: false,
-        status: 'missing-data',
-        rule: ref,
-        missing: [
-          missingHint(
-            'MISSING_PRODUCT_PRICE',
-            'fact',
-            '含价字幕需要商品售价事实',
-            '设置 product.price：{ kind: "price", currency, minorUnits }',
-            'product.price',
-          ),
-        ],
+      const hint = missingHint(
+        'MISSING_PRODUCT_PRICE',
+        'fact',
+        '含价字幕需要商品售价事实',
+        '设置 product.price：{ kind: "price", currency, minorUnits }',
+        'product.price',
+      )
+      if (lockedConflicts.length > 0) {
+        return { ok: false, status: 'conflict', rule: ref, conflicts: lockedConflicts, writes: [], missing: [hint] }
       }
+      return { ok: false, status: 'missing-data', rule: ref, missing: [hint] }
     }
     const displayResult = formatPriceFact(priceFact)
     if (!displayResult.ok) {
@@ -1989,36 +2317,27 @@ function evaluateSubtitle(rule: RuleDefinition, context: RuleContext): RuleEvalu
   }
 
   const writes: FieldWrite[] = []
-  const conflicts: RuleConflict[] = []
   const alternatives: RuleAlternative[] = []
   const hints: string[] = []
   let requiresReview = false
   let bakedFlag = false
-  const maxLines = 2
-  const sideMargin = Math.floor(spec.width * 0.05)
   const renderedTexts: string[] = []
 
   for (const target of targets) {
     const clip = target.clip
     const rawText = subtitleTemplateText(context, clip)
     if (rawText === null) {
-      return {
-        ok: false,
-        status: 'missing-data',
-        rule: ref,
-        missing: [
-          missingHint(
-            'MISSING_SUBTITLE_TEXT',
-            'text',
-            '字幕片段缺少子幕文本',
-            '设置 subtitle.text 文本事实或片段 transforms.subtitleText',
-            'subtitle.text',
-          ),
-        ],
+      const hint = missingHint(
+        'MISSING_SUBTITLE_TEXT',
+        'text',
+        '字幕片段缺少字幕文本',
+        '设置 subtitle.text 文本事实或片段 transforms.subtitleText',
+        'subtitle.text',
+      )
+      if (lockedConflicts.length > 0) {
+        return { ok: false, status: 'conflict', rule: ref, conflicts: lockedConflicts, writes, missing: [hint] }
       }
-    }
-    if (isLockedClip(clip, context)) {
-      conflicts.push({ target: `clip:${clip.id}`, scopeToken: `clip:${clip.id}`, reason: 'locked' })
+      return { ok: false, status: 'missing-data', rule: ref, missing: [hint] }
     }
     if (isBakedClip(clip)) {
       bakedFlag = true
@@ -2031,29 +2350,27 @@ function evaluateSubtitle(rule: RuleDefinition, context: RuleContext): RuleEvalu
     renderedTexts.push(rendered)
     const fontPx = numberField(clip.transforms, 'fontPx')
     const bottomPx = numberField(clip.transforms, 'bottomPx')
-    if (fontPx === undefined || fontPx <= 0 || bottomPx === undefined) {
-      return {
-        ok: false,
-        status: 'missing-data',
-        rule: ref,
-        missing: [
-          missingHint(
-            'MISSING_LAYER_GEOMETRY',
-            'geometry',
-            `字幕片段 ${clip.id} 缺少布局参数 fontPx/bottomPx`,
-            '为片段补充 transforms.fontPx 与 transforms.bottomPx',
-            `clip:${clip.id}.transforms`,
-          ),
-        ],
+    if (fontPx === undefined || fontPx <= 0 || bottomPx === undefined || bottomPx < 0) {
+      const hint = missingHint(
+        'MISSING_LAYER_GEOMETRY',
+        'geometry',
+        `字幕片段 ${clip.id} 缺少布局参数 fontPx/bottomPx`,
+        '为片段补充 transforms.fontPx 与 transforms.bottomPx',
+        `clip:${clip.id}.transforms`,
+      )
+      if (lockedConflicts.length > 0) {
+        return { ok: false, status: 'conflict', rule: ref, conflicts: lockedConflicts, writes, missing: [hint] }
       }
+      return { ok: false, status: 'missing-data', rule: ref, missing: [hint] }
     }
     const cw = charWidth(fontPx)
-    const maxCharsPerLine = Math.max(1, Math.floor((spec.width - 2 * sideMargin) / cw))
+    const maxCharsPerLine = Math.max(1, Math.floor(spec.width / cw))
     const lines = wrapText(rendered, maxCharsPerLine)
     const lh = lineHeight(fontPx)
+    const maxLines = Math.max(1, Math.floor((spec.height - bottomPx) / lh))
     const width = Math.max(...lines.map((line) => unicodeLength(line))) * cw
     const height = lh * lines.length
-    const x = sideMargin
+    const x = 0
     const y = spec.height - bottomPx - height
     const overflow =
       lines.length > maxLines ||
@@ -2064,7 +2381,7 @@ function evaluateSubtitle(rule: RuleDefinition, context: RuleContext): RuleEvalu
     if (overflow) {
       requiresReview = true
       pushAlternatives(alternatives, [ALT_SPLIT_LINES, ALT_REDUCE_FONT])
-      hints.push(`clip:${clip.id} 字幕超出画幅/行数限制，需显式选择重新断行或减小字号`)
+      hints.push(`clip:${clip.id} 字幕超出画幅几何可容纳范围，需显式选择重新断行或减小字号`)
       continue
     }
     const layout: SubtitleLayout = {
@@ -2091,8 +2408,8 @@ function evaluateSubtitle(rule: RuleDefinition, context: RuleContext): RuleEvalu
     subtitleClips: targets.length,
     renderedTexts,
   }
-  if (conflicts.length > 0) {
-    return { ok: false, status: 'conflict', rule: ref, conflicts, writes }
+  if (lockedConflicts.length > 0) {
+    return { ok: false, status: 'conflict', rule: ref, conflicts: lockedConflicts, writes, missing: [] }
   }
   if (requiresReview || bakedFlag) {
     return {
@@ -2119,22 +2436,26 @@ function evaluatePriceNarration(rule: RuleDefinition, context: RuleContext): Rul
       unmet: [{ kind: 'target-present', target: 'price-narration' }],
     }
   }
+  const lockedConflicts: RuleConflict[] = targets
+    .filter((target) => isLockedClip(target.clip, context))
+    .map((target) => ({
+      target: `clip:${target.clip.id}`,
+      scopeToken: `clip:${target.clip.id}`,
+      reason: 'locked',
+    }))
   const priceFact = context.facts['product.price']
   if (!isPriceFact(priceFact)) {
-    return {
-      ok: false,
-      status: 'missing-data',
-      rule: ref,
-      missing: [
-        missingHint(
-          'MISSING_PRODUCT_PRICE',
-          'fact',
-          '含价旁白需要商品售价事实',
-          '设置 product.price：{ kind: "price", currency, minorUnits }',
-          'product.price',
-        ),
-      ],
+    const hint = missingHint(
+      'MISSING_PRODUCT_PRICE',
+      'fact',
+      '含价旁白需要商品售价事实',
+      '设置 product.price：{ kind: "price", currency, minorUnits }',
+      'product.price',
+    )
+    if (lockedConflicts.length > 0) {
+      return { ok: false, status: 'conflict', rule: ref, conflicts: lockedConflicts, writes: [], missing: [hint] }
     }
+    return { ok: false, status: 'missing-data', rule: ref, missing: [hint] }
   }
   const displayResult = formatPriceFact(priceFact)
   if (!displayResult.ok) {
@@ -2147,14 +2468,17 @@ function evaluatePriceNarration(rule: RuleDefinition, context: RuleContext): Rul
       ? nameFact.text
       : null
   if (productName === null) {
-    return {
-      ok: false,
-      status: 'missing-data',
-      rule: ref,
-      missing: [
-        missingHint('MISSING_PRODUCT_NAME', 'fact', '缺少商品名称事实，无法生成含价旁白', '设置 product.name 文本事实', 'product.name'),
-      ],
+    const hint = missingHint(
+      'MISSING_PRODUCT_NAME',
+      'fact',
+      '缺少商品名称事实，无法生成含价旁白',
+      '设置 product.name 文本事实',
+      'product.name',
+    )
+    if (lockedConflicts.length > 0) {
+      return { ok: false, status: 'conflict', rule: ref, conflicts: lockedConflicts, writes: [], missing: [hint] }
     }
+    return { ok: false, status: 'missing-data', rule: ref, missing: [hint] }
   }
   const templateFact = context.facts['narration.template']
   const template =
@@ -2167,7 +2491,6 @@ function evaluatePriceNarration(rule: RuleDefinition, context: RuleContext): Rul
   const script = template.split('{{product.name}}').join(productName).split('{{product.price}}').join(display.spokenText)
 
   const writes: FieldWrite[] = []
-  const conflicts: RuleConflict[] = []
   const alternatives: RuleAlternative[] = []
   const hints: string[] = []
   let requiresReview = false
@@ -2177,9 +2500,6 @@ function evaluatePriceNarration(rule: RuleDefinition, context: RuleContext): Rul
 
   for (const target of targets) {
     const clip = target.clip
-    if (isLockedClip(clip, context)) {
-      conflicts.push({ target: `clip:${clip.id}`, scopeToken: `clip:${clip.id}`, reason: 'locked' })
-    }
     const maxChars = numberField(clip.transforms, 'maxChars')
     const estimate = context.speechEstimates?.[clip.id]
     const spanTicks = clip.span.end - clip.span.start
@@ -2204,15 +2524,21 @@ function evaluatePriceNarration(rule: RuleDefinition, context: RuleContext): Rul
     )
   }
 
+  const plannedSpanChanges = writes.filter(
+    (write) => write.field === 'span' || write.field.startsWith('span.') || write.field.includes('duration'),
+  )
+  const durationPreserved =
+    plannedSpanChanges.length === 0 && targets.every((target) => target.clip.span.end > target.clip.span.start)
   const evidence: JsonObject = {
     script,
     targets: targets.length,
-    durationPreserved: true,
+    durationPreserved,
+    plannedSpanChanges: plannedSpanChanges.length,
     estimatedTicks,
     availableTicks,
   }
-  if (conflicts.length > 0) {
-    return { ok: false, status: 'conflict', rule: ref, conflicts, writes }
+  if (lockedConflicts.length > 0) {
+    return { ok: false, status: 'conflict', rule: ref, conflicts: lockedConflicts, writes, missing: [] }
   }
   if (requiresReview || overlongFlag) {
     return {
@@ -2236,30 +2562,93 @@ function evaluateLoudness(rule: RuleDefinition, context: RuleContext): RuleEvalu
   }
   const narrationClips = audioClips.filter(isNarrationClip)
   const narrationClipId = narrationClips[0]?.id ?? null
-  const writes: FieldWrite[] = []
-  const conflicts: RuleConflict[] = []
-  const beds: JsonValue[] = []
-
+  const beds = new Map<string, Clip>()
   for (const narration of narrationClips) {
     for (const clip of audioClips) {
       if (isNarrationClip(clip)) continue
       if (!spansOverlap(clip.span, narration.span)) continue
-      const targetGain = isMusicBed(clip) ? -12 : -6
-      const current = numberField(clip.transforms, 'gainDb') ?? 0
-      const action = current > targetGain ? 'duck' : 'keep'
-      beds.push({ clipId: clip.id, currentGainDb: current, targetGainDb: targetGain, action })
-      if (action === 'duck') {
-        if (isLockedClip(clip, context)) {
-          conflicts.push({ target: `clip:${clip.id}`, scopeToken: `clip:${clip.id}`, reason: 'locked' })
-        }
-        writes.push({ target: `clip:${clip.id}`, field: 'transforms.gainDb', value: targetGain })
-      }
+      beds.set(clip.id, clip)
     }
   }
-
-  const evidence: JsonObject = { narrationClipId, beds }
+  if (beds.size === 0) {
+    const evidence: JsonObject = {
+      narrationClipId,
+      beds: [],
+      thresholdProvenance: 'not-needed',
+      policyProvided: context.loudnessPolicy !== undefined,
+    }
+    return { ok: true, status: 'applied', rule: ref, writes: [], reviewHints: [], alternatives: [], evidence }
+  }
+  const policy = context.loudnessPolicy
+  if (policy === undefined) {
+    return {
+      ok: false,
+      status: 'requires-review',
+      rule: ref,
+      writes: [],
+      alternatives: [ALT_MANUAL_MIX],
+      hints: ['本地候选阈值未核实（loudness 候选目标需显式 loudnessPolicy 才生效）'],
+      evidence: {
+        narrationClipId,
+        bedClipIds: [...beds.keys()],
+        thresholdProvenance: 'local-candidate',
+        verified: false,
+        reason: 'local-candidate-thresholds',
+        candidateThresholdIds: ['loudness.musicDuckGain', 'loudness.ambienceDuckGain', 'loudness.duckTolerance'],
+      },
+    }
+  }
+  if (
+    !isPlainObject(policy) ||
+    typeof policy.musicTargetGainDb !== 'number' ||
+    !Number.isFinite(policy.musicTargetGainDb) ||
+    typeof policy.ambienceTargetGainDb !== 'number' ||
+    !Number.isFinite(policy.ambienceTargetGainDb) ||
+    typeof policy.toleranceDb !== 'number' ||
+    !Number.isFinite(policy.toleranceDb) ||
+    policy.toleranceDb < 0
+  ) {
+    return {
+      ok: false,
+      status: 'invalid',
+      rule: ref,
+      errors: [
+        kerr(
+          'INVALID_LOUDNESS_POLICY',
+          'loudnessPolicy 需要有限的 musicTargetGainDb/ambienceTargetGainDb/toleranceDb>=0',
+          { field: 'loudnessPolicy' },
+        ),
+      ],
+    }
+  }
+  const writes: FieldWrite[] = []
+  const conflicts: RuleConflict[] = []
+  const bedEvidence: JsonValue[] = []
+  for (const clip of beds.values()) {
+    const targetGain = isMusicBed(clip) ? policy.musicTargetGainDb : policy.ambienceTargetGainDb
+    const current = numberField(clip.transforms, 'gainDb') ?? 0
+    const action = current > targetGain + policy.toleranceDb ? 'duck' : 'keep'
+    bedEvidence.push({
+      clipId: clip.id,
+      currentGainDb: current,
+      targetGainDb: targetGain,
+      toleranceDb: policy.toleranceDb,
+      action,
+    })
+    if (action === 'duck') {
+      if (isLockedClip(clip, context)) {
+        conflicts.push({ target: `clip:${clip.id}`, scopeToken: `clip:${clip.id}`, reason: 'locked' })
+      }
+      writes.push({ target: `clip:${clip.id}`, field: 'transforms.gainDb', value: targetGain })
+    }
+  }
+  const evidence: JsonObject = {
+    narrationClipId,
+    beds: bedEvidence,
+    thresholdProvenance: 'explicit-policy',
+  }
   if (conflicts.length > 0) {
-    return { ok: false, status: 'conflict', rule: ref, conflicts, writes }
+    return { ok: false, status: 'conflict', rule: ref, conflicts, writes, missing: [] }
   }
   return { ok: true, status: 'applied', rule: ref, writes, reviewHints: [], alternatives: [], evidence }
 }
@@ -2318,16 +2707,15 @@ function computeLayerRect(
     }
   }
   const bottomPx = numberField(clip.transforms, 'bottomPx')
-  if (fontPx !== undefined && fontPx > 0 && bottomPx !== undefined) {
+  if (fontPx !== undefined && fontPx > 0 && bottomPx !== undefined && bottomPx >= 0) {
     const text = context.layerTexts?.[clip.id] ?? stringField(clip.transforms, 'subtitleText') ?? ''
-    const sideMargin = Math.floor(spec.width * 0.05)
     const cw = charWidth(fontPx)
-    const maxChars = Math.max(1, Math.floor((spec.width - 2 * sideMargin) / cw))
+    const maxChars = Math.max(1, Math.floor(spec.width / cw))
     const lines = wrapText(text, maxChars)
     const lh = lineHeight(fontPx)
     const width = Math.max(...lines.map((line) => unicodeLength(line))) * cw
     const height = lh * lines.length
-    const rect: LayerRect = { x: sideMargin, y: spec.height - bottomPx - height, width, height }
+    const rect: LayerRect = { x: 0, y: spec.height - bottomPx - height, width, height }
     return { ok: true, layer: { clipId: clip.id, role: clip.role, trackId: clip.trackId, rect } }
   }
   return {
@@ -2357,21 +2745,26 @@ function evaluateLayer(rule: RuleDefinition, context: RuleContext): RuleEvaluati
     }
   }
   const spec = context.spec
-  const margin = safeMargin(spec)
+  const lockedConflicts: RuleConflict[] = targets
+    .filter((target) => isLockedClip(target.clip, context))
+    .map((target) => ({
+      target: `clip:${target.clip.id}`,
+      scopeToken: `clip:${target.clip.id}`,
+      reason: 'locked',
+    }))
   const layers: LayerLayout[] = []
-  const conflicts: RuleConflict[] = []
   const writes: FieldWrite[] = []
 
   for (const target of targets) {
     const clip = target.clip
     const built = computeLayerRect(clip, spec, context)
     if (!built.ok) {
+      if (lockedConflicts.length > 0) {
+        return { ok: false, status: 'conflict', rule: ref, conflicts: lockedConflicts, writes, missing: [built.hint] }
+      }
       return { ok: false, status: 'missing-data', rule: ref, missing: [built.hint] }
     }
     layers.push(built.layer)
-    if (isLockedClip(clip, context)) {
-      conflicts.push({ target: `clip:${clip.id}`, scopeToken: `clip:${clip.id}`, reason: 'locked' })
-    }
     writes.push({
       target: `clip:${clip.id}`,
       field: 'transforms.layout',
@@ -2381,7 +2774,7 @@ function evaluateLayer(rule: RuleDefinition, context: RuleContext): RuleEvaluati
 
   const outOfBounds = layers.filter((layer) => {
     const { x, y, width, height } = layer.rect
-    return x < margin || y < margin || x + width > spec.width - margin || y + height > spec.height - margin
+    return x < 0 || y < 0 || x + width > spec.width || y + height > spec.height
   })
   const overlapPairs: Array<[LayerLayout, LayerLayout]> = []
   for (let left = 0; left < layers.length; left += 1) {
@@ -2411,8 +2804,8 @@ function evaluateLayer(rule: RuleDefinition, context: RuleContext): RuleEvaluati
       rect: { x: layer.rect.x, y: layer.rect.y, width: layer.rect.width, height: layer.rect.height },
     })),
   }
-  if (conflicts.length > 0) {
-    return { ok: false, status: 'conflict', rule: ref, conflicts, writes }
+  if (lockedConflicts.length > 0) {
+    return { ok: false, status: 'conflict', rule: ref, conflicts: lockedConflicts, writes, missing: [] }
   }
   if (alternatives.length > 0) {
     return {
@@ -2495,6 +2888,18 @@ export interface SubtitleLayout {
   height: number
 }
 
+export interface LoudnessTarget {
+  integratedLufs: number
+  toleranceLufs: number
+}
+
+export interface AudioGainSample {
+  clipId: string
+  gainDb: number
+  targetGainDb?: number
+  toleranceDb?: number
+}
+
 export interface RuleValidationInput {
   fact?: FactValue | null
   renderedText?: string | null
@@ -2504,7 +2909,9 @@ export interface RuleValidationInput {
   layer?: LayerLayout | null
   otherLayers?: LayerLayout[]
   metrics?: AudioMetrics | null
-  gains?: Array<{ clipId: string; gainDb: number }>
+  loudnessTarget?: LoudnessTarget | null
+  peakCeilingDbfs?: number | null
+  gains?: AudioGainSample[]
   narrationClipId?: string | null
 }
 
@@ -2567,7 +2974,8 @@ export function runRuleValidator(ruleId: RuleId, input: RuleValidationInput): Ru
           renderedText: rendered,
         })
       }
-      const displayResult = formatPriceFact(factCheck.value as PriceFactValue)
+      const priceFact = factCheck.value as PriceFactValue
+      const displayResult = formatPriceFact(priceFact)
       if (!displayResult.ok) {
         return finalizeValidation(rule, [{ id: 'price-tag-text', status: 'fail', detail: 'invalid-fact' }], {
           expectedText: null,
@@ -2575,10 +2983,10 @@ export function runRuleValidator(ruleId: RuleId, input: RuleValidationInput): Ru
         })
       }
       const display = displayResult.value
-      const matched = rendered === display.text || rendered.includes(display.text)
+      const tokenCheck = validateRenderedPriceTokens(priceFact, rendered)
       return finalizeValidation(
         rule,
-        [{ id: 'price-tag-text', status: matched ? 'pass' : 'fail', detail: matched ? 'matches-fact' : 'rendered-mismatch' }],
+        [{ id: 'price-tag-text', status: tokenCheck.status, detail: tokenCheck.detail }],
         { expectedText: display.text, renderedText: rendered },
       )
     }
@@ -2653,7 +3061,8 @@ export function runRuleValidator(ruleId: RuleId, input: RuleValidationInput): Ru
           speechConfidence: speech.confidence,
         })
       }
-      const displayResult = formatPriceFact(factCheck.value as PriceFactValue)
+      const priceFact = factCheck.value as PriceFactValue
+      const displayResult = formatPriceFact(priceFact)
       if (!displayResult.ok) {
         return finalizeValidation(rule, [{ id: 'price-consistency', status: 'fail', detail: 'invalid-fact' }], {
           expectedText: null,
@@ -2662,23 +3071,39 @@ export function runRuleValidator(ruleId: RuleId, input: RuleValidationInput): Ru
         })
       }
       const display = displayResult.value
-      const priceFact = factCheck.value as PriceFactValue
-      const renderedMatch = rendered.includes(display.spokenText) || rendered.includes(display.text)
-      const speechMatch = speech.currency === priceFact.currency && speech.minorUnits === priceFact.minorUnits
-      let status: OutcomeStatus = 'pass'
-      let detail = 'consistent'
-      if (!renderedMatch) {
-        status = 'fail'
-        detail = 'rendered-mismatch'
-      } else if (!speechMatch) {
-        status = 'fail'
-        detail = 'speech-mismatch'
+      const tokenCheck = validateRenderedPriceTokens(priceFact, rendered)
+      if (tokenCheck.status !== 'pass') {
+        return finalizeValidation(
+          rule,
+          [{ id: 'price-consistency', status: 'fail', detail: tokenCheck.detail }],
+          {
+            expectedText: display.text,
+            expectedSpoken: display.spokenText,
+            speechConfidence: speech.confidence,
+          },
+        )
       }
-      return finalizeValidation(rule, [{ id: 'price-consistency', status, detail }], {
-        expectedText: display.text,
-        expectedSpoken: display.spokenText,
-        speechConfidence: speech.confidence,
-      })
+      const speechMatch = speech.currency === priceFact.currency && speech.minorUnits === priceFact.minorUnits
+      if (!speechMatch) {
+        return finalizeValidation(
+          rule,
+          [{ id: 'price-consistency', status: 'fail', detail: 'speech-mismatch' }],
+          {
+            expectedText: display.text,
+            expectedSpoken: display.spokenText,
+            speechConfidence: speech.confidence,
+          },
+        )
+      }
+      return finalizeValidation(
+        rule,
+        [{ id: 'price-consistency', status: 'pass', detail: 'consistent' }],
+        {
+          expectedText: display.text,
+          expectedSpoken: display.spokenText,
+          speechConfidence: speech.confidence,
+        },
+      )
     }
     case 'loudness': {
       const checks: CheckOutcome[] = []
@@ -2691,41 +3116,101 @@ export function runRuleValidator(ruleId: RuleId, input: RuleValidationInput): Ru
         if (typeof lufs !== 'number' || !Number.isFinite(lufs)) {
           checks.push({ id: 'loudness', status: 'unknown', detail: 'missing-integrated-lufs' })
         } else {
-          const pass = lufs >= -17 && lufs <= -15
-          checks.push({ id: 'loudness', status: pass ? 'pass' : 'fail', detail: pass ? 'integrated-lufs' : 'loudness-out-of-range' })
+          const target = input.loudnessTarget ?? null
+          if (
+            target === null ||
+            typeof target.integratedLufs !== 'number' ||
+            !Number.isFinite(target.integratedLufs) ||
+            typeof target.toleranceLufs !== 'number' ||
+            !Number.isFinite(target.toleranceLufs) ||
+            target.toleranceLufs < 0
+          ) {
+            checks.push({ id: 'loudness', status: 'unknown', detail: 'no-verified-loudness-target' })
+          } else {
+            const pass = Math.abs(lufs - target.integratedLufs) <= target.toleranceLufs
+            checks.push({
+              id: 'loudness',
+              status: pass ? 'pass' : 'fail',
+              detail: pass ? 'within-target-tolerance' : 'loudness-out-of-tolerance',
+            })
+          }
         }
         const peak = metrics.truePeakDbfs
         if (typeof peak !== 'number' || !Number.isFinite(peak)) {
           checks.push({ id: 'peak-level', status: 'unknown', detail: 'missing-true-peak' })
         } else {
-          const pass = peak <= -1
-          checks.push({ id: 'peak-level', status: pass ? 'pass' : 'fail', detail: pass ? 'true-peak' : 'true-peak-exceeded' })
+          const ceiling = input.peakCeilingDbfs
+          if (typeof ceiling !== 'number' || !Number.isFinite(ceiling)) {
+            checks.push({ id: 'peak-level', status: 'unknown', detail: 'no-verified-peak-ceiling' })
+          } else {
+            const pass = peak <= ceiling
+            checks.push({
+              id: 'peak-level',
+              status: pass ? 'pass' : 'fail',
+              detail: pass ? 'below-peak-ceiling' : 'peak-ceiling-exceeded',
+            })
+          }
         }
       }
-      if (input.gains !== undefined) {
-        const badRange = input.gains.some(
-          (gain) => !Number.isFinite(gain.gainDb) || gain.gainDb < -60 || gain.gainDb > 6,
-        )
-        checks.push({
-          id: 'gain-range',
-          status: badRange ? 'fail' : 'pass',
-          detail: badRange ? 'gain-out-of-range' : 'gain-range',
-        })
-        const narrationClipId = input.narrationClipId ?? null
-        if (narrationClipId !== null) {
-          const beds = input.gains.filter((gain) => gain.clipId !== narrationClipId)
-          const tooLoud = beds.some((gain) => gain.gainDb > -6)
-          checks.push({
-            id: 'bed-separation',
-            status: tooLoud ? 'fail' : 'pass',
-            detail: tooLoud ? 'bed-too-loud' : 'beds-below-narration',
-          })
+      const narrationClipId = input.narrationClipId ?? null
+      if (narrationClipId !== null) {
+        const gains = input.gains
+        if (gains === undefined) {
+          checks.push({ id: 'bed-target', status: 'unknown', detail: 'missing-bed-gains' })
+        } else {
+          const bedGains = gains.filter((gain) => gain.clipId !== narrationClipId)
+          if (bedGains.length === 0) {
+            checks.push({ id: 'bed-target', status: 'pass', detail: 'no-overlapping-beds' })
+          } else {
+            let unknownTarget = false
+            let mismatchClipId: string | null = null
+            for (const gain of bedGains) {
+              const target = gain.targetGainDb
+              const tolerance = gain.toleranceDb
+              if (
+                typeof gain.gainDb !== 'number' ||
+                !Number.isFinite(gain.gainDb) ||
+                typeof target !== 'number' ||
+                !Number.isFinite(target) ||
+                typeof tolerance !== 'number' ||
+                !Number.isFinite(tolerance) ||
+                tolerance < 0
+              ) {
+                unknownTarget = true
+                break
+              }
+              if (mismatchClipId === null && Math.abs(gain.gainDb - target) > tolerance) {
+                mismatchClipId = gain.clipId
+              }
+            }
+            if (unknownTarget) {
+              checks.push({ id: 'bed-target', status: 'unknown', detail: 'missing-bed-target-or-tolerance' })
+            } else if (mismatchClipId !== null) {
+              checks.push({
+                id: 'bed-target',
+                status: 'fail',
+                detail: `bed-out-of-tolerance:${mismatchClipId}`,
+              })
+            } else {
+              checks.push({ id: 'bed-target', status: 'pass', detail: 'beds-within-target-tolerance' })
+            }
+          }
         }
       }
-      return finalizeValidation(rule, checks, {
+      const targetEvidence = input.loudnessTarget
+      const evidence: JsonObject = {
         integratedLufs: metrics?.integratedLufs ?? null,
         truePeakDbfs: metrics?.truePeakDbfs ?? null,
-      })
+        loudnessTarget:
+          targetEvidence === undefined || targetEvidence === null
+            ? null
+            : {
+                integratedLufs: targetEvidence.integratedLufs,
+                toleranceLufs: targetEvidence.toleranceLufs,
+              },
+        peakCeilingDbfs: input.peakCeilingDbfs ?? null,
+      }
+      return finalizeValidation(rule, checks, evidence)
     }
     case 'layer': {
       const spec = input.spec
@@ -2736,12 +3221,11 @@ export function runRuleValidator(ruleId: RuleId, input: RuleValidationInput): Ru
           overlap: null,
         })
       }
-      const margin = safeMargin(spec)
       const boundsOk =
-        layer.rect.x >= margin &&
-        layer.rect.y >= margin &&
-        layer.rect.x + layer.rect.width <= spec.width - margin &&
-        layer.rect.y + layer.rect.height <= spec.height - margin
+        layer.rect.x >= 0 &&
+        layer.rect.y >= 0 &&
+        layer.rect.x + layer.rect.width <= spec.width &&
+        layer.rect.y + layer.rect.height <= spec.height
       const others = input.otherLayers ?? []
       const overlap = others.some((other) => rectsOverlap(layer.rect, other.rect))
       return finalizeValidation(
@@ -2763,8 +3247,10 @@ export function aggregateValidations(results: RuleValidation[]): RuleValidationS
   const unknowns = results
     .filter((result) => result.status === 'unknown')
     .map((result) => `${result.rule.id}:${result.validator.id}`)
-  const status: OutcomeStatus = failures.length > 0 ? 'fail' : unknowns.length > 0 ? 'unknown' : 'pass'
-  const blocksDelivery = results.some((result) => result.validator.blocking && result.status !== 'pass')
+  let status: OutcomeStatus = 'pass'
+  if (failures.length > 0) status = 'fail'
+  else if (unknowns.length > 0 || results.length === 0) status = 'unknown'
+  const blocksDelivery = results.length === 0 || results.some((result) => result.validator.blocking && result.status !== 'pass')
   return { status, blocksDelivery, results: [...results], failures, unknowns }
 }
 
@@ -2872,12 +3358,39 @@ export function planPriceImpact(request: PriceImpactRequest): PriceImpactResult 
     missing: [],
   })
 
+  if (
+    typeof request !== 'object' ||
+    request === null ||
+    typeof request.facts !== 'object' ||
+    request.facts === null ||
+    !Array.isArray(request.clips) ||
+    !Array.isArray(request.links) ||
+    typeof request.spec !== 'object' ||
+    request.spec === null ||
+    typeof request.context !== 'object' ||
+    request.context === null
+  ) {
+    return reject('INVALID_SCHEMA', [
+      kerr('INVALID_SCHEMA', '价格影响请求缺少合法的 facts/clips/links/spec/context', { field: 'request' }),
+    ])
+  }
   if (!isPlainObject(request.change) || request.change.field !== 'product.price') {
     return reject('INVALID_FACT', [
       kerr('INVALID_FACT', '价格更新仅支持 product.price 字段', { field: 'change.field' }),
     ])
   }
-  const rawResult = validatePriceFactRaw(JSON.stringify(request.change.value))
+  let serializedChange: string | undefined
+  try {
+    serializedChange = JSON.stringify(request.change.value)
+  } catch {
+    serializedChange = undefined
+  }
+  if (serializedChange === undefined) {
+    return reject('INVALID_FACT', [
+      kerr('INVALID_FACT', '价格事实不可序列化（循环引用或 BigInt）', { field: 'change.value' }),
+    ])
+  }
+  const rawResult = validatePriceFactRaw(serializedChange)
   if (!rawResult.ok) {
     return reject(rawResult.error.code, [rawResult.error])
   }
@@ -2948,6 +3461,7 @@ export function planPriceImpact(request: PriceImpactRequest): PriceImpactResult 
         break
       case 'conflict':
         for (const write of evaluation.writes) collectedWrites.push({ write, rule: evaluation.rule })
+        for (const hint of evaluation.missing) pushMissing(missing, hint)
         conflicts.push(...evaluation.conflicts)
         break
       case 'requires-review':
@@ -2958,6 +3472,29 @@ export function planPriceImpact(request: PriceImpactRequest): PriceImpactResult 
         }
         break
     }
+  }
+
+  const subtitleFact = facts['subtitle.text']
+  const subtitlePlaceholderPresent =
+    subtitleFact !== undefined &&
+    isPlainObject(subtitleFact) &&
+    subtitleFact.kind === 'text' &&
+    typeof subtitleFact.text === 'string' &&
+    subtitleFact.text.includes('{{product.price}}')
+  if (
+    subtitlePlaceholderPresent &&
+    !subtitleTargets(context).some((target) => subtitleIsPriceDependent(context, target.clip))
+  ) {
+    pushMissing(
+      missing,
+      missingHint(
+        'MISSING_SUBTITLE_CLIP',
+        'selection',
+        'subtitle.text 含 {{product.price}} 但没有字幕片段',
+        '新增字幕 overlay 片段或移除价格占位符',
+        'subtitle.text',
+      ),
+    )
   }
 
   const affectedClipIds = discoverImpactClipIds(context)
@@ -3024,22 +3561,6 @@ export function planPriceImpact(request: PriceImpactRequest): PriceImpactResult 
       missing: [],
     }
   }
-  if (missing.length > 0) {
-    return {
-      ok: false,
-      status: 'missing-data',
-      code: 'MISSING_FACT',
-      errors: [],
-      ruleRefs,
-      diff: baseDiff,
-      applied: false,
-      conflicts: [],
-      kept,
-      alternatives: [],
-      missing,
-    }
-  }
-
   const diff: ImpactDiff = { changes, affectedTasks, reviewHints }
   if (conflicts.length > 0) {
     return {
@@ -3053,7 +3574,22 @@ export function planPriceImpact(request: PriceImpactRequest): PriceImpactResult 
       conflicts,
       kept,
       alternatives,
-      missing: [],
+      missing,
+    }
+  }
+  if (missing.length > 0) {
+    return {
+      ok: false,
+      status: 'missing-data',
+      code: 'MISSING_FACT',
+      errors: [],
+      ruleRefs,
+      diff: baseDiff,
+      applied: false,
+      conflicts: [],
+      kept,
+      alternatives: [],
+      missing,
     }
   }
   if (alternatives.length > 0) {
@@ -3353,14 +3889,20 @@ export function selectProjectData(request: DataSelectionRequest): DataSelectionR
     })
   }
   if (requested.has('locks')) {
+    const overlappingClips = clips.filter((clip) => spansOverlap(clip.span, selection))
+    const overlappingClipIds = new Set(overlappingClips.map((clip) => clip.id))
+    const selectionLockedScopes = lockedScopes.filter((token) => {
+      if (!token.startsWith('clip:')) return true
+      return overlappingClipIds.has(token.slice('clip:'.length))
+    })
     built.set('locks', {
       items: [
         buildDataItem('locks', `locks:${project.id}`, projectToken, 'structured', {
-          lockedClipIds: clips
+          lockedClipIds: overlappingClips
             .filter((clip) => clip.locked)
             .map((clip) => clip.id)
             .sort(),
-          lockedScopes,
+          lockedScopes: selectionLockedScopes,
         }),
       ],
       missing: [],
@@ -3371,9 +3913,11 @@ export function selectProjectData(request: DataSelectionRequest): DataSelectionR
       .filter((clip) => clip.role === 'shot' && clip.span.end <= selection.start)
       .sort((left, right) => right.span.end - left.span.end || left.id.localeCompare(right.id))
     const chosen = candidates[0]
+    const hasRefs =
+      chosen !== undefined && ((chosen.accepted !== undefined ? 1 : 0) + chosen.references.length > 0)
     built.set(
       'frames-before',
-      chosen !== undefined
+      chosen !== undefined && hasRefs
         ? { items: [frameItemForClip('frames-before', chosen)], missing: [] }
         : {
             items: [],
@@ -3381,8 +3925,10 @@ export function selectProjectData(request: DataSelectionRequest): DataSelectionR
               missingHint(
                 'MISSING_FRAME_BEFORE',
                 'selection',
-                '选区前没有可用的前序镜头帧',
-                '扩展选区或补齐前序镜头素材',
+                chosen === undefined
+                  ? '选区前没有可用的前序镜头帧'
+                  : `前序镜头 ${chosen.id} 为占位（缺少 accepted/references），无法提供前后帧`,
+                '扩展选区或补齐前序镜头素材/引用',
                 'selection.start',
               ),
             ],
@@ -3394,9 +3940,11 @@ export function selectProjectData(request: DataSelectionRequest): DataSelectionR
       .filter((clip) => clip.role === 'shot' && clip.span.start >= selection.end)
       .sort((left, right) => left.span.start - right.span.start || left.id.localeCompare(right.id))
     const chosen = candidates[0]
+    const hasRefs =
+      chosen !== undefined && ((chosen.accepted !== undefined ? 1 : 0) + chosen.references.length > 0)
     built.set(
       'frames-after',
-      chosen !== undefined
+      chosen !== undefined && hasRefs
         ? { items: [frameItemForClip('frames-after', chosen)], missing: [] }
         : {
             items: [],
@@ -3404,8 +3952,10 @@ export function selectProjectData(request: DataSelectionRequest): DataSelectionR
               missingHint(
                 'MISSING_FRAME_AFTER',
                 'selection',
-                '选区后没有可用的后续镜头帧',
-                '扩展选区或补齐后续镜头素材',
+                chosen === undefined
+                  ? '选区后没有可用的后续镜头帧'
+                  : `后续镜头 ${chosen.id} 为占位（缺少 accepted/references），无法提供前后帧`,
+                '扩展选区或补齐后续镜头素材/引用',
                 'selection.end',
               ),
             ],
@@ -3439,16 +3989,30 @@ export function selectProjectData(request: DataSelectionRequest): DataSelectionR
     }
   }
   if (requested.has('subtitles')) {
-    const subtitleClips = clips.filter(
-      (clip) =>
-        clip.role === 'overlay' &&
-        (hasConstraint(clip, 'subtitle-within-frame') ||
-          hasConstraint(clip, 'price-in-subtitle') ||
-          links.some((link) => link.from === clip.id && link.field === 'subtitle.source')),
-    )
+    const subtitleFact = facts['subtitle.text']
+    const subtitlePlaceholder =
+      subtitleFact !== undefined &&
+      isPlainObject(subtitleFact) &&
+      subtitleFact.kind === 'text' &&
+      typeof subtitleFact.text === 'string' &&
+      subtitleFact.text.includes('{{product.price}}')
+    const allSubtitleClips = clips.filter((clip) => {
+      if (clip.role !== 'overlay') return false
+      if (
+        hasConstraint(clip, 'subtitle-within-frame') ||
+        hasConstraint(clip, 'price-in-subtitle') ||
+        links.some((link) => link.from === clip.id && link.field === 'subtitle.source')
+      ) {
+        return true
+      }
+      if (isPriceTagTargetClip(clip, links)) return false
+      if (typeof clip.transforms.subtitleText === 'string') return true
+      return subtitlePlaceholder
+    })
+    const subtitleClips = allSubtitleClips.filter((clip) => spansOverlap(clip.span, selection))
     const items: DataItem[] = []
     const missing: MissingDataHint[] = []
-    if (subtitleClips.length === 0) {
+    if (allSubtitleClips.length === 0) {
       missing.push(
         missingHint(
           'MISSING_SUBTITLES',
@@ -3456,6 +4020,16 @@ export function selectProjectData(request: DataSelectionRequest): DataSelectionR
           '选区请求了字幕，但工程没有字幕片段',
           '新增字幕片段或改为请求其他资料',
           'subtitles',
+        ),
+      )
+    } else if (subtitleClips.length === 0) {
+      missing.push(
+        missingHint(
+          'MISSING_SUBTITLES_IN_SELECTION',
+          'selection',
+          '选区内没有字幕片段',
+          '扩展选区或关闭字幕数据请求',
+          'selection',
         ),
       )
     }
@@ -3852,7 +4426,6 @@ export const RECIPES: readonly RecipeDefinition[] = [
     capabilityStep('step-cap-audio-import', 'audio.import'),
     capabilityStep('step-cap-audio-gain', 'audio.gain'),
     capabilityStep('step-cap-audio-mix', 'audio.mix'),
-    capabilityStep('step-cap-audio-tts', 'audio.tts'),
     capabilityStep('step-cap-audio-preserve', 'audio.preserve'),
     checkStep('step-check-loudness', 'loudness'),
     checkStep('step-check-peak-level', 'peak-level'),
@@ -3923,6 +4496,19 @@ function validateRecipeShape(input: RecipeInput): KnowledgeError | null {
   return null
 }
 
+function recipeCapabilityError(template: TemplateDefinition, resolution: RecipeResolution): KnowledgeError | null {
+  for (const capability of resolution.capabilities) {
+    if (!template.allowedCapabilities.includes(capability.capabilityId)) {
+      return kerr(
+        'CAPABILITY_NOT_ALLOWED',
+        `模板 ${template.definitionId} 不允许配方能力 ${capability.capabilityId}`,
+        { field: 'steps.action' },
+      )
+    }
+  }
+  return null
+}
+
 export function defineRecipe(input: RecipeInput): KnowledgeResult<RecipeDefinition> {
   if (!isPlainObject(input)) return fail('INVALID_RECIPE', '配方输入非法')
   const template = getTemplate(input.definitionId)
@@ -3935,6 +4521,8 @@ export function defineRecipe(input: RecipeInput): KnowledgeResult<RecipeDefiniti
   if (shapeError !== null) return { ok: false, error: shapeError }
   const resolution = resolveRecipeActions({ steps: input.steps })
   if (!resolution.ok) return resolution
+  const capabilityError = recipeCapabilityError(template.value, resolution.value)
+  if (capabilityError !== null) return { ok: false, error: capabilityError }
   const source = authoritySource(['R01', 'R04', 'R07', 'R09'])
   const base = {
     recipeId: input.recipeId,
@@ -3969,12 +4557,23 @@ export function verifyRecipe(
       field: 'verification',
     })
   }
+  if (recipe.status === 'retired') {
+    return fail('RECIPE_RETIRED', `配方 ${recipe.recipeId} 已退役，不能核实`, { field: 'status' })
+  }
   const digest = computeRecipeDigest(recipe)
   if (recipe.digest !== digest) {
     return fail('RECIPE_TAMPERED', '配方摘要与内容不符，拒绝核实', { field: 'digest' })
   }
+  const template = getTemplate(recipe.definitionId)
+  if (!template.ok) {
+    return fail('UNKNOWN_TEMPLATE', `配方引用未知模板 ${String(recipe.definitionId)}`, {
+      field: 'definitionId',
+    })
+  }
   const resolution = resolveRecipeActions(recipe, options)
   if (!resolution.ok) return resolution
+  const capabilityError = recipeCapabilityError(template.value, resolution.value)
+  if (capabilityError !== null) return { ok: false, error: capabilityError }
   const verification: RecipeVerification = {
     verifier: input.verifier.trim(),
     verifiedAt: input.verifiedAt,
@@ -4006,8 +4605,16 @@ export function activateRecipe(
       field: 'verification.recipeDigest',
     })
   }
+  const template = getTemplate(recipe.definitionId)
+  if (!template.ok) {
+    return fail('UNKNOWN_TEMPLATE', `配方引用未知模板 ${String(recipe.definitionId)}`, {
+      field: 'definitionId',
+    })
+  }
   const resolution = resolveRecipeActions(recipe, options)
   if (!resolution.ok) return resolution
+  const capabilityError = recipeCapabilityError(template.value, resolution.value)
+  if (capabilityError !== null) return { ok: false, error: capabilityError }
   if (recipe.status !== 'verified' && recipe.status !== 'active') {
     return fail('RECIPE_UNVERIFIED', `配方 ${recipe.recipeId} 状态为 ${recipe.status}，不能激活`, {
       field: 'status',
@@ -4119,6 +4726,15 @@ function experienceDigest(record: Omit<ExperienceRecord, 'digest'>): string {
   })
 }
 
+function recordDigestMatches(record: ExperienceRecord): boolean {
+  try {
+    const { digest, ...rest } = record
+    return typeof digest === 'string' && experienceDigest(rest) === digest
+  } catch {
+    return false
+  }
+}
+
 function validRuleRef(rule: unknown): rule is RuleRef {
   if (!isPlainObject(rule)) return false
   return (
@@ -4210,6 +4826,9 @@ export function reviewExperience(
   record: ExperienceRecord,
   review: ExperienceReviewInput,
 ): KnowledgeResult<ExperienceRecord> {
+  if (!recordDigestMatches(record)) {
+    return fail('EXPERIENCE_TAMPERED', `经验 ${String(record.id)} 摘要不符，拒绝审核`, { field: 'digest' })
+  }
   if (record.review !== null) {
     return fail('EXPERIENCE_ALREADY_REVIEWED', `经验 ${record.id} 已审核，不能重复审核`, {
       field: 'review',
@@ -4275,6 +4894,10 @@ export function retrieveExperiences(
   const matched: RetrievedExperience[] = []
   const excluded: Array<{ id: string; reason: string }> = []
   for (const record of records) {
+    if (!recordDigestMatches(record)) {
+      excluded.push({ id: record.id, reason: 'tampered' })
+      continue
+    }
     if (record.review === null) {
       excluded.push({ id: record.id, reason: 'unreviewed' })
       continue

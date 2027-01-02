@@ -183,6 +183,28 @@ test('capabilities: 外发范围与适配器缺失失败关闭', () => {
   if (!unknownReady.ok) assert.equal(unknownReady.error.code, 'UNKNOWN_CAPABILITY')
 })
 
+test('capabilities: checkCapabilityReady 校验 verified 与版本/适配器合规', () => {
+  const descriptors = CAPABILITIES.map((capability) => {
+    if (capability.capabilityId !== 'audio.tts') return capability
+    const draft = { ...withoutDigest(capability), verified: false }
+    return { ...draft, digest: computeCapabilityDigest(draft) }
+  })
+  const unverifiedRegistry: CapabilityRegistry = createCapabilityRegistry(descriptors)
+  const unverified = checkCapabilityReady('audio.tts', ['provider.tts'], unverifiedRegistry)
+  assert.equal(unverified.ok, false)
+  if (!unverified.ok) assert.equal(unverified.error.code, 'CAPABILITY_UNVERIFIED')
+
+  const registry = defaultCapabilityRegistry()
+  const okVersion = checkCapabilityReady('video.shot', ['provider.video-shot'], registry, '1.0.0')
+  assert.equal(okVersion.ok, true)
+  const wrongVersion = checkCapabilityReady('video.shot', ['provider.video-shot'], registry, '9.9.9')
+  assert.equal(wrongVersion.ok, false)
+  if (!wrongVersion.ok) assert.equal(wrongVersion.error.code, 'CAPABILITY_VERSION_MISMATCH')
+  const wrongAdapter = checkCapabilityReady('video.shot', ['provider.tts'], registry, '1.0.0')
+  assert.equal(wrongAdapter.ok, false)
+  if (!wrongAdapter.ok) assert.equal(wrongAdapter.error.code, 'PROVIDER_UNAVAILABLE')
+})
+
 test('capabilities: 计划校验拒绝未核实能力', () => {
   const fixture = loadFixture('ad-umbrella-12s')
   const ad = getTemplate('mixstudio.template.ad', '1.0.0')
