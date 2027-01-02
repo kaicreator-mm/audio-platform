@@ -1,0 +1,54 @@
+{
+  "schema": "mixstudio-r3/a01-negative-imports/v1",
+  "note": "Negative fixtures for the A01 public-import policy. They are data only and are never executed.",
+  "cases": [
+    {
+      "name": "sdk-deep-dist-subpath",
+      "expectedCode": "PUBLIC_IMPORT_BYPASS",
+      "file": "fixture-sdk-deep.ts",
+      "source": "import { StandardWorkflowSession } from '@kaicreator/domain-harness/dist/standard-workflow.js'\nvoid StandardWorkflowSession\n"
+    },
+    {
+      "name": "sdk-dynamic-deep-subpath",
+      "expectedCode": "PUBLIC_IMPORT_BYPASS",
+      "file": "fixture-sdk-dynamic.ts",
+      "source": "const mod = await import('@kaicreator/domain-harness/dist/workflow-slots.js')\nvoid mod\n"
+    },
+    {
+      "name": "de-undeclared-subpath",
+      "expectedCode": "PUBLIC_IMPORT_BYPASS",
+      "file": "fixture-de-subpath.ts",
+      "source": "import { mountMessages } from '@kaicreator/de-ui/internal-only'\nvoid mountMessages\n"
+    },
+    {
+      "name": "upstream-mirror-relative",
+      "expectedCode": "PUBLIC_IMPORT_BYPASS",
+      "file": "fixture-upstream-relative.ts",
+      "source": "import { StandardWorkflowSession } from '../../../_mirror/domain-harness/packages/domain-harness/src/index.ts'\nvoid StandardWorkflowSession\n"
+    },
+    {
+      "name": "node-modules-relative",
+      "expectedCode": "PUBLIC_IMPORT_BYPASS",
+      "file": "fixture-node-modules.ts",
+      "source": "import '../../../node_modules/@kaicreator/de-core/index.mjs'\n"
+    },
+    {
+      "name": "file-scheme-specifier",
+      "expectedCode": "PUBLIC_IMPORT_BYPASS",
+      "file": "fixture-file-scheme.ts",
+      "source": "import { x } from 'file:///tmp/upstream/domain-harness/dist/index.js'\nvoid x\n"
+    },
+    {
+      "name": "absolute-path-specifier",
+      "expectedCode": "PUBLIC_IMPORT_BYPASS",
+      "file": "fixture-absolute.ts",
+      "source": "import { x } from '/tmp/upstream/domain-harness/src/index.ts'\nvoid x\n"
+    },
+    {
+      "name": "undeclared-third-party",
+      "expectedCode": "PUBLIC_IMPORT_UNDECLARED",
+      "file": "fixture-undeclared.ts",
+      "source": "import something from 'not-a-declared-dependency'\nvoid something\n"
+    }
+  ]
+}

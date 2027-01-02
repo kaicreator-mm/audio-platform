@@ -1,0 +1,14 @@
+{
+  "name": "@mixstudio/impact",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@mixstudio/composition": "0.0.0",
+    "@mixstudio/knowledge": "0.0.0",
+    "@mixstudio/ports": "0.0.0"
+  }
+}

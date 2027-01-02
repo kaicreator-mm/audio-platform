@@ -1,0 +1,450 @@
+{
+  "schema": "mixstudio-r3/deps-lock/v1",
+  "task": "MSR3-A01",
+  "sources": {
+    "audio-platform": {
+      "repo": "kaicreator-mm/audio-platform",
+      "sha": "56ba4fd888f85ac3a035575759b12f8e4a61634b"
+    },
+    "restudio": {
+      "repo": "kaicreator-mm/restudio",
+      "sha": "a7f53c2103861859e96ec890c6217b7d0d864081"
+    },
+    "domain-harness": {
+      "repo": "kaicreator-mm/domain-harness",
+      "sha": "7775242a0f7fd9ddcd3a7f6b0b88f94b22b7ccd5"
+    },
+    "domain-elements": {
+      "repo": "kaicreator-mm/domain-elements",
+      "sha": "652f0e118288c279724df4b3f07f2af2b3fa4a23"
+    },
+    "audio-kg": {
+      "repo": "kaicreator-mm/audio-kg",
+      "sha": "98166db4358d567f424811f0a67e73ddd129fb11"
+    },
+    "ai-development-standard": {
+      "repo": "kaicreator-mm/ai-development-standard",
+      "sha": "933c4fd3e0e1b9f1a73ed6a9b552077baaf5376c"
+    }
+  },
+  "toolchain": {
+    "nodeRange": ">=24",
+    "npmRange": ">=11",
+    "observed": {
+      "node": "24.21.0",
+      "npm": "11.19.0"
+    }
+  },
+  "rebuild": [
+    "node scripts/deps/prepare-deps.mjs",
+    "npm ci --ignore-scripts",
+    "npm run lint",
+    "npm run typecheck",
+    "npm run test:task -- A01",
+    "npm run build",
+    "git diff --check"
+  ],
+  "packages": {
+    "@kaicreator/domain-harness": {
+      "artifactName": "@kaicreator/domain-harness",
+      "version": "0.11.11",
+      "source": "domain-harness",
+      "sourceSha": "7775242a0f7fd9ddcd3a7f6b0b88f94b22b7ccd5",
+      "artifact": "kaicreator-domain-harness-0.11.11.tgz",
+      "sha256": "a83e300ba8aceb5346f8c70c43fcfef713e992b9df8fd247c2c165f7b25292e1",
+      "integrity": "sha512-edMwbGf4CvqQ0PqwxN7+tOo24vN3wYPb0wZJQzXWpAo3rIA1KbCzTRRFszlMHswuF+7I5JqgbHCoUxLrowAgOg==",
+      "contentSha256": "a59daa07e04549f1d7bc420d5ddd2b0d887f49f17ee00edb35371822cb128b7f",
+      "license": "UNKNOWN",
+      "licenseEvidence": "UNKNOWN: pinned source package.json has no license field and the pinned repository has no LICENSE file",
+      "allowedImports": [
+        "."
+      ],
+      "dependencies": {
+        "@photostructure/sqlite": "2.5.0",
+        "xstate": "5.33.2-dh.1",
+        "yaml": "2.9.1"
+      },
+      "bundled": [
+        "xstate"
+      ]
+    },
+    "@kaicreator/de-agent": {
+      "artifactName": "@kaicreator/de-agent",
+      "version": "0.1.0-alpha.12",
+      "source": "domain-elements",
+      "sourceSha": "652f0e118288c279724df4b3f07f2af2b3fa4a23",
+      "artifact": "kaicreator-de-agent-0.1.0-alpha.12.tgz",
+      "sha256": "5eb9cf96b3ac501968c631a348994128c2e70b52d5c3cc2bb04e127ec65b22dc",
+      "integrity": "sha512-ppI/cvgQyAdrDoUHS4tvUsYM8XQL53Tw5EcTKgrAv1qMHhoRdNyxD8SoBi+uxBj7+P4p70jHo6GZfWmx0SDbVA==",
+      "contentSha256": "4491ec739aabeaf197492ca1bea277e0ca92f6a3aef4448efb55f5c5497fa528",
+      "license": "UNKNOWN",
+      "licenseEvidence": "UNKNOWN: pinned source package.json has no license field and the pinned repository has no LICENSE file",
+      "allowedImports": [
+        ".",
+        "./candidate",
+        "./model"
+      ],
+      "dependencies": {
+        "@kaicreator/de-core": "0.1.0-alpha.12"
+      }
+    },
+    "@kaicreator/de-artifact": {
+      "artifactName": "@kaicreator/de-artifact",
+      "version": "0.1.0-alpha.12",
+      "source": "domain-elements",
+      "sourceSha": "652f0e118288c279724df4b3f07f2af2b3fa4a23",
+      "artifact": "kaicreator-de-artifact-0.1.0-alpha.12.tgz",
+      "sha256": "b025dee468b6c650abb15bd883f9b36f6c2c26d0b1ff39e38ac31af462a8a387",
+      "integrity": "sha512-bLt0sa/Dx5qapCML5m3a0CbjvZEoVJTPek3boHMPuO57d7eDZCvBPL3IRejpREyrdphAvZG56QW4CGklxBJBkQ==",
+      "contentSha256": "73b6b5734eabb4f465ea644145622be7e2d2cff7d1fb0a4df6d33e06cef1e234",
+      "license": "UNKNOWN",
+      "licenseEvidence": "UNKNOWN: pinned source package.json has no license field and the pinned repository has no LICENSE file",
+      "allowedImports": [
+        "."
+      ],
+      "dependencies": {
+        "@kaicreator/de-exchange": "0.1.0-alpha.12",
+        "@kaicreator/de-file": "0.1.0-alpha.12"
+      }
+    },
+    "@kaicreator/de-core": {
+      "artifactName": "@kaicreator/de-core",
+      "version": "0.1.0-alpha.12",
+      "source": "domain-elements",
+      "sourceSha": "652f0e118288c279724df4b3f07f2af2b3fa4a23",
+      "artifact": "kaicreator-de-core-0.1.0-alpha.12.tgz",
+      "sha256": "15368532df9fba6416b76b4c9afa14debd393783ca822da11e6a59e542a7fe26",
+      "integrity": "sha512-iqXdndswDLMIyKn97qLZeoF0t5HdgxgA6bpKpVB7Q4o9yyLk7y+R1XxPdOqeSwWXAOSaO9CpXBVbe0xffjCYPg==",
+      "contentSha256": "4a7d2f385a57a289f43d27796529df813eb4d50489df741371afef85d02236a8",
+      "license": "UNKNOWN",
+      "licenseEvidence": "UNKNOWN: pinned source package.json has no license field and the pinned repository has no LICENSE file",
+      "allowedImports": [
+        ".",
+        "./config",
+        "./dag",
+        "./dataset",
+        "./document",
+        "./draft",
+        "./fields",
+        "./graph",
+        "./graph-change",
+        "./graph-store",
+        "./history",
+        "./kv",
+        "./localization",
+        "./media",
+        "./proposal",
+        "./record",
+        "./router",
+        "./search",
+        "./storage",
+        "./task",
+        "./task-dag",
+        "./task-memory",
+        "./task-policy",
+        "./task-template"
+      ],
+      "dependencies": {}
+    },
+    "@kaicreator/de-data": {
+      "artifactName": "@kaicreator/de-data",
+      "version": "0.1.0-alpha.12",
+      "source": "domain-elements",
+      "sourceSha": "652f0e118288c279724df4b3f07f2af2b3fa4a23",
+      "artifact": "kaicreator-de-data-0.1.0-alpha.12.tgz",
+      "sha256": "cc743608adc8a7f53265c093f07a72b7434b93d99d7b6f2796a8a64920a30c20",
+      "integrity": "sha512-1O+Ir8TzYyg0uDTKStidYuM1mhT2vq2pTGGzxmpC80rkBVEK0zHPIQbpv/YJZ9ZgdhM5uFSMBchc66odnpkXzg==",
+      "contentSha256": "9f48c877545f174c972762757b11621db643b2abcfdcf4a7bb94de25331b6532",
+      "license": "UNKNOWN",
+      "licenseEvidence": "UNKNOWN: pinned source package.json has no license field and the pinned repository has no LICENSE file",
+      "allowedImports": [
+        ".",
+        "./batch",
+        "./task-view",
+        "./workflow"
+      ],
+      "dependencies": {}
+    },
+    "@kaicreator/de-engineering": {
+      "artifactName": "@kaicreator/de-engineering",
+      "version": "0.1.0-alpha.12",
+      "source": "domain-elements",
+      "sourceSha": "652f0e118288c279724df4b3f07f2af2b3fa4a23",
+      "artifact": "kaicreator-de-engineering-0.1.0-alpha.12.tgz",
+      "sha256": "6e60cd1ddc8b9a2362a2e92d78641f20449d3e549074dfc78044cb3f4bf8c247",
+      "integrity": "sha512-aGgehzWiNrkNngk1p6bacf33/E8lJRL520tQl5QoZrBiRGBztSTR0C0TTDi+w3EfYPh06JXHAHrmT91JoIpyWA==",
+      "contentSha256": "8a798e247d3e7bd6a21cf8c8400916daf66144891a8cf1361a4806250c2bb6ab",
+      "license": "UNKNOWN",
+      "licenseEvidence": "UNKNOWN: pinned source package.json has no license field and the pinned repository has no LICENSE file",
+      "allowedImports": [
+        ".",
+        "./evaluation"
+      ],
+      "dependencies": {}
+    },
+    "@kaicreator/de-exchange": {
+      "artifactName": "@kaicreator/de-exchange",
+      "version": "0.1.0-alpha.12",
+      "source": "domain-elements",
+      "sourceSha": "652f0e118288c279724df4b3f07f2af2b3fa4a23",
+      "artifact": "kaicreator-de-exchange-0.1.0-alpha.12.tgz",
+      "sha256": "a2349407c079119de3e4563adfeb12e537d1b069c28f325424edc1ee66481ee4",
+      "integrity": "sha512-md3MkNQhpihLpl+7NqVdVUN6mroW4dpohg+w/P/LYqwzJxKSEqemR4kqipPnoKed/zkYSFuedCfNju1V+5NqMg==",
+      "contentSha256": "df294e986da2b050aa33fad187205db6b7807aff940a6c9d475cc362131c0c19",
+      "license": "UNKNOWN",
+      "licenseEvidence": "UNKNOWN: pinned source package.json has no license field and the pinned repository has no LICENSE file",
+      "allowedImports": [
+        ".",
+        "./manifest",
+        "./rclone",
+        "./transport"
+      ],
+      "dependencies": {}
+    },
+    "@kaicreator/de-executor": {
+      "artifactName": "@kaicreator/de-executor",
+      "version": "0.1.0-alpha.12",
+      "source": "domain-elements",
+      "sourceSha": "652f0e118288c279724df4b3f07f2af2b3fa4a23",
+      "artifact": "kaicreator-de-executor-0.1.0-alpha.12.tgz",
+      "sha256": "0d2fc750cc9b098d475085a4984cf9c9385085f346f8eb7d5b9ae3d7a6fbf118",
+      "integrity": "sha512-LxCquIhNgzqyIfbdh58d6g0txvJ6uJiw59LYOLaxMOjMK64Gb24Rkl+gte7keeHtxpj0uTp6oDlJO5b14x1shA==",
+      "contentSha256": "7d262dd2d5bc9f06b9f93961e976fc1a784e5c16ef7273e4a7a73ae234c0697d",
+      "license": "UNKNOWN",
+      "licenseEvidence": "UNKNOWN: pinned source package.json has no license field and the pinned repository has no LICENSE file",
+      "allowedImports": [
+        ".",
+        "./local",
+        "./ssh",
+        "./workflow"
+      ],
+      "dependencies": {}
+    },
+    "@kaicreator/de-file": {
+      "artifactName": "@kaicreator/de-file",
+      "version": "0.1.0-alpha.12",
+      "source": "domain-elements",
+      "sourceSha": "652f0e118288c279724df4b3f07f2af2b3fa4a23",
+      "artifact": "kaicreator-de-file-0.1.0-alpha.12.tgz",
+      "sha256": "614049c3b7c662ae036fde4b936f2516bc8a41bba61a9c46075943a617aa0075",
+      "integrity": "sha512-78qSIEzYCkLrOyITBbz2iguNq4qoaRx0QgS08I0TGtcuzfdIJbjcQgxy2M7MYYS44sl16xzfGJZgkGzrOF3oZw==",
+      "contentSha256": "341b5f0839a1405ea46cb0aafa46d57a3cbe2f4ea87d6b21f74cbd7a55c8ded5",
+      "license": "UNKNOWN",
+      "licenseEvidence": "UNKNOWN: pinned source package.json has no license field and the pinned repository has no LICENSE file",
+      "allowedImports": [
+        ".",
+        "./local",
+        "./rclone",
+        "./workflow"
+      ],
+      "dependencies": {
+        "@kaicreator/de-exchange": "0.1.0-alpha.12"
+      }
+    },
+    "@kaicreator/de-git": {
+      "artifactName": "@kaicreator/de-git",
+      "version": "0.1.0-alpha.12",
+      "source": "domain-elements",
+      "sourceSha": "652f0e118288c279724df4b3f07f2af2b3fa4a23",
+      "artifact": "kaicreator-de-git-0.1.0-alpha.12.tgz",
+      "sha256": "7986587ef89cd76edc0246540c981b3d4cdc01af14059e4e7fde0f8d0d92ae8a",
+      "integrity": "sha512-fsPdQJ8qozwiuZhvKlGwbTxT2VV6GnQefnOszRMdK1UL+1tD2U/2CHPcvumPlfwBJ8ITrhfEvQ67jAvx2Ew3Fw==",
+      "contentSha256": "07b27f9a7582eb0451c07519335aa36e4f6a0526e08577096ce735ae8229da11",
+      "license": "UNKNOWN",
+      "licenseEvidence": "UNKNOWN: pinned source package.json has no license field and the pinned repository has no LICENSE file",
+      "allowedImports": [
+        "."
+      ],
+      "dependencies": {}
+    },
+    "@kaicreator/de-job": {
+      "artifactName": "@kaicreator/de-job",
+      "version": "0.1.0-alpha.12",
+      "source": "domain-elements",
+      "sourceSha": "652f0e118288c279724df4b3f07f2af2b3fa4a23",
+      "artifact": "kaicreator-de-job-0.1.0-alpha.12.tgz",
+      "sha256": "010de778e06ee07e1673a9b4b94a40a054d9475421aab425b9739e2931a82d87",
+      "integrity": "sha512-H/WaduO8yAdtHOFabJoNbX+Aa9eX7anXqOjHZo1gcn+Zn0P355EFwSQiz9ZYSInmJ1NSBzdOv6/ypViwuee+zQ==",
+      "contentSha256": "b904088cf64aefe27fe9396139be4db617e6d603afd0ff9f409e02be0272499c",
+      "license": "UNKNOWN",
+      "licenseEvidence": "UNKNOWN: pinned source package.json has no license field and the pinned repository has no LICENSE file",
+      "allowedImports": [
+        "."
+      ],
+      "dependencies": {}
+    },
+    "@kaicreator/de-net": {
+      "artifactName": "@kaicreator/de-net",
+      "version": "0.1.0-alpha.12",
+      "source": "domain-elements",
+      "sourceSha": "652f0e118288c279724df4b3f07f2af2b3fa4a23",
+      "artifact": "kaicreator-de-net-0.1.0-alpha.12.tgz",
+      "sha256": "c089e623577d69cc4518971f5809586a733fb3b6092d74aea435d296d80f6d11",
+      "integrity": "sha512-y7qfDU9jeiKBEG061nSrV55X2LrEEiaflx4UAEKPDO6ByW2MoQSTUXxTxcJCiB/2s1Du6fdVXYOuQgmyIbxB1w==",
+      "contentSha256": "6907d57904fea64b685622427d36a1a81ccedafdc05f606b38b4b3299297d608",
+      "license": "UNKNOWN",
+      "licenseEvidence": "UNKNOWN: pinned source package.json has no license field and the pinned repository has no LICENSE file",
+      "allowedImports": [
+        "."
+      ],
+      "dependencies": {}
+    },
+    "@kaicreator/de-ui": {
+      "artifactName": "@kaicreator/de-ui",
+      "version": "0.1.0-alpha.12",
+      "source": "domain-elements",
+      "sourceSha": "652f0e118288c279724df4b3f07f2af2b3fa4a23",
+      "artifact": "kaicreator-de-ui-0.1.0-alpha.12.tgz",
+      "sha256": "f187a6beac1997ed5cf8a92336355934f18b49de001938783f065bd3c5ff4435",
+      "integrity": "sha512-tbTITRktNKaREL8bL62lyV23i/hLNXL9ix6NNBpyORp+c0X5eCM4287a+n/2WT/91pby6hHvbQ6A2rGZl2esjw==",
+      "contentSha256": "239b7e43539a2f9a85e00b4ecaa9ae676136a293e960b53a1df88e856583bffc",
+      "license": "UNKNOWN",
+      "licenseEvidence": "UNKNOWN: pinned source package.json has no license field and the pinned repository has no LICENSE file",
+      "allowedImports": [
+        ".",
+        "./browser",
+        "./collection",
+        "./editor",
+        "./form",
+        "./graph",
+        "./graph-editor",
+        "./lifecycle",
+        "./messages",
+        "./progress",
+        "./task-dag"
+      ],
+      "dependencies": {
+        "@kaicreator/de-core": "0.1.0-alpha.12"
+      }
+    },
+    "@kaicreator/domain-elements-cli": {
+      "artifactName": "@kaicreator/domain-elements-cli",
+      "version": "0.1.0-alpha.12",
+      "source": "domain-elements",
+      "sourceSha": "652f0e118288c279724df4b3f07f2af2b3fa4a23",
+      "artifact": "kaicreator-domain-elements-cli-0.1.0-alpha.12.tgz",
+      "sha256": "b29584697214f3dafc0a0eb6d14ba4265cf222c7e5f8d98fc3a43e0442dc727b",
+      "integrity": "sha512-gARW6EEqBq7n07h6zdvaGRoeUbZCf1wfjL2nrNWrPzfrUMst4LsQDoYadpMKLHW5NMVU0eHqqvzGZG4MKd0FEQ==",
+      "contentSha256": "38b3dd9eb887d9d741e7d550bfd6a8438b9122b5a213f767f6c7524bd2e571d5",
+      "license": "UNKNOWN",
+      "licenseEvidence": "UNKNOWN: pinned source package.json has no license field and the pinned repository has no LICENSE file",
+      "allowedImports": [
+        "."
+      ],
+      "dependencies": {
+        "@kaicreator/de-agent": "0.1.0-alpha.12",
+        "@kaicreator/de-core": "0.1.0-alpha.12",
+        "@kaicreator/de-data": "0.1.0-alpha.12",
+        "@kaicreator/de-engineering": "0.1.0-alpha.12",
+        "@kaicreator/de-exchange": "0.1.0-alpha.12",
+        "@kaicreator/de-ui": "0.1.0-alpha.12"
+      }
+    }
+  },
+  "allowedDeImports": {
+    "@kaicreator/de-agent": [
+      ".",
+      "./candidate",
+      "./model"
+    ],
+    "@kaicreator/de-artifact": [
+      "."
+    ],
+    "@kaicreator/de-core": [
+      ".",
+      "./config",
+      "./dag",
+      "./dataset",
+      "./document",
+      "./draft",
+      "./fields",
+      "./graph",
+      "./graph-change",
+      "./graph-store",
+      "./history",
+      "./kv",
+      "./localization",
+      "./media",
+      "./proposal",
+      "./record",
+      "./router",
+      "./search",
+      "./storage",
+      "./task",
+      "./task-dag",
+      "./task-memory",
+      "./task-policy",
+      "./task-template"
+    ],
+    "@kaicreator/de-data": [
+      ".",
+      "./batch",
+      "./task-view",
+      "./workflow"
+    ],
+    "@kaicreator/de-engineering": [
+      ".",
+      "./evaluation"
+    ],
+    "@kaicreator/de-exchange": [
+      ".",
+      "./manifest",
+      "./rclone",
+      "./transport"
+    ],
+    "@kaicreator/de-executor": [
+      ".",
+      "./local",
+      "./ssh",
+      "./workflow"
+    ],
+    "@kaicreator/de-file": [
+      ".",
+      "./local",
+      "./rclone",
+      "./workflow"
+    ],
+    "@kaicreator/de-git": [
+      "."
+    ],
+    "@kaicreator/de-job": [
+      "."
+    ],
+    "@kaicreator/de-net": [
+      "."
+    ],
+    "@kaicreator/de-ui": [
+      ".",
+      "./browser",
+      "./collection",
+      "./editor",
+      "./form",
+      "./graph",
+      "./graph-editor",
+      "./lifecycle",
+      "./messages",
+      "./progress",
+      "./task-dag"
+    ],
+    "@kaicreator/domain-elements-cli": [
+      "."
+    ],
+    "@kaicreator/domain-harness": [
+      "."
+    ]
+  },
+  "consumerImports": [
+    "@kaicreator/domain-harness",
+    "@kaicreator/de-core/router",
+    "@kaicreator/de-core/task-policy",
+    "@kaicreator/de-core/proposal",
+    "@kaicreator/de-core/task-template",
+    "@kaicreator/de-core/task-memory",
+    "@kaicreator/de-core/media",
+    "@kaicreator/de-data/task-view",
+    "@kaicreator/de-ui/messages",
+    "@kaicreator/de-ui/task-dag",
+    "@kaicreator/de-file",
+    "@kaicreator/de-executor"
+  ]
+}

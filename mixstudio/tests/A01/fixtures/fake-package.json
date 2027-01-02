@@ -1,0 +1,10 @@
+{
+  "schema": "mixstudio-r3/a01-fake-package/v1",
+  "note": "Content used to build a fake @kaicreator/domain-harness package in a temporary directory. It is a fixture, not a real package.",
+  "name": "@kaicreator/domain-harness",
+  "version": "0.11.11",
+  "files": {
+    "package.json": "{\"name\":\"@kaicreator/domain-harness\",\"version\":\"0.11.11\",\"type\":\"module\",\"main\":\"./dist/index.js\"}\n",
+    "dist/index.js": "export const StandardWorkflowSession = class Fake {}\n"
+  }
+}
